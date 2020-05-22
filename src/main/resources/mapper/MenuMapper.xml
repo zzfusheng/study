@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjy.study.dao.MenuDao">
+ 
+    <resultMap id="BaseResultMap" type="com.bjy.study.model.Menu">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="school_id" property="schoolId" jdbcType="BIGINT"/>
+        <result column="parent_id" jdbcType="BIGINT" property="parentId" />
+        <result column="menu_name" jdbcType="VARCHAR" property="menuName" />
+        <result column="url" jdbcType="VARCHAR" property="url" />
+    </resultMap>
+    
+    <select id="queryUserMenu" resultMap="BaseResultMap">
+    	SELECT
+			t2.id,
+			t2.parent_id,
+			t2.menu_name,
+			t2.url
+		FROM
+			role_menu t1,
+			menu t2
+		WHERE
+			t1.menu_id = t2.id
+		AND t1.role_id = #{roleId}
+		AND t1.school_id = #{schoolId}
+		AND t2.`status` = 1
+    </select>
+    
+    <select id="qryList" resultMap="BaseResultMap">
+    	SELECT
+			id,
+			parent_id,
+			menu_name,
+			url
+		FROM
+			menu 
+		WHERE
+			`status` = 1
+    </select>
+    
+    
+</mapper>

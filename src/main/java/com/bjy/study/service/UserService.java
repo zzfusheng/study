@@ -1,0 +1,42 @@
+package com.bjy.study.service;
+
+import java.util.Collection;
+import java.util.List;
+
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.rsp.UserRoleClassRsp;
+import com.bjy.study.model.GradeClassMap;
+import com.bjy.study.model.User;
+import com.bjy.study.model.UserClassMap;
+
+public interface UserService {
+
+	/**
+	 * 根据账号查询人员信息
+	 * @param account
+	 * @return
+	 */
+	public User queryUserByAccount(String account) throws Exception;
+	
+	
+	/**
+	 * 注册
+	 * @param user
+	 * @return
+	 * @throws Exception
+	 */
+	public ApiResult regist(User user) throws Exception;
+	
+	
+	/**
+	 * 系统设置 用户管理
+	 */
+	public Collection<UserRoleClassRsp> queryUsers();
+	
+	/**
+	 * 查询用户所管理的班级
+	 * @param userId
+	 * @return
+	 */
+	public List<GradeClassMap> queryClassIds(Long userId);
+}

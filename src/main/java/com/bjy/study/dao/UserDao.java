@@ -1,0 +1,31 @@
+package com.bjy.study.dao;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Param;
+
+import com.bjy.study.model.GradeClassMap;
+import com.bjy.study.model.User;
+import com.bjy.study.model.UserClassMap;
+
+
+public interface UserDao {
+
+	User queryByAccount(@Param("account")String account);
+
+	void insert(User user) throws Exception;
+	
+	/**
+	 * 根据学校查询所有用户
+	 * @param schoolId
+	 * @return
+	 */
+	List<UserClassMap> queryUsers(@Param("schoolId")Long schoolId);
+	
+	/**
+	 * 查询登录用户的数据权限
+	 * @param userId
+	 * @return
+	 */
+	List<GradeClassMap> queryClassIdsByUserId(@Param("userId")Long userId);
+}

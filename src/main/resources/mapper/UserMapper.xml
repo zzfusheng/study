@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjy.study.dao.UserDao">
+ 
+    <resultMap id="BaseResultMap" type="com.bjy.study.model.User">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="school_id" property="schoolId" jdbcType="BIGINT"/>
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="account" jdbcType="VARCHAR" property="account" />
+        <result column="password" jdbcType="VARCHAR" property="password" />
+        <result column="gender" jdbcType="SMALLINT" property="gender" />
+        <result column="role_id" property="roleId" jdbcType="BIGINT"/>
+        <result column="role_name" jdbcType="VARCHAR" property="roleName" />
+        <result column="update_user" property="updateUser" jdbcType="BIGINT"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    </resultMap>
+    
+    <resultMap id="USER_CLASS_MAP" type="com.bjy.study.model.UserClassMap">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="account" jdbcType="VARCHAR" property="account" />
+        <result column="password" jdbcType="VARCHAR" property="password" />
+        <result column="gender" jdbcType="SMALLINT" property="gender" />
+        <result column="role_name" jdbcType="VARCHAR" property="roleName" />
+        <result column="class_name" jdbcType="VARCHAR" property="className" />
+    </resultMap>
+    
+    <resultMap id="GradeClassMap" type="com.bjy.study.model.GradeClassMap">
+        <result column="grade_id" property="gradeId" jdbcType="BIGINT"/>
+        <result column="grade_name" jdbcType="VARCHAR" property="gradeName" />
+        <result column="class_id" property="classId" jdbcType="BIGINT"/>
+        <result column="class_name" jdbcType="VARCHAR" property="className" />
+    </resultMap>
+    
+    <select id="queryByAccount" resultMap="BaseResultMap">
+    	select * from user where account=#{account}
+    </select>
+    
+    <insert id="insert" parameterType="com.bjy.study.model.User" useGeneratedKeys="true"
+            keyProperty="id">
+    	insert user (id,school_id,account,password,name,gender,role_id,role_name,create_time) 
+    	values(#{id},#{schoolId},#{account},#{password},#{name},#{gender},#{roleId},#{roleName},#{createTime})
+    </insert>
+    
+    <select id="queryUsers" resultMap="USER_CLASS_MAP">
+    	SELECT
+				u.id,
+				u.NAME,
+				u.account,
+				u.`password`,
+				u.gender,
+				u.role_name,
+				t.class_name
+		FROM
+			USER u
+		LEFT JOIN (
+			SELECT
+				uc.user_id,
+				class_code,
+				class_name
+			FROM
+				user_classes uc,
+				classes cl
+			WHERE
+				uc.school_id = ${schoolId}
+			AND cl.school_id =  ${schoolId}
+			AND uc.class_id = cl.id
+		) t ON u.id = t.user_id
+		WHERE
+			u.school_id =  ${schoolId}
+    </select>
+    
+    <select id="queryClassIdsByUserId" resultMap="GradeClassMap">
+    	SELECT
+			distinct 
+			g.id as grade_id,
+			g.grade_name as grade_name,
+			cl.id as class_id,
+			cl.class_name as class_name
+		FROM
+			user_classes uc ,classes cl,grade g where  uc.class_id = cl.id and cl.grade_id=g.id
+		and
+			uc.user_id = #{userId}
+    </select>
+</mapper>

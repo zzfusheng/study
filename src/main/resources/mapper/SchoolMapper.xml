@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjy.study.dao.SchoolDao">
+ 
+    <resultMap id="BaseResultMap" type="com.bjy.study.model.School">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="code" property="code" jdbcType="VARCHAR"/>
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="address" jdbcType="VARCHAR" property="address" />
+        <result column="area_code" jdbcType="VARCHAR" property="areaCode" />
+        <result column="school_master" jdbcType="VARCHAR" property="schoolMaster" />
+        <result column="separation" property="separation" jdbcType="VARCHAR"/>
+        <result column="type" jdbcType="VARCHAR" property="type" />
+        <result column="area_type" property="areaType" jdbcType="VARCHAR"/>
+        <result column="ec_type" jdbcType="VARCHAR" property="ecType" />
+        <result column="nation_type" jdbcType="VARCHAR" property="nationType" />
+        <result column="region_type" jdbcType="VARCHAR" property="regionType" />
+        <result column="language" jdbcType="VARCHAR" property="language" />
+        <result column="exam_area_code" jdbcType="VARCHAR" property="examAreaCode" />
+    </resultMap>
+    
+    <sql id="Base_Column_List">
+       id,code,name,address,area_code,school_master,separation,type,area_type,ec_type,nation_type,region_type,language,exam_area_code
+    </sql>
+    <select id="qryById" resultMap="BaseResultMap">
+    	select <include refid="Base_Column_List"/> from school where id = #{id}
+    </select>
+    
+    <insert id="insert"  parameterType="com.bjy.study.model.School" useGeneratedKeys="true"
+            keyProperty="id">
+    	INSERT school (<include refid="Base_Column_List"/>)
+    	VALUES
+    	(#{id},#{code},#{name},#{address},#{areaCode},#{schoolMaster},#{separation},
+    	#{type},#{areaType},#{ecType},#{nationType},
+    	#{regionType},#{language},#{examAreaCode}
+    	)
+    </insert>
+    
+    <update id="update" parameterType="com.bjy.study.model.School">
+    	UPDATE school
+    	<set>
+    		<if test="code != null">
+                code = #{code},
+            </if>
+    		<if test="name != null">
+    		name = #{name},
+    		</if>
+    		<if test="address != null">
+    		address = #{address},
+    		</if>
+    		<if test="areaCode != null">
+    		area_code = #{areaCode},
+    		</if>
+    		<if test="schoolMaster != null">
+    		school_master = #{schoolMaster},
+    		</if>
+    		<if test="separation != null">
+    		separation = #{separation},
+    		</if>
+    		<if test="type != null">
+    		type = #{type},
+    		</if>
+    		<if test="areaType != null">
+    		area_type = #{areaType},
+    		</if>
+    		<if test="ecType != null">
+    		ec_type = #{ecType},
+    		</if>
+    		<if test="nationType != null">
+    		nation_type = #{nationType},
+    		</if>
+    		<if test="regionType != null">
+    		region_type = #{regionType},
+    		</if>
+    		<if test="language != null">
+    		language = #{language},
+    		</if>
+    		<if test="examAreaCode != null">
+    		exam_area_code = #{examAreaCode},
+    		</if>
+    	</set>
+    	WHERE
+    		id=#{id}
+    </update>
+</mapper>
