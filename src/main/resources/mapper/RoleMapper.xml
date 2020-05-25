@@ -9,6 +9,13 @@
         <result column="msg" jdbcType="VARCHAR" property="msg" />
     </resultMap>
     
+    <resultMap id="RoleMenuMap" type="com.bjy.study.model.RoleMenu">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="school_id" property="schoolId" jdbcType="BIGINT"/>
+        <result column="role_id" jdbcType="BIGINT" property="roleId" />
+        <result column="menu_id" jdbcType="BIGINT" property="menuId" />
+    </resultMap>
+    
     <insert id="add" parameterType="com.bjy.study.model.Role" useGeneratedKeys="true"
             keyProperty="id">
     	INSERT role (
@@ -38,7 +45,7 @@
 	    </if>
     </select>
     <!--  角色Count查询 -->
-    <select id="queryListCount">
+    <select id="queryListCount" resultType="java.lang.Integer">
     	SELECT
 			COUNT(1)
 		FROM
@@ -50,4 +57,51 @@
 		</if>
     </select>
     
+    <update id="update" parameterType="com.bjy.study.model.Role">
+    	UPDATE
+    		role
+    	<set>
+    		<if test="roleName != null">
+                role_name = #{roleName},
+            </if>
+    		<if test="msg != null">
+                msg = #{msg},
+            </if>
+    	</set>
+    	WHERE
+    		id=#{id}
+    </update>
+    
+    <!-- 角色菜单权限 delete -->
+    <delete id="deleteRoleMenu">
+    	delete role_menu
+    	where 
+	    	school_id=#{schoolId}
+	    and 
+	    	role_id = #{roleId}
+    </delete>
+    
+    
+    <!-- 角色菜单权限 insert batch -->
+    <insert id="insertBatch" parameterType="java.util.List">
+    	<selectKey resultType ="java.lang.Long" keyProperty= "id" order= "AFTER">
+	      SELECT LAST_INSERT_ID()
+	    </selectKey >
+	     INSERT INTO  role_menu (
+	     	id,school_id,role_id,menu_Id
+	     ) VALUES
+    <foreach collection="list" item="item" index="index" separator=",">
+      (
+      	#{item.id},
+      	#{item.schoolId},
+      	#{item.roleId},
+      	#{item.menuId}
+      )
+     </foreach>
+    </insert>
+    
+    <select id="qryRoleMenu" resultMap="RoleMenuMap">
+    	SELECT * FROM ROLE_MENU
+    	WHERE school_id=#{schoolId} and role_Id=#{roleId}
+    </select>
 </mapper>

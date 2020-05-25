@@ -12,4 +12,6 @@ public interface MenuDao {
 	
 	public List<Menu> qryList();
 
+	public List<Menu> qryList(@Param("schoolId")Long schoolId);
+
 }

@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.bjy.study.dto.req.RoleReq;
 import com.bjy.study.model.Role;
+import com.bjy.study.model.RoleMenu;
+
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -18,7 +20,7 @@ public interface RoleDao {
 	 * @param req
 	 * @return
 	 */
-	public List<Role> queryList(@Param("role")RoleReq req,@Param("schoolId") Long schoolId,int limitStart, int limitEnd);
+	public List<Role> queryList(@Param("role")RoleReq req,@Param("schoolId") Long schoolId,@Param("limitStart")int limitStart, @Param("limitEnd")int limitEnd);
 	/**
 	 * 集合数量查询
 	 * @param req
@@ -32,5 +34,29 @@ public interface RoleDao {
 	 * @param role
 	 */
 	public void add(Role role);
+	
+	/**
+	 * 角色修改
+	 * @param role
+	 */
+	public void update(Role role);
+	
+	
+	public void deleteRoleMenu(Long schoolId,Long roleId);
+	
+	/**
+	 * 批量插入菜单角色关系
+	 * @param list
+	 * @return
+	 */
+	public int insertBatch(@Param("list")List<RoleMenu> list);
+	
+	/**
+	 * 查询角色菜单关系
+	 * @param req
+	 * @param schoolId
+	 * @return
+	 */
+	public List<RoleMenu> qryRoleMenu(@Param("roleId")Long roleId, @Param("schoolId")Long schoolId);
 	
 }

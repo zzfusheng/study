@@ -1,5 +1,6 @@
 package com.bjy.study.model;
 
+import java.io.Serializable;
 import java.util.Date;
 
 import com.google.common.base.Preconditions;
@@ -12,7 +13,7 @@ import lombok.Data;
  *
  */
 @Data
-public class User {
+public class User implements Serializable{
 
 	private Long id;//人员标识
 	

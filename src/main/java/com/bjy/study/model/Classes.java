@@ -1,9 +1,11 @@
 package com.bjy.study.model;
 
+import java.io.Serializable;
+
 import lombok.Data;
 
 @Data
-public class Classes {
+public class Classes implements Serializable{
 
 	private Long id;
 	

@@ -1,9 +1,11 @@
 package com.bjy.study.model;
 
+import java.io.Serializable;
+
 import lombok.Data;
 
 @Data
-public class UserClassMap {
+public class UserClassMap implements Serializable{
 	
 	private Long id;
 	

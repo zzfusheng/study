@@ -1,15 +1,22 @@
 package com.bjy.study.service.impl;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.PageDto;
+import com.bjy.study.dao.MenuDao;
 import com.bjy.study.dao.RoleDao;
 import com.bjy.study.dto.req.RoleReq;
+import com.bjy.study.dto.req.UpdateRoleMenuReq;
+import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
+import com.bjy.study.model.RoleMenu;
 import com.bjy.study.service.RoleService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
@@ -19,6 +26,9 @@ public class RoleServiceImpl implements RoleService {
 
 	@Autowired
 	private RoleDao roleDao;
+	
+	@Autowired
+	private MenuDao menuDao;
 	
 	@Override
 	public ApiResult queryList(RoleReq req) {
@@ -39,6 +49,37 @@ public class RoleServiceImpl implements RoleService {
 	public void add(Role role) throws Exception{
 		role.validate();
 		roleDao.add(role);
+	}
+
+	@Override
+	public void update(Role role) {
+		role.validateUpdate();
+		roleDao.update(role);
+	}
+
+	@Override
+	public ApiResult queryRoleMenu(RoleReq req) {
+		List<RoleMenu> roleMenu = roleDao.qryRoleMenu(req.getRoleId(),LoginUtils.getCurrentUser().getSchoolId());
+		List<Menu> menuList = menuDao.qryList(LoginUtils.getCurrentUser().getSchoolId());
+		Map<String,Object> data = new HashMap<>();
+		data.put("menuList", menuList);
+		data.put("roleMenu", roleMenu);
+		return ApiResultUtils.SUCCESS(data, null);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult updateRoleMenu(UpdateRoleMenuReq req) {
+		//删除之前配置
+		roleDao.deleteRoleMenu(LoginUtils.getCurrentUser().getSchoolId(), req.getRoleId());
+		//新增配置
+		if(req.getList() != null && req.getList().size() > 0){
+			for(RoleMenu temp : req.getList()){
+				temp.setRoleId(req.getRoleId());
+				temp.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+			}
+		}
+		return ApiResultUtils.SUCCESS();
 	}
 
 }

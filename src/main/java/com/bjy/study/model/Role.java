@@ -26,4 +26,8 @@ public class Role implements Serializable {
     	Preconditions.checkArgument(null != schoolId, "学校标识不能为空");
     	Preconditions.checkArgument(null != roleName, "角色不能为空");
     }
+
+	public void validateUpdate() {
+		Preconditions.checkArgument(null != id, "角色标识不能为空");
+	}
 }

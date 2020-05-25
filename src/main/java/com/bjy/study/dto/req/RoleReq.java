@@ -6,6 +6,8 @@ import lombok.Data;
 
 @Data
 public class RoleReq {
+	
+	private Long roleId;
 
 	private String roleName;
 	

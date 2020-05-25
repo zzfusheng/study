@@ -9,6 +9,8 @@ public class Menu implements Serializable{
 
 	private Long id;
 	
+	private Long schoolId;
+	
 	private Long parentId;
 	
 	private String menuName;

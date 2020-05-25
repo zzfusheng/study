@@ -1,5 +1,6 @@
 package com.bjy.study.controller;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.RoleReq;
+import com.bjy.study.dto.req.UpdateRoleMenuReq;
 import com.bjy.study.model.Role;
 import com.bjy.study.service.RoleService;
 import com.bjy.study.util.ApiResultUtils;
@@ -29,7 +31,19 @@ public class RoleController {
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1003001, "添加失败",null);
+			return ApiResultUtils.ERROR(1003001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
+		}
+		return ApiResultUtils.SUCCESS();
+	}
+	
+	@PostMapping("/update")
+	public ApiResult update(@RequestBody Role role){
+		try {
+			roleService.update(role);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1003002, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"添加失败",null);
 		}
 		return ApiResultUtils.SUCCESS();
 	}
@@ -37,13 +51,33 @@ public class RoleController {
 	@PostMapping("/list")
 	public ApiResult list(@RequestBody RoleReq req){
 		try {
-			roleService.queryList(req);
+			return roleService.queryList(req);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1003001, "添加失败",null);
+			return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
 		}
-		return ApiResultUtils.SUCCESS();
 	}
 	
+	@PostMapping("/queryRoleMenu")
+	public ApiResult queryRoleMenu(@RequestBody RoleReq req){
+		try {
+			return roleService.queryRoleMenu(req);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1003004, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+		}
+	}
+	
+	@PostMapping("/updateRoleMenu")
+	public ApiResult updateRoleMenu(@RequestBody UpdateRoleMenuReq req){
+		try {
+			return roleService.updateRoleMenu(req);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1003005, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"操作失败",null);
+		}
+	}
 }

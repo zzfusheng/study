@@ -29,6 +29,7 @@
     <select id="qryList" resultMap="BaseResultMap">
     	SELECT
 			id,
+			school_id,
 			parent_id,
 			menu_name,
 			url
@@ -36,6 +37,8 @@
 			menu 
 		WHERE
 			`status` = 1
+		AND
+			school_id = #{schoolId}
     </select>
     
     
