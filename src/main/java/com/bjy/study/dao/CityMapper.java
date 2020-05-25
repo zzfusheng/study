@@ -3,6 +3,8 @@ package com.bjy.study.dao;
 
 import java.util.List;
 
+import com.bjy.study.dto.req.AreaDto;
+import com.bjy.study.dto.rsp.IdAndNameDto;
 import com.bjy.study.model.City;
 import com.bjy.study.model.CityExample;
 import org.apache.ibatis.annotations.Param;
@@ -95,4 +97,6 @@ public interface CityMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(City record);
+
+    List<IdAndNameDto> queryAreaList(@Param("record") AreaDto dto);
 }

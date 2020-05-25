@@ -351,4 +351,59 @@
       last_update_time = #{lastUpdateTime,jdbcType=TIMESTAMP}
     where id = #{id,jdbcType=BIGINT}
   </update>
+
+
+  <select id="queryAreaList" resultType="com.bjy.study.dto.rsp.IdAndNameDto" >
+
+    <choose>
+      <when test="record.level==2">
+        select
+        id,name
+        from city
+        <where>
+          <if test="record.name != null and record.name != ''">
+            name = #{record.name,jdbcType=VARCHAR}
+          </if>
+          <if test="record.parentId != null">
+            and pro_id = #{record.parentId,jdbcType=BIGINT}
+          </if>
+          <if test="record.id != null">
+            and id = #{record.id,jdbcType=BIGINT}
+          </if>
+        </where>
+
+      </when>
+      <when test="record.level==3">
+        select
+        id,name
+        from county
+        <where>
+          <if test="record.name != null and record.name != ''">
+            name = #{record.name,jdbcType=VARCHAR}
+          </if>
+          <if test="record.parentId != null">
+            and city_id = #{record.parentId,jdbcType=BIGINT}
+          </if>
+          <if test="record.id != null">
+            and id = #{record.id,jdbcType=BIGINT}
+          </if>
+        </where>
+      </when>
+      <otherwise>
+        select
+        id,name
+        from province
+        <where>
+          <if test="record.name != null and record.name != ''">
+            name = #{record.name,jdbcType=VARCHAR}
+          </if>
+          <if test="record.id != null">
+            and id = #{record.id,jdbcType=BIGINT}
+          </if>
+        </where>
+      </otherwise>
+    </choose>
+
+  </select>
+
 </mapper>
