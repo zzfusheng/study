@@ -18,7 +18,7 @@ public interface RoleDao {
 	 * @param req
 	 * @return
 	 */
-	public List<Role> queryList(@Param("role")RoleReq req,@Param("schoolId") Long schoolId);
+	public List<Role> queryList(@Param("role")RoleReq req,@Param("schoolId") Long schoolId,int limitStart, int limitEnd);
 	/**
 	 * 集合数量查询
 	 * @param req
@@ -26,5 +26,11 @@ public interface RoleDao {
 	 * @return
 	 */
 	public int queryListCount(@Param("role")RoleReq req,@Param("schoolId") Long schoolId);
+	
+	/**
+	 * 新增角色
+	 * @param role
+	 */
+	public void add(Role role);
 	
 }

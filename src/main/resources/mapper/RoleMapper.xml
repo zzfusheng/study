@@ -9,8 +9,21 @@
         <result column="msg" jdbcType="VARCHAR" property="msg" />
     </resultMap>
     
+    <insert id="add" parameterType="com.bjy.study.model.Role" useGeneratedKeys="true"
+            keyProperty="id">
+    	INSERT role (
+    		id,school_id,role_name,msg
+    	) values(
+    		#{id},
+    		#{schoolId},
+    		#{roleName},
+    		#{msg}
+    	)
+    </insert>
+    
+    
     <!--  角色查询 -->
-    <select id="queryList" resultMap="com.bjy.study.model.Role">
+    <select id="queryList" resultMap="BaseResultMap">
     	SELECT
 			*
 		FROM
@@ -20,6 +33,9 @@
 		<if test="role.roleName != null">
 			AND role_name LIKE concat('%',#{role.roleName},'%')
 		</if>
+		<if test="limitStart != null and limitStart >=0" >
+	      limit ${limitStart} , ${limitEnd}
+	    </if>
     </select>
     <!--  角色Count查询 -->
     <select id="queryListCount">
