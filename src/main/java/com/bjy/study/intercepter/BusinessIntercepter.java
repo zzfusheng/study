@@ -1,6 +1,7 @@
 package com.bjy.study.intercepter;
 
 import javax.annotation.Resource;
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
@@ -34,7 +35,27 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
          LoginUtils.setCurrentUser(null);
          log.info("-----------------------------------request url={}", request.getRequestURI());
          
-       //登录信息放入缓存并设置session
+         
+       //先判断cookie中是否有cookieId,有则代表记住密码，无需判断请求头中有无token直接去redis中查询用户信息
+// 		String cookieId=getTokenFromCookie(request);
+//        
+// 		if(cookieId != null){
+// 			//说明客户上次登录记住了密码，
+//			//根据cookieId在redis中查询，看是否有用户信息以及是否在有效期内
+// 			String userId = CryptoUtil.decode(cookieId);
+//			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
+//			if(LoginUtils.getCurrentUser() == null){
+//				response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+//				return false;
+//			}
+//			return true;
+// 		}else{
+// 			response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+//			return false;
+// 		}
+ 		
+ 		
+      //登录信息放入缓存并设置session
 		HttpSession session = request.getSession();
 		Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
 		if(obj == null){
@@ -67,5 +88,19 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
     	}
     	 LoginUtils.setCurrentUser(null);
         super.afterCompletion(request, response, handler, ex);
+    }
+    
+    
+    //从request中读取cookie中存入的对应项目value
+    public String getTokenFromCookie(HttpServletRequest request){
+        Cookie[] cookies=request.getCookies();
+        for (Cookie cookie:cookies
+             ) {
+            if (cookie.getName().equals(Conf.REDIS_LOGIN_KEY)){
+                //说明项目中存入了该项目的用户登陆tokenID,唯一标识
+                return cookie.getValue();
+            }
+        }
+        return null;
     }
 }

@@ -19,7 +19,7 @@ public class MenuController {
 	@Autowired
 	private MenuService menuService;
 	
-	@PostMapping("/list")
+	@RequestMapping("/list")
 	public ApiResult queryList(){
 		try {
 			return menuService.queryList(LoginUtils.getCurrentUser().getSchoolId());

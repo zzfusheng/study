@@ -1,0 +1,28 @@
+package com.bjy.study.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.SendMessageReq;
+import com.bjy.study.service.MessageService;
+import com.bjy.study.util.ApiResultUtils;
+
+@RestController
+@RequestMapping("/message")
+public class MessageController {
+
+	@Autowired
+	private MessageService messageService;
+	
+	
+	@RequestMapping("/send")
+	public ApiResult send(@RequestBody SendMessageReq req){
+		req.validate();
+		messageService.send(req);
+		return ApiResultUtils.SUCCESS();
+	}
+	
+}

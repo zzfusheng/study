@@ -10,6 +10,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.web.method.HandlerMethod;
 
+import com.bjy.study.common.Conf;
 import com.bjy.study.dto.BaseLoginUser;
 
 import lombok.extern.slf4j.Slf4j;
@@ -60,7 +61,7 @@ public class LoginUtils {
                 if (user instanceof BaseLoginUser) {
                     BaseLoginUser baseUser = (BaseLoginUser) user;
                     setCurrentUser(baseUser);
-                    setRedisValue(redisTemplate, sysRedisPrefix, user, 60*60l);
+                    setRedisValue(redisTemplate, sysRedisPrefix, user, Conf.FRONT_SESSION_TIMEOUT);
                 } else {
                     log.error("The user is not front system.");
                 }

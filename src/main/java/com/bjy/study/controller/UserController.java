@@ -1,5 +1,6 @@
 package com.bjy.study.controller;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
@@ -65,6 +66,14 @@ public class UserController {
 			HttpSession session = request.getSession();
 			redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
+			//设置cookie
+			// new cookie 空间
+		    Cookie cname = new Cookie(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
+		  //设置cookie过期时间 2小时
+			cname.setMaxAge(60);
+			//设置全路径
+			cname.setPath("/");
+			response.addCookie(cname);
 			return ApiResultUtils.SUCCESS(loginUser,null);
 		} catch (Exception e) {
 			e.printStackTrace();
