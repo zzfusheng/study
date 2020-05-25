@@ -44,7 +44,7 @@ public class UserController {
 			e.printStackTrace();
 			String msg = "注册失败";
 			if(!StringUtils.isEmpty(e.getMessage())) msg = e.getMessage();
-			return ApiResultUtils.ERROR(-1, msg);
+			return ApiResultUtils.ERROR(-1, msg,null);
 		}
 	}
 	
@@ -53,10 +53,10 @@ public class UserController {
 		user.validateLogin();
 		try {
 			User qryUser = userService.queryUserByAccount(user.getAccount());
-			if(qryUser == null) return ApiResultUtils.ERROR(1001002, "用户账号不存在！");
+			if(qryUser == null) return ApiResultUtils.ERROR(1001002, "用户账号不存在！",null);
 			//判断密码
 			if(!CryptoUtil.decode(qryUser.getPassword()).equals(CryptoUtil.decode(user.getPassword()))){
-				return ApiResultUtils.ERROR(1001003, "密码错误！");
+				return ApiResultUtils.ERROR(1001003, "密码错误！",null);
 			}
 			BaseLoginUser loginUser = initLoginUser(qryUser);
 			
@@ -65,10 +65,10 @@ public class UserController {
 			HttpSession session = request.getSession();
 			redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
-			return ApiResultUtils.SUCCESS(loginUser);
+			return ApiResultUtils.SUCCESS(loginUser,null);
 		} catch (Exception e) {
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(-1, "登录失败！");
+			return ApiResultUtils.ERROR(-1, "登录失败！",null);
 		}
 	}
 	
@@ -76,13 +76,13 @@ public class UserController {
 	@PostMapping("/queryUsers")
 	public ApiResult queryUsers(){
 		try {
-			return ApiResultUtils.SUCCESS(userService.queryUsers());
+			return ApiResultUtils.SUCCESS(userService.queryUsers(),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
 			String msg = "查询失败";
 			if(!StringUtils.isEmpty(e.getMessage())) msg = e.getMessage();
-			return ApiResultUtils.ERROR(-1, msg);
+			return ApiResultUtils.ERROR(-1, msg,null);
 		}
 	}
 	

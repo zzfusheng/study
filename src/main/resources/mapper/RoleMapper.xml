@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjy.study.dao.RoleDao">
+ 
+    <resultMap id="BaseResultMap" type="com.bjy.study.model.Role">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="school_id" property="schoolId" jdbcType="BIGINT"/>
+        <result column="role_name" jdbcType="VARCHAR" property="roleName" />
+        <result column="msg" jdbcType="VARCHAR" property="msg" />
+    </resultMap>
+    
+    <!--  角色查询 -->
+    <select id="queryList" resultMap="com.bjy.study.model.Role">
+    	SELECT
+			*
+		FROM
+			role
+		WHERE
+			school_id = #{schoolId}
+		<if test="role.roleName != null">
+			AND role_name LIKE concat('%',#{role.roleName},'%')
+		</if>
+    </select>
+    <!--  角色Count查询 -->
+    <select id="queryListCount">
+    	SELECT
+			COUNT(1)
+		FROM
+			role
+		WHERE
+			school_id = #{schoolId}
+		<if test="role.roleName != null">
+			AND role_name LIKE concat('%',#{role.roleName},'%')
+		</if>
+    </select>
+    
+</mapper>

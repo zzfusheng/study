@@ -1,6 +1,7 @@
 package com.bjy.study.util;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.PageDto;
 import com.bjy.study.enums.ApiResultState;
 
 /**
@@ -11,18 +12,18 @@ import com.bjy.study.enums.ApiResultState;
 public class ApiResultUtils {
 
 	public static ApiResult SUCCESS(){
-		return new ApiResult(ApiResultState.SUCCESS.getValue(),ApiResultState.SUCCESS.getDesc(),null);
+		return new ApiResult(ApiResultState.SUCCESS.getValue(),ApiResultState.SUCCESS.getDesc(),null,null);
 	}
 	
-	public static ApiResult SUCCESS(Object data){
-		return new ApiResult(ApiResultState.SUCCESS.getValue(),ApiResultState.SUCCESS.getDesc(),data);
+	public static ApiResult SUCCESS(Object data,PageDto pageDto){
+		return new ApiResult(ApiResultState.SUCCESS.getValue(),ApiResultState.SUCCESS.getDesc(),data, pageDto);
 	}
 	
-	public static ApiResult ERROR(int errorCode,String errorMsg){
-		return new ApiResult(errorCode,errorMsg,null);
+	public static ApiResult ERROR(int errorCode,String errorMsg,PageDto pageDto){
+		return new ApiResult(errorCode,errorMsg,null,pageDto);
 	}
 	
-	public static ApiResult ERROR(int errorCode,String errorMsg,Object errorData){
-		return new ApiResult(errorCode,errorMsg,errorData);
+	public static ApiResult ERROR(int errorCode,String errorMsg,Object errorData,PageDto pageDto){
+		return new ApiResult(errorCode,errorMsg,errorData,pageDto);
 	}
 }

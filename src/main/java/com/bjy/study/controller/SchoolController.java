@@ -26,7 +26,7 @@ public class SchoolController {
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1002001, "添加失败");
+			return ApiResultUtils.ERROR(1002001, "添加失败",null);
 		}
 		return ApiResultUtils.SUCCESS();
 	}
@@ -38,7 +38,7 @@ public class SchoolController {
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1002002, "更新失败");
+			return ApiResultUtils.ERROR(1002002, "更新失败",null);
 		}
 		return ApiResultUtils.SUCCESS();
 	}
@@ -46,11 +46,11 @@ public class SchoolController {
 	@PostMapping("/query")
 	public ApiResult query(){
 		try {
-			return ApiResultUtils.SUCCESS(schoolService.qryById(LoginUtils.getCurrentUser().getSchoolId()));
+			return ApiResultUtils.SUCCESS(schoolService.qryById(LoginUtils.getCurrentUser().getSchoolId()),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1002002, "查询失败");
+			return ApiResultUtils.ERROR(1002002, "查询失败",null);
 		}
 	}
 }

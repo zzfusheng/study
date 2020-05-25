@@ -11,9 +11,12 @@ public class ApiResult {
 	
 	private Object data;
 	
-	public ApiResult(int code, String msg, Object data){
+	private PageDto pageDto;
+	
+	public ApiResult(int code, String msg, Object data,PageDto pageDto){
 		this.code = code;
 		this.msg = msg;
 		this.data = data;
+		this.pageDto = pageDto;
 	}
 }

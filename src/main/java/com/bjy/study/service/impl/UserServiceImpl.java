@@ -37,7 +37,7 @@ public class UserServiceImpl implements UserService {
 		user.validate();
 		User qryUser = userDao.queryByAccount(user.getAccount());
 		if(qryUser != null){
-			return ApiResultUtils.ERROR(1001001, "账号已存在");
+			return ApiResultUtils.ERROR(1001001, "账号已存在",null);
 		}
 		user.setCreateTime(new Date());
 		user.setSchoolId(1l);
