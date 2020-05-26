@@ -1,9 +1,11 @@
 package com.bjy.study.service;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.UploadProgress;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -37,4 +39,6 @@ public interface StudentInfoService {
      * @return
      */
     ApiResult queryList(StudentInfoListQueryReq req, Long operatorId);
+
+    ApiResult proc(MultipartFile file, Long operatorId);
 }

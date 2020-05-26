@@ -2,6 +2,7 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.UploadProgress;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
@@ -14,6 +15,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URLEncoder;
 
 @RestController
 @RequestMapping("/student")
@@ -89,5 +98,74 @@ public class StudentController {
         }
     }
 
+    /**
+     * 信息导入
+     *
+     */
+    @RequestMapping("/upload.json")
+    @ResponseBody
+    public ApiResult upload(HttpServletRequest request) {
+        Long operatorId = LoginUtils.getCurrentUser().getId();
+
+        MultipartHttpServletRequest mRequest = (MultipartHttpServletRequest) request;
+
+       return studentInfoService.proc(mRequest.getFile("file"), operatorId);
+    }
+
+    /**
+     * 学生信息下载模版
+     * @param request
+     * @param response
+     * @return
+     * @throws IOException
+     */
+
+    @RequestMapping("/download.json")
+    @ResponseBody
+    public ApiResult download(HttpServletRequest request,
+                              HttpServletResponse response)throws IOException {
+        OutputStream out = null;
+        FileInputStream in = null;
+       try {
+        String fileName="学生信息下载模版";
+           // 读取模板
+           String excelPath = request.getSession().getServletContext()
+                   .getRealPath("/Excel/tempalte.xls");
+
+           fileName = URLEncoder.encode(fileName, "UTF-8");
+
+           response.reset();
+           // 追加时间
+           response.addHeader("Content-Disposition", "attachment;filename="
+                   + fileName  + ".xls");
+           response.setContentType("application/octet-stream;charset=UTF-8");
+
+           out = response.getOutputStream();
+           in = new FileInputStream(excelPath);
+
+           byte[] b = new byte[1024];
+           int len;
+
+           while ((len = in.read(b)) > 0) {
+               response.getOutputStream().write(b, 0, len);
+           }
+           out.flush();
+
+       }catch (Exception e){
+            e.printStackTrace();
+       }finally {
+           if (null != in) {
+               in.close();
+               in = null;
+           }
+           if (null != out) {
+               out.close();
+               out = null;
+           }
+
+       }
+
+        return ApiResultUtils.SUCCESS();
+    }
 
 }

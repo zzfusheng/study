@@ -99,4 +99,6 @@ public interface StudentInfoMapper {
     int updateByPrimaryKey(StudentInfo record);
 
     List<StudentListResp> queryStudentList(@Param("record") StudentInfoListQueryReq req);
+
+    void insertAll(@Param("list") List<StudentInfo> list);
 }

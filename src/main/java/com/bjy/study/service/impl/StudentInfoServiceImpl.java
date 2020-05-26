@@ -5,6 +5,7 @@ import java.util.List;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
@@ -13,11 +14,8 @@ import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
-import org.apache.logging.log4j.core.util.UuidUtil;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +25,6 @@ import com.google.common.base.Preconditions;
 
 import lombok.extern.slf4j.Slf4j;
 
-import javax.xml.bind.annotation.adapters.CollapsedStringAdapter;
 
 /**
  * 服务实现类
@@ -42,12 +39,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	private StudentInfoMapper studentInfoMapper;
 	
 
-	
-    
-    
-
-        @Autowired
-    StudentInfoService studentInfoService;
+	private static final int maxRowNum = 2000;
     
 
     
@@ -132,5 +124,28 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		return ApiResultUtils.SUCCESS(dataList.get(0), null);
 	}
 
-    
+	@Override
+	public ApiResult proc(MultipartFile file, Long operatorId) {
+		String[] headers= {"工号", "所属事业部", "所属师资单元", "教师姓名" };
+		POIUtil resovler = new POIUtil(file, headers);
+
+		// 1.校验头部信息
+		if (!resovler.validateHeader()) {
+			return ApiResultUtils.ERROR(1003003, "头部异常",null);
+		}
+
+		// 2.校验导入数据
+		List<List<Object>> bodyDatas = resovler.getBodyData();
+
+		if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
+			return ApiResultUtils.ERROR(1003003, "数据异常",null);
+		}
+		//todo
+		List<StudentInfo> list = new ArrayList<>();
+		studentInfoMapper.insertAll(list);
+
+		return ApiResultUtils.SUCCESS(null, null);
+	}
+
+
 }
