@@ -2,7 +2,6 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
-import com.bjy.study.common.UploadProgress;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
