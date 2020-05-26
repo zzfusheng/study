@@ -1,0 +1,17 @@
+package com.bjy.study.service;
+
+import java.util.List;
+
+import com.bjy.study.model.Grade;
+
+public interface GradeService {
+
+	public List<Grade> queryList();
+	
+	public void update(Grade grade);
+	
+	public void add(Grade grade) throws Exception;
+	
+	public void delete(Long id) throws Exception;
+	
+}

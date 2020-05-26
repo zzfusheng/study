@@ -1,0 +1,68 @@
+package com.bjy.study.service.impl;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.bjy.study.dao.ClassesMapper;
+import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.model.Classes;
+import com.bjy.study.model.ClassesExample;
+import com.bjy.study.model.ClassesExample.Criteria;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
+import com.bjy.study.service.ClassesService;
+import com.bjy.study.util.LoginUtils;
+
+@Service
+public class ClassesServiceImpl implements ClassesService {
+
+	@Autowired
+	private ClassesMapper classesMapper;
+	
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void add(Classes classes) {
+		classes.validate();
+		classesMapper.insert(classes);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void update(Classes classes) {
+		classes.validateUpdate();
+		classesMapper.updateByPrimaryKeySelective(classes);
+	}
+
+	@Override
+	public List<Classes> list(Long gradeId) {
+		ClassesExample exam = new ClassesExample();
+		Criteria cri = exam.createCriteria();
+		if(gradeId != null ){
+			cri.andGradeIdEqualTo(gradeId);
+		}
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		List<Classes> list = classesMapper.selectByExample(exam);
+		return list;
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void delete(Long id) throws Exception {
+		StudentInfoExample exam = new StudentInfoExample();
+        StudentInfoExample.Criteria cri = exam.createCriteria();
+        cri.andGradeIdEqualTo(id);
+		List<StudentInfo> list = studentInfoMapper.selectByExample(exam);
+		if(list != null || list.size() > 0){
+			throw new Exception("改班级下有关联的学生，无法删除！");
+		}
+		classesMapper.deleteByPrimaryKey(id);
+	}
+	
+	
+}
