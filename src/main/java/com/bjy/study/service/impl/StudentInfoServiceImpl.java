@@ -39,7 +39,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	private StudentInfoMapper studentInfoMapper;
 	
 
-	private static final int maxRowNum = 2000;
+	private static final int maxRowNum = 4000;
     
 
     
@@ -138,7 +138,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		List<List<Object>> bodyDatas = resovler.getBodyData();
 
 		if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
-			return ApiResultUtils.ERROR(1003003, "数据异常",null);
+			return ApiResultUtils.ERROR(1003003, "数据不存在或者超出4000限制",null);
 		}
 		//todo
 		List<StudentInfo> list = new ArrayList<>();
