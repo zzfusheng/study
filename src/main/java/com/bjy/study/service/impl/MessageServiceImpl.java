@@ -20,10 +20,13 @@ import org.springframework.util.DigestUtils;
 import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
+import com.bjy.study.model.MessageSystem;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.MessageStudentService;
+import com.bjy.study.service.MessageSystemService;
 import com.bjy.study.service.MessageTeacherService;
 import com.bjy.study.util.HttpClientUtil;
+import com.bjy.study.util.LoginUtils;
 
 @Service
 @PropertySource("classpath:config/sms.properties")
@@ -34,6 +37,9 @@ public class MessageServiceImpl implements MessageService {
 	
 	@Autowired
 	private MessageTeacherService messageTeacherService;
+	
+	@Autowired
+	private MessageSystemService messageSystemService;
 	
 	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
@@ -60,6 +66,28 @@ public class MessageServiceImpl implements MessageService {
 			mobilesList.add(receiver.getMobile());
 		}
 		
+		if(send(req.getMsg(), mobilesList)){
+			//成功
+			if(req.getType() == 1){//1 教师短信  
+				this.messageTeacherService.log(req);
+			}
+			if(req.getType() == 2){//2 学生短信
+				messageStudentService.log(req);
+			}
+			return true;
+		}else{
+			return false;
+		}
+		
+	}
+
+	/**
+	 * 
+	 * @param msg  短息内容 
+	 * @param mobilesList 发送的号码
+ 	 * @return
+	 */
+	private boolean send(String msg, List<String> mobilesList) {
 		String mobiles = StringUtils.join(mobilesList ,",");
 		//按key升序排序
 		Map<String, String> map = new TreeMap<>();
@@ -72,7 +100,7 @@ public class MessageServiceImpl implements MessageService {
 		map.put("task_id", task_id);
 		map.put("mobile", mobiles);
 		map.put("signName", signName);
-		map.put("msg", req.getMsg());
+		map.put("msg", msg);
 		
 		//生成sign
 		Iterator iterator = map.keySet().iterator();
@@ -92,13 +120,6 @@ public class MessageServiceImpl implements MessageService {
 			if(json != null){
 				int code = json.getInteger("code");
 				if(code == 200){
-					//成功
-					if(req.getType() == 1){//1 教师短信  
-						this.messageTeacherService.log(req);
-					}
-					if(req.getType() == 2){//2 学生短信
-						messageStudentService.log(req);
-					}
 					return true;
 				}else{//失败
 					return false;
@@ -115,6 +136,29 @@ public class MessageServiceImpl implements MessageService {
 			e.printStackTrace();
 			return false;
 		}
+	}
+
+	@Override
+	public boolean sendCode(String phone,String msg) {
+		if(StringUtils.isEmpty(phone) || StringUtils.isEmpty(msg)) return false;
+		List<String> mobiles = new ArrayList<>();
+		mobiles.add(phone);
+		if(send(msg,mobiles)){
+			//日志记录
+			MessageSystem ms = new MessageSystem();
+			ms.setMsg(msg);
+			ms.setReceiverPhone(phone);
+			if(LoginUtils.getCurrentUser() != null){
+				ms.setUserId(LoginUtils.getCurrentUser().getId());
+				ms.setUserName(LoginUtils.getCurrentUser().getName());
+				ms.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+			}
+			messageSystemService.log(ms);
+			return true;
+		}else{
+			return false;
+		}
+		
 	}
 
 

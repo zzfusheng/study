@@ -4,10 +4,12 @@ public class Conf {
 
 	public static final String LOGIN_KEY = "STUDY_LOGIN_KEY_%s";
 
-    public static final long FRONT_SESSION_TIMEOUT = 60l * 120;// 半个小时
+    public static final long FRONT_SESSION_TIMEOUT = 60l * 120;// 两个小时
     
     public static final String REDIS_LOGIN_KEY = "_const_bjy_jsession_id_";
     
     public static final String LOGIN_HTML_URL="/login.html";
 	
+    //短信登录话术
+    public static final String LOGIN_MSG="动态密码：%s，用途：密码，切勿泄露！有效时间5分钟[百家云]";
 }
