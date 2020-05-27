@@ -521,53 +521,133 @@ public class TeacherExample {
             return (Criteria) this;
         }
 
-        public Criteria andGenderEqualTo(Integer value) {
+        public Criteria andGenderEqualTo(String value) {
             addCriterion("gender =", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderNotEqualTo(Integer value) {
+        public Criteria andGenderNotEqualTo(String value) {
             addCriterion("gender <>", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderGreaterThan(Integer value) {
+        public Criteria andGenderGreaterThan(String value) {
             addCriterion("gender >", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderGreaterThanOrEqualTo(Integer value) {
+        public Criteria andGenderGreaterThanOrEqualTo(String value) {
             addCriterion("gender >=", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderLessThan(Integer value) {
+        public Criteria andGenderLessThan(String value) {
             addCriterion("gender <", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderLessThanOrEqualTo(Integer value) {
+        public Criteria andGenderLessThanOrEqualTo(String value) {
             addCriterion("gender <=", value, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderIn(List<Integer> values) {
+        public Criteria andGenderLike(String value) {
+            addCriterion("gender like", value, "gender");
+            return (Criteria) this;
+        }
+
+        public Criteria andGenderNotLike(String value) {
+            addCriterion("gender not like", value, "gender");
+            return (Criteria) this;
+        }
+
+        public Criteria andGenderIn(List<String> values) {
             addCriterion("gender in", values, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderNotIn(List<Integer> values) {
+        public Criteria andGenderNotIn(List<String> values) {
             addCriterion("gender not in", values, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderBetween(Integer value1, Integer value2) {
+        public Criteria andGenderBetween(String value1, String value2) {
             addCriterion("gender between", value1, value2, "gender");
             return (Criteria) this;
         }
 
-        public Criteria andGenderNotBetween(Integer value1, Integer value2) {
+        public Criteria andGenderNotBetween(String value1, String value2) {
             addCriterion("gender not between", value1, value2, "gender");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageIsNull() {
+            addCriterion("marriage is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageIsNotNull() {
+            addCriterion("marriage is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageEqualTo(String value) {
+            addCriterion("marriage =", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageNotEqualTo(String value) {
+            addCriterion("marriage <>", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageGreaterThan(String value) {
+            addCriterion("marriage >", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageGreaterThanOrEqualTo(String value) {
+            addCriterion("marriage >=", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageLessThan(String value) {
+            addCriterion("marriage <", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageLessThanOrEqualTo(String value) {
+            addCriterion("marriage <=", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageLike(String value) {
+            addCriterion("marriage like", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageNotLike(String value) {
+            addCriterion("marriage not like", value, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageIn(List<String> values) {
+            addCriterion("marriage in", values, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageNotIn(List<String> values) {
+            addCriterion("marriage not in", values, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageBetween(String value1, String value2) {
+            addCriterion("marriage between", value1, value2, "marriage");
+            return (Criteria) this;
+        }
+
+        public Criteria andMarriageNotBetween(String value1, String value2) {
+            addCriterion("marriage not between", value1, value2, "marriage");
             return (Criteria) this;
         }
 
