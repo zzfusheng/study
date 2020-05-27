@@ -9,7 +9,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 @EnableAsync
 @MapperScan("com.bjy.study.dao")
 public class StudyApplication {
- 
+  
 	public static void main(String[] args) {
 		SpringApplication.run(StudyApplication.class, args);
 	}
