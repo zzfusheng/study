@@ -1,10 +1,11 @@
 package com.bjy.study.service;
 
+import java.util.List;
+
 import com.bjy.study.dto.req.SendMessageReq;
 
 public interface MessageService {
 
-	void send(SendMessageReq req);
+	boolean send(SendMessageReq req);
 
-	
 }

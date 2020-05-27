@@ -2,27 +2,38 @@ package com.bjy.study.service.impl;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.ClientProtocolException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.util.DigestUtils;
 
 import com.alibaba.fastjson.JSONObject;
+import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.service.MessageService;
+import com.bjy.study.service.MessageStudentService;
+import com.bjy.study.service.MessageTeacherService;
 import com.bjy.study.util.HttpClientUtil;
 
 @Service
 @PropertySource("classpath:config/sms.properties")
 public class MessageServiceImpl implements MessageService {
+	
+	@Autowired
+	private MessageStudentService messageStudentService;
+	
+	@Autowired
+	private MessageTeacherService messageTeacherService;
 	
 	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
 
@@ -37,12 +48,19 @@ public class MessageServiceImpl implements MessageService {
 	@Value("${sms.partner_key}")
 	private String partner_key;
 	
-	private static String signName="短信签名";
+	private static String signName="百家云学情";
 	
 	@Override
-	@Async
-	public void send(SendMessageReq req) {
-		String mobiles = StringUtils.join(req.getMobiles() ,",");
+	public boolean send(SendMessageReq req) {
+		if(req.getType() == 0){
+			return false;
+		}
+		List<String> mobilesList = new ArrayList<>();
+		for(MessageReceiver receiver : req.getReceiver()){
+			mobilesList.add(receiver.getMobile());
+		}
+		
+		String mobiles = StringUtils.join(mobilesList ,",");
 		//按key升序排序
 		Map<String, String> map = new TreeMap<>();
 		map.put("partner_id", this.partner_id);
@@ -64,23 +82,40 @@ public class MessageServiceImpl implements MessageService {
             strBuff.append(k+"="+map.get(k)+"&");
         }
 		strBuff.append("partner_key="+partner_key);
-		System.out.println(strBuff.toString());
-		String sign = DigestUtils.md5Hex(strBuff.toString());
-		System.out.println(sign);
+		String sign = DigestUtils.md5DigestAsHex(strBuff.toString().getBytes());
 		map.put("sign", sign);
 		//接口请求
-		System.out.println(JSONObject.toJSONString(map));
 		String result;
 		try {
 			result = HttpClientUtil.post(url, map);
-			System.out.println(result);
+			JSONObject json = JSONObject.parseObject(result);
+			if(json != null){
+				int code = json.getInteger("code");
+				if(code == 200){
+					//成功
+					if(req.getType() == 1){//1 教师短信  
+						this.messageTeacherService.log(req);
+					}
+					if(req.getType() == 2){//2 学生短信
+						messageStudentService.log(req);
+					}
+					return true;
+				}else{//失败
+					return false;
+				}
+			}else{//失败
+				return false;
+			}
 		} catch (ClientProtocolException e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
+			return false;
 		} catch (IOException e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
+			return false;
 		}
 	}
+
 
 }

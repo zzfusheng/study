@@ -9,12 +9,14 @@ import lombok.Data;
 @Data
 public class SendMessageReq {
 
-	private List<String> mobiles;
+	private int type;// 1 教师短信  2 学生短信
+	
+	private List<MessageReceiver> receiver;
 	
 	private String msg;
 	
 	public void validate() {
-		Preconditions.checkArgument(null != mobiles, "发送号码不能为空");
+		Preconditions.checkArgument(null != receiver, "短信接收人不能为空");
 		Preconditions.checkArgument(null != msg, "信息内容不能为空");
 	}
 }

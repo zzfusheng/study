@@ -21,8 +21,10 @@ public class MessageController {
 	@RequestMapping("/send")
 	public ApiResult send(@RequestBody SendMessageReq req){
 		req.validate();
-		messageService.send(req);
-		return ApiResultUtils.SUCCESS();
+		if(messageService.send(req))
+			return ApiResultUtils.SUCCESS();
+		else
+			return ApiResultUtils.ERROR(-1, "发送失败", null);
 	}
 	
 }
