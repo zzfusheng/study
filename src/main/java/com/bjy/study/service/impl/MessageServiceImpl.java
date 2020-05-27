@@ -41,7 +41,7 @@ public class MessageServiceImpl implements MessageService {
 	@Autowired
 	private MessageSystemService messageSystemService;
 	
-	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 	@Value("${sms.url}")
 	private String url;
@@ -115,6 +115,7 @@ public class MessageServiceImpl implements MessageService {
 		//接口请求
 		String result;
 		try {
+			System.out.println(map);
 			result = HttpClientUtil.post(url, map);
 			JSONObject json = JSONObject.parseObject(result);
 			if(json != null){
@@ -148,6 +149,7 @@ public class MessageServiceImpl implements MessageService {
 			MessageSystem ms = new MessageSystem();
 			ms.setMsg(msg);
 			ms.setReceiverPhone(phone);
+			ms.setSendDate(new Date());
 			if(LoginUtils.getCurrentUser() != null){
 				ms.setUserId(LoginUtils.getCurrentUser().getId());
 				ms.setUserName(LoginUtils.getCurrentUser().getName());
