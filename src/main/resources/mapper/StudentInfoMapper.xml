@@ -15,7 +15,7 @@
     <result column="pinyin" property="pinyin" jdbcType="VARCHAR" />
     <result column="birthday" property="birthday" jdbcType="TIMESTAMP" />
     <result column="nation" property="nation" jdbcType="VARCHAR" />
-    <result column="sex" property="sex" jdbcType="INTEGER" />
+    <result column="sex" property="sex" jdbcType="VARCHAR" />
     <result column="last_school" property="lastSchool" jdbcType="VARCHAR" />
     <result column="politics" property="politics" jdbcType="VARCHAR" />
     <result column="education_way" property="educationWay" jdbcType="VARCHAR" />
@@ -27,7 +27,7 @@
     <result column="address_now" property="addressNow" jdbcType="VARCHAR" />
     <result column="household" property="household" jdbcType="VARCHAR" />
     <result column="post_code" property="postCode" jdbcType="VARCHAR" />
-    <result column="tel_number" property="telNumber" jdbcType="INTEGER" />
+    <result column="tel_number" property="telNumber" jdbcType="VARCHAR" />
     <result column="exam_number" property="examNumber" jdbcType="VARCHAR" />
     <result column="pic" property="pic" jdbcType="VARCHAR" />
     <result column="teacher_leader_id" property="teacherLeaderId" jdbcType="BIGINT" />
@@ -186,11 +186,11 @@
     values (#{id,jdbcType=BIGINT}, #{studentId,jdbcType=BIGINT}, #{studentNo,jdbcType=VARCHAR}, 
       #{studentNumber,jdbcType=VARCHAR}, #{educationStationNo,jdbcType=VARCHAR}, #{name,jdbcType=VARCHAR}, 
       #{pinyin,jdbcType=VARCHAR}, #{birthday,jdbcType=TIMESTAMP}, #{nation,jdbcType=VARCHAR}, 
-      #{sex,jdbcType=INTEGER}, #{lastSchool,jdbcType=VARCHAR}, #{politics,jdbcType=VARCHAR}, 
+      #{sex,jdbcType=VARCHAR}, #{lastSchool,jdbcType=VARCHAR}, #{politics,jdbcType=VARCHAR},
       #{educationWay,jdbcType=VARCHAR}, #{gradeId,jdbcType=BIGINT}, #{classId,jdbcType=BIGINT}, 
       #{provinceId,jdbcType=BIGINT}, #{cityId,jdbcType=BIGINT}, #{countyId,jdbcType=BIGINT}, 
       #{addressNow,jdbcType=VARCHAR}, #{household,jdbcType=VARCHAR}, #{postCode,jdbcType=VARCHAR}, 
-      #{telNumber,jdbcType=INTEGER}, #{examNumber,jdbcType=VARCHAR}, #{pic,jdbcType=VARCHAR}, 
+      #{telNumber,jdbcType=VARCHAR}, #{examNumber,jdbcType=VARCHAR}, #{pic,jdbcType=VARCHAR},
       #{teacherLeaderId,jdbcType=BIGINT}, #{fatherId,jdbcType=BIGINT}, #{motherId,jdbcType=BIGINT}, 
       #{creationDate,jdbcType=TIMESTAMP}, #{creationBy,jdbcType=BIGINT}, #{updateDate,jdbcType=TIMESTAMP}, 
       #{updateBy,jdbcType=BIGINT}, #{isDelete,jdbcType=INTEGER}, #{schoolId,jdbcType=BIGINT}
@@ -332,7 +332,7 @@
         #{nation,jdbcType=VARCHAR},
       </if>
       <if test="sex != null" >
-        #{sex,jdbcType=INTEGER},
+        #{sex,jdbcType=VARCHAR},
       </if>
       <if test="lastSchool != null" >
         #{lastSchool,jdbcType=VARCHAR},
@@ -368,7 +368,7 @@
         #{postCode,jdbcType=VARCHAR},
       </if>
       <if test="telNumber != null" >
-        #{telNumber,jdbcType=INTEGER},
+        #{telNumber,jdbcType=VARCHAR},
       </if>
       <if test="examNumber != null" >
         #{examNumber,jdbcType=VARCHAR},
@@ -450,7 +450,7 @@
         nation = #{record.nation,jdbcType=VARCHAR},
       </if>
       <if test="record.sex != null" >
-        sex = #{record.sex,jdbcType=INTEGER},
+        sex = #{record.sex,jdbcType=VARCHAR},
       </if>
       <if test="record.lastSchool != null" >
         last_school = #{record.lastSchool,jdbcType=VARCHAR},
@@ -486,7 +486,7 @@
         post_code = #{record.postCode,jdbcType=VARCHAR},
       </if>
       <if test="record.telNumber != null" >
-        tel_number = #{record.telNumber,jdbcType=INTEGER},
+        tel_number = #{record.telNumber,jdbcType=VARCHAR},
       </if>
       <if test="record.examNumber != null" >
         exam_number = #{record.examNumber,jdbcType=VARCHAR},
@@ -541,7 +541,7 @@
       pinyin = #{record.pinyin,jdbcType=VARCHAR},
       birthday = #{record.birthday,jdbcType=TIMESTAMP},
       nation = #{record.nation,jdbcType=VARCHAR},
-      sex = #{record.sex,jdbcType=INTEGER},
+      sex = #{record.sex,jdbcType=VARCHAR},
       last_school = #{record.lastSchool,jdbcType=VARCHAR},
       politics = #{record.politics,jdbcType=VARCHAR},
       education_way = #{record.educationWay,jdbcType=VARCHAR},
@@ -553,7 +553,7 @@
       address_now = #{record.addressNow,jdbcType=VARCHAR},
       household = #{record.household,jdbcType=VARCHAR},
       post_code = #{record.postCode,jdbcType=VARCHAR},
-      tel_number = #{record.telNumber,jdbcType=INTEGER},
+      tel_number = #{record.telNumber,jdbcType=VARCHAR},
       exam_number = #{record.examNumber,jdbcType=VARCHAR},
       pic = #{record.pic,jdbcType=VARCHAR},
       teacher_leader_id = #{record.teacherLeaderId,jdbcType=BIGINT},
@@ -601,7 +601,7 @@
         nation = #{nation,jdbcType=VARCHAR},
       </if>
       <if test="sex != null" >
-        sex = #{sex,jdbcType=INTEGER},
+        sex = #{sex,jdbcType=VARCHAR},
       </if>
       <if test="lastSchool != null" >
         last_school = #{lastSchool,jdbcType=VARCHAR},
@@ -637,7 +637,7 @@
         post_code = #{postCode,jdbcType=VARCHAR},
       </if>
       <if test="telNumber != null" >
-        tel_number = #{telNumber,jdbcType=INTEGER},
+        tel_number = #{telNumber,jdbcType=VARCHAR},
       </if>
       <if test="examNumber != null" >
         exam_number = #{examNumber,jdbcType=VARCHAR},
@@ -689,7 +689,7 @@
       pinyin = #{pinyin,jdbcType=VARCHAR},
       birthday = #{birthday,jdbcType=TIMESTAMP},
       nation = #{nation,jdbcType=VARCHAR},
-      sex = #{sex,jdbcType=INTEGER},
+      sex = #{sex,jdbcType=VARCHAR},
       last_school = #{lastSchool,jdbcType=VARCHAR},
       politics = #{politics,jdbcType=VARCHAR},
       education_way = #{educationWay,jdbcType=VARCHAR},
@@ -701,7 +701,7 @@
       address_now = #{addressNow,jdbcType=VARCHAR},
       household = #{household,jdbcType=VARCHAR},
       post_code = #{postCode,jdbcType=VARCHAR},
-      tel_number = #{telNumber,jdbcType=INTEGER},
+      tel_number = #{telNumber,jdbcType=VARCHAR},
       exam_number = #{examNumber,jdbcType=VARCHAR},
       pic = #{pic,jdbcType=VARCHAR},
       teacher_leader_id = #{teacherLeaderId,jdbcType=BIGINT},
@@ -756,4 +756,15 @@
   </insert>
 
 
+
+  <update id="updateClassBatch"  parameterType="java.util.List">
+    <foreach collection="list" item="item" index="index" open="" close="" separator=";">
+      update student_info
+      <set>
+        class_id=${item.classId},
+        update_by=${item.updateBy}
+      </set>
+      where id = ${item.id}
+    </foreach>
+  </update>
 </mapper>

@@ -7,13 +7,17 @@ import java.util.List;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.dto.rsp.StudentListResp;
+import com.bjy.study.model.ChangeClassInfo;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
+import com.bjy.study.service.ChangeClassInfoService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.LoginUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -37,6 +41,10 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
+	@Autowired
+	private ChangeClassInfoService changeClassInfoService;
+
+
 	
 
 	private static final int maxRowNum = 4000;
@@ -50,6 +58,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	 * @return 结果
 	 */
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public int add(StudentInfoDto req, Long operatorId) {
         log.info("addStudentInfo with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
@@ -78,6 +87,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	 * @return
 	 */
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public int del(StudentInfo req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
 		StudentInfo studentInfo = new StudentInfo();
@@ -145,6 +155,55 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		studentInfoMapper.insertAll(list);
 
 		return ApiResultUtils.SUCCESS(null, null);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult changeStudentClass(StudentClassDTO req) {
+		Long operateId = LoginUtils.getCurrentUser().getId();
+		Long schoolId =  LoginUtils.getCurrentUser().getSchoolId();
+		Long[] studentIds = req.getStudentsId();
+		Long fromClassId = req.getFromClassId();
+		Long toClassId = req.getToClassId();
+		if(null==fromClassId){
+			return ApiResultUtils.ERROR(1003003, "没有需要转出的班级",null);
+		}
+		if(null==toClassId){
+			return ApiResultUtils.ERROR(1003003, "没有需要转入的班级",null);
+		}
+		if(null==studentIds&&studentIds.length==0){
+			return ApiResultUtils.ERROR(1003003, "没有需要转入的学生",null);
+		}
+		if(fromClassId.longValue()==toClassId.longValue()){
+			return ApiResultUtils.ERROR(1003003, "转入班级和转出班级相同",null);
+		}
+		List<StudentInfo> studentInfos = new ArrayList<>();
+		List<ChangeClassInfo>  changeClassInfoList = new ArrayList<>();
+		for (int i = 0; i < studentIds.length; i++) {
+			StudentInfo info = new StudentInfo();
+			ChangeClassInfo changeClassInfo = new ChangeClassInfo();
+			info.setId(studentIds[i]);
+			info.setClassId(toClassId);
+			info.setUpdateBy(operateId);
+			studentInfos.add(info);
+
+			changeClassInfo.setRemark(req.getRemark());
+			changeClassInfo.setFromClass(req.getFromClassId());
+			changeClassInfo.setToClass(req.getToClassId());
+			changeClassInfo.setCreationBy(operateId);
+			changeClassInfo.setUpdateBy(operateId);
+			changeClassInfo.setSchoolId(schoolId);
+			changeClassInfo.setStudentId(studentIds[i]);
+			changeClassInfoList.add(changeClassInfo);
+		}
+		int i =studentInfoMapper.updateClassBatch(studentInfos);
+		if(i<=0){
+			return ApiResultUtils.ERROR(1003003, "调班失败",null);
+		}
+
+	changeClassInfoService.insertInfo(changeClassInfoList);
+
+		return ApiResultUtils.SUCCESS();
 	}
 
 

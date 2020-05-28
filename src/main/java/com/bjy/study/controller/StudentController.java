@@ -2,6 +2,7 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
@@ -10,10 +11,7 @@ import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.servlet.http.HttpServletRequest;
@@ -167,4 +165,12 @@ public class StudentController {
         return ApiResultUtils.SUCCESS();
     }
 
+
+    @RequestMapping(value = "/changeStudentClass")
+    @ResponseBody
+    public ApiResult changeStudentClass(@RequestBody StudentClassDTO req) {
+
+        return  studentInfoService.changeStudentClass(req);
+
+    }
 }

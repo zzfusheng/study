@@ -1,6 +1,7 @@
 package com.bjy.study.service;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
@@ -39,4 +40,6 @@ public interface StudentInfoService {
     ApiResult queryList(StudentInfoListQueryReq req, Long operatorId);
 
     ApiResult proc(MultipartFile file, Long operatorId);
+
+    ApiResult changeStudentClass(StudentClassDTO req);
 }

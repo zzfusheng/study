@@ -101,4 +101,6 @@ public interface StudentInfoMapper {
     List<StudentListResp> queryStudentList(@Param("record") StudentInfoListQueryReq req);
 
     void insertAll(@Param("list") List<StudentInfo> list);
+
+    int updateClassBatch(@Param("list")List<StudentInfo> studentInfos);
 }
