@@ -59,4 +59,20 @@ public interface RoleDao {
 	 */
 	public List<RoleMenu> qryRoleMenu(@Param("roleId")Long roleId, @Param("schoolId")Long schoolId);
 	
+	/**
+	 * 角色下的用户数量查询
+	 * @param schoolId
+	 * @param roleId
+	 * @return
+	 */
+	public int roleUserCount(@Param("schoolId")Long schoolId, @Param("roleId")Long roleId);
+	
+	/**
+	 * 根据id集合查询所有角色
+	 * @param roleIdList
+	 * @param schoolId 
+	 * @return
+	 */
+	public List<Role> queryListByIds(@Param("list")List<Long> roleIdList, @Param("schoolId")Long schoolId);
+	
 }

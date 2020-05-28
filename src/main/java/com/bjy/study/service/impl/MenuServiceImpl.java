@@ -22,9 +22,9 @@ public class MenuServiceImpl implements MenuService {
 	private MenuDao menuDao;
 	
 	@Override
-	public void queryUserMenu(BaseLoginUser baseLoginUser) {
-		List<Menu> userMenus = menuDao.queryUserMenu(baseLoginUser.getRoleId(), baseLoginUser.getSchoolId());
-		baseLoginUser.setMenuList(userMenus);
+	public List<Menu> queryUserMenu(Long roleId,Long schoolId) {
+		List<Menu> userMenus = menuDao.queryUserMenu(roleId, schoolId);
+		return userMenus;
 	}
 
 	@Override

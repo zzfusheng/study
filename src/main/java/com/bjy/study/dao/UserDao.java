@@ -28,4 +28,12 @@ public interface UserDao {
 	 * @return
 	 */
 	List<GradeClassMap> queryClassIdsByUserId(@Param("userId")Long userId);
+
+	/**
+	 * 修改密码
+	 * @param account
+	 * @param newPwd
+	 * @return
+	 */
+	int updatePwd(@Param("account")String account, @Param("newPwd")String newPwd);
 }

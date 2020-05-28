@@ -17,7 +17,9 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     public MappedInterceptor getBusinessIntercepter() {
         return new MappedInterceptor(new String[] {"/**/*"}, new String[] {"/user/login",
         		"/user/sendMessage",
-        		"/user/loginMessage"}, businessIntercepter);
+        		"/user/loginMessage",
+        		"/user/imgCode",
+        		"/user/pwdUpdate"}, businessIntercepter);
     }
 
 

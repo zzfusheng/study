@@ -13,5 +13,7 @@ public interface GradeService {
 	public void add(Grade grade) throws Exception;
 	
 	public void delete(Long id) throws Exception;
+
+	public List<Grade> list(List<Long> tempLongList,Long schoolId);
 	
 }

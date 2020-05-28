@@ -1,5 +1,10 @@
 package com.bjy.study.controller;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -15,13 +20,25 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
 import com.bjy.study.dto.BaseLoginUser;
+import com.bjy.study.dto.GradeClassesDto;
 import com.bjy.study.dto.req.MessageLogin;
+import com.bjy.study.dto.req.PwdUpdateReq;
+import com.bjy.study.model.Classes;
+import com.bjy.study.model.Menu;
+import com.bjy.study.model.Role;
 import com.bjy.study.model.User;
+import com.bjy.study.model.UserClasses;
+import com.bjy.study.service.ClassesService;
+import com.bjy.study.service.GradeService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
+import com.bjy.study.service.RoleService;
+import com.bjy.study.service.UserClassesService;
 import com.bjy.study.service.UserService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
+import com.bjy.study.util.ImgValidateCodeUtil;
+import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
 
 
@@ -36,7 +53,21 @@ public class UserController {
 	private MenuService menuService;
 	
 	@Autowired
+	private RoleService roleService;
+	
+	@Autowired
 	private MessageService messageService;
+	
+	@Autowired
+	private UserClassesService userClassesService;
+	
+	@Autowired
+	private ClassesService classesService;
+	
+	@Autowired
+	private GradeService gradeService;
+	
+	
 	
 	@Autowired
 	private RedisUtil redisUtil;
@@ -53,6 +84,16 @@ public class UserController {
 			return ApiResultUtils.ERROR(-1, msg,null);
 		}
 	}
+	@RequestMapping(value ="/imgCode")
+	public void imgCode(HttpServletRequest request, HttpServletResponse response){
+		response.setContentType("image/jpeg");//设置相应类型,告诉浏览器输出的内容为图片
+        response.setHeader("Pragma", "No-cache");//设置响应头信息，告诉浏览器不要缓存此内容
+        response.setHeader("Cache-Control", "no-cache");
+        response.setDateHeader("Expire", 0);
+        ImgValidateCodeUtil randomValidateCode = new ImgValidateCodeUtil();
+        randomValidateCode.getRandcode(request, response);//输出验证码图片
+	}
+	
 	
 	@PostMapping("/login")
 	public ApiResult login(@RequestBody User user,HttpServletRequest request, HttpServletResponse response){
@@ -97,14 +138,23 @@ public class UserController {
 	public ApiResult sendMessage(@RequestBody MessageLogin loginMsg,HttpServletRequest request, HttpServletResponse response){
 		loginMsg.validateSendMsg();
 		
-		Object rdCode = redisUtil.get("LOGIN_CODE_"+loginMsg.getPhone());
+		Object rdCode = null;
+		if(loginMsg.getType() == 1)
+			rdCode = redisUtil.get("LOGIN_CODE_"+loginMsg.getPhone());
+		if(loginMsg.getType() == 2)
+			rdCode = redisUtil.get("UPDATE_PWD_"+loginMsg.getPhone());
+		
 		if(rdCode != null){
 			return ApiResultUtils.ERROR(-2,"短信验证码已发送！有效期5分钟，请勿重复发送。",null);
 		}
 		int code = (int) ((Math.random()*9+1)*10000);
 		boolean flag = messageService.sendCode(loginMsg.getPhone(), String.format(Conf.LOGIN_MSG, code));
 		if(flag){
-			redisUtil.set("LOGIN_CODE_"+loginMsg.getPhone(),code+"",60*5l);
+			if(loginMsg.getType() == 1 )
+				redisUtil.set("LOGIN_CODE_"+loginMsg.getPhone(),code+"",60*5l);
+			if(loginMsg.getType() == 2)
+				redisUtil.set("UPDATE_PWD_"+loginMsg.getPhone(),code+"",60*5l);
+			
 			return ApiResultUtils.SUCCESS();
 		}else{
 			return ApiResultUtils.ERROR(-1,"短信发送失败",null);
@@ -115,9 +165,21 @@ public class UserController {
 	public ApiResult messageLogin(@RequestBody MessageLogin loginMsg,HttpServletRequest request, HttpServletResponse response){
 		try {
 			loginMsg.validateLogin();
+			//获取校验码
+			HttpSession session = request.getSession();
+			Object obj = session.getAttribute(ImgValidateCodeUtil.RANDOMCODEKEY);
+			if(obj == null){
+				return ApiResultUtils.ERROR(-4,"校验码超时，请重新登录！",null);
+			}
+			String imgCode = (String) obj;
+			//验证校验码
+			if(!imgCode.equals(loginMsg.getImgCode())){
+				return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
+			}
+			
 			Object rdCode = redisUtil.get("LOGIN_CODE_"+loginMsg.getPhone());
 			if(rdCode == null){
-				return ApiResultUtils.ERROR(-2,"验证码超时，请重新发送！",null);
+				return ApiResultUtils.ERROR(-2,"验证码超时或未发送，请重新发送！",null);
 			}
 			if(!rdCode.toString().equals(loginMsg.getMessage())){
 				return ApiResultUtils.ERROR(-3,"验证码错误，请重新输入！",null);
@@ -127,7 +189,6 @@ public class UserController {
 			
 			BaseLoginUser loginUser = initLoginUser(qryUser);
 			//登录信息放入缓存并设置session
-			HttpSession session = request.getSession();
 			redisUtil.set(String.format(Conf.LOGIN_KEY, qryUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
 			//设置cookie
@@ -138,12 +199,64 @@ public class UserController {
 			//设置全路径
 			cname.setPath("/");
 			response.addCookie(cname);
+			redisUtil.remove("LOGIN_CODE_"+loginMsg.getPhone());
 			return ApiResultUtils.SUCCESS(loginUser,null);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return ApiResultUtils.ERROR(-1, "登录失败！",null);
 		}
 	}
+	
+	
+	@PostMapping("/pwdUpdate")
+	public ApiResult pwdUpdate(@RequestBody PwdUpdateReq req,HttpServletRequest request, HttpServletResponse response){
+		req.validate();
+		
+		//验证图片验证码
+		//获取校验码
+		HttpSession session = request.getSession();
+		Object obj = session.getAttribute(ImgValidateCodeUtil.RANDOMCODEKEY);
+		if(obj == null){
+			return ApiResultUtils.ERROR(-4,"校验码超时，请重新登录！",null);
+		}
+		String imgCode = (String) obj;
+		//验证校验码
+		if(!imgCode.equals(req.getImgCode())){
+			return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
+		}
+		
+		//验证短信验证码
+		Object rdCode = redisUtil.get("UPDATE_PWD_"+req.getAccount());
+		if(rdCode == null){
+			return ApiResultUtils.ERROR(-2,"验证码超时或未发送，请重新发送！",null);
+		}
+		if(!rdCode.toString().equals(req.getMsgCode())){
+			return ApiResultUtils.ERROR(-3,"验证码错误，请重新输入！",null);
+		}
+		//判断两次输入的密码
+		if(!req.getNewPwd().equals(req.getReNewPwd())){
+			return ApiResultUtils.ERROR(-6,"两次密码输入不一致！！",null);
+		}
+		//修改密码
+		userService.updatePwd(req);
+		return ApiResultUtils.SUCCESS();
+	}
+	
+	/**
+	 * 角色切换
+	 * @param role
+	 * @return
+	 */
+	@RequestMapping(value ="/role_chanage")
+	public ApiResult roleChange(@RequestBody Role role){
+		BaseLoginUser loginuser = LoginUtils.getCurrentUser();
+		loginuser.setRoleId(role.getId());
+		loginuser.setRoleName(role.getRoleName());
+		loginuser.setGradeClassDto(loginuser.getGradeClassList().get(role.getId()));
+		loginuser.setMenuList(loginuser.getTotalMenu().get(role.getId()));
+		return ApiResultUtils.SUCCESS(loginuser,null);
+	}
+	
 	
 	
 	@PostMapping("/queryUsers")
@@ -167,13 +280,57 @@ public class UserController {
 		loginUser.setSchoolId(qryUser.getSchoolId());
 		loginUser.setAccount(qryUser.getAccount());
 		loginUser.setName(qryUser.getName());
-		loginUser.setRoleId(qryUser.getRoleId());
-		loginUser.setRoleName(qryUser.getRoleName());
-		//用户菜单
-		menuService.queryUserMenu(loginUser);
 		
-		//数据权限 班级 
-		loginUser.setGradeClassList(userService.queryClassIds(loginUser.getId()));
+		//角色/年级/班级权限
+		UserClasses userClasses = new UserClasses();
+		userClasses.setSchoolId(loginUser.getSchoolId());
+		userClasses.setUserId(qryUser.getId());
+		List<UserClasses> list = userClassesService.queryList(userClasses);
+		
+		//设置所有角色
+		List<Long> roleIdList = new ArrayList<>();
+		Map<Long,List<Long>> roleClassMap = new HashMap<>();
+		for(UserClasses temp : list){
+			roleIdList.add(temp.getRoleId());
+			if(roleClassMap.containsKey(temp.getRoleId())){
+				roleClassMap.get(temp.getRoleId()).add(temp.getClassId());
+			}else{
+				List<Long> tempClass = new ArrayList<>();
+				roleClassMap.put(temp.getRoleId(), tempClass);
+				roleClassMap.get(temp.getRoleId()).add(temp.getClassId());
+			}
+		}
+		List<Role> roleList = roleService.queryList(roleIdList,qryUser.getSchoolId());
+		loginUser.setRoleList(roleList);
+		////角色 所拥有的菜单
+		Map<Long,List<Menu>> totalMenu = new HashMap<>();;
+		for(Role role : roleList){
+			totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
+		}
+		loginUser.setTotalMenu(totalMenu);
+		// 角色 所拥有的年级及班级权限
+		Map<Long,GradeClassesDto> gradeClassList = new HashMap<>();
+		List<Long> tempLongList = null;
+		for(Long key : roleClassMap.keySet()){
+			GradeClassesDto dto = new GradeClassesDto();
+			//查询所有班级信息
+			dto.setClassList(classesService.list(roleClassMap.get(key),qryUser.getSchoolId()));
+			
+			tempLongList = new ArrayList<>();
+			for(Classes temp : dto.getClassList()){
+				tempLongList.add(temp.getGradeId());
+			}
+			//查询所有年级信息
+			dto.setGradeList(gradeService.list(tempLongList,qryUser.getSchoolId()));
+			gradeClassList.put(key, dto);
+		}
+		loginUser.setGradeClassList(gradeClassList);
+		
+		//设置当前信息
+		loginUser.setRoleId(loginUser.getRoleList().get(0).getId());
+		loginUser.setRoleName(loginUser.getRoleList().get(0).getRoleName());
+		loginUser.setGradeClassDto(loginUser.getGradeClassList().get(loginUser.getRoleId()));
+		loginUser.setMenuList(loginUser.getTotalMenu().get(loginUser.getRoleId()));
 		return loginUser;
 	}
 }

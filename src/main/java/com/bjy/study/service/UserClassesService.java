@@ -1,0 +1,11 @@
+package com.bjy.study.service;
+
+import java.util.List;
+
+import com.bjy.study.model.UserClasses;
+
+public interface UserClassesService {
+
+	public List<UserClasses> queryList(UserClasses userClasses);
+	
+}

@@ -2,9 +2,10 @@ package com.bjy.study.dto;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Map;
 
-import com.bjy.study.model.GradeClassMap;
 import com.bjy.study.model.Menu;
+import com.bjy.study.model.Role;
 
 import lombok.Data;
 
@@ -19,14 +20,20 @@ public class BaseLoginUser implements Serializable{
 	
 	private String name;//用户姓名
 	
-	private Long roleId;
+	private Long roleId;//当前角色标识
 	
-	private String roleName;
+	private String roleName;//当前角色
 	
-	//菜单权限
-	private List<Menu> menuList;
+	private List<Menu> menuList;//用户当前菜单权限
 	
-	//数据权限
-	private List<GradeClassMap> gradeClassList;
+	private GradeClassesDto gradeClassDto;//当前角色的年级及班级权限
 	
+	//登录用户所有角色
+	private List<Role> roleList;
+	
+	//角色 所拥有的菜单
+	private Map<Long,List<Menu>> totalMenu;
+	
+	//角色 所拥有的年级及班级权限
+	private Map<Long,GradeClassesDto> gradeClassList;
 }

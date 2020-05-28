@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.UserDao;
+import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
 import com.bjy.study.model.GradeClassMap;
 import com.bjy.study.model.User;
@@ -65,6 +66,18 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public List<GradeClassMap> queryClassIds(Long userId) {
 		return userDao.queryClassIdsByUserId(userId);
+	}
+
+	@Override
+	public boolean updatePwd(PwdUpdateReq req) {
+		User user = userDao.queryByAccount(req.getAccount());
+		if(user == null) 
+			return false;
+		int flag = userDao.updatePwd(req.getAccount(),CryptoUtil.encode(req.getNewPwd()));
+		if(flag ==1) 
+			return true;
+		else 
+			return false;
 	}
 
 }

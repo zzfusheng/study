@@ -12,12 +12,15 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.MenuDao;
 import com.bjy.study.dao.RoleDao;
+import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.dto.req.RoleReq;
 import com.bjy.study.dto.req.UpdateRoleMenuReq;
 import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
 import com.bjy.study.model.RoleMenu;
+import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.RoleService;
+import com.bjy.study.service.UserClassesService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 
@@ -29,6 +32,9 @@ public class RoleServiceImpl implements RoleService {
 	
 	@Autowired
 	private MenuDao menuDao;
+	
+	@Autowired
+	private UserClassesMapper userClassesMapper;
 	
 	@Override
 	public ApiResult queryList(RoleReq req) {
@@ -80,6 +86,29 @@ public class RoleServiceImpl implements RoleService {
 			}
 		}
 		return ApiResultUtils.SUCCESS();
+	}
+
+	@Override
+	public int roleUserCount(Long roleId) {
+		return roleDao.roleUserCount(LoginUtils.getCurrentUser().getSchoolId(),roleId);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void delete(Long roleId) {
+		//删除 角色关系
+		UserClassesExample example = new UserClassesExample();
+		UserClassesExample.Criteria cri =  example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		cri.andRoleIdEqualTo(roleId);
+		userClassesMapper.deleteByExample(example);
+		//删除角色
+		roleDao.deleteRoleMenu(LoginUtils.getCurrentUser().getSchoolId(), roleId);
+	}
+
+	@Override
+	public List<Role> queryList(List<Long> roleIdList,Long schoolId) {
+		return roleDao.queryListByIds(roleIdList,schoolId);
 	}
 
 }

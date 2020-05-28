@@ -83,4 +83,12 @@
 		and
 			uc.user_id = #{userId}
     </select>
+    
+    <update id="updatePwd">
+    	update user 
+    		SET
+    			password = #{newPwd}
+    	where 
+    			account=#{account}
+    </update>
 </mapper>

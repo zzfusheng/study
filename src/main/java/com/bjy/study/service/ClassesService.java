@@ -13,5 +13,7 @@ public interface ClassesService {
 	public List<Classes> list(Long gradeId);
 	
 	public void delete(Long id) throws Exception;
+
+	List<Classes> list(List<Long> classesList,Long schoolId);
 	
 }

@@ -50,6 +50,17 @@ public class ClassesServiceImpl implements ClassesService {
 		List<Classes> list = classesMapper.selectByExample(exam);
 		return list;
 	}
+	
+	@Override
+	public List<Classes> list(List<Long> classesList,Long schoolId) {
+		ClassesExample exam = new ClassesExample();
+		Criteria cri = exam.createCriteria();
+		cri.andIdIn(classesList);
+		cri.andSchoolIdEqualTo(schoolId);
+		List<Classes> list = classesMapper.selectByExample(exam);
+		return list;
+	}
+	
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)

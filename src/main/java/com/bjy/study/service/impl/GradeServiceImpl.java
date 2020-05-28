@@ -67,4 +67,14 @@ public class GradeServiceImpl implements GradeService {
 		gradeMapper.deleteByPrimaryKey(id);
 	}
 
+	@Override
+	public List<Grade> list(List<Long> tempLongList,Long schoolId) {
+		GradeExample exam = new GradeExample();
+		Criteria cri = exam.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andIdIn(tempLongList);
+		List<Grade> list = gradeMapper.selectByExample(exam);
+		return list;
+	}
+
 }

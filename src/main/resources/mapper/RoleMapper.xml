@@ -104,4 +104,23 @@
     	SELECT * FROM ROLE_MENU
     	WHERE school_id=#{schoolId} and role_Id=#{roleId}
     </select>
+   	
+   	<select id="roleUserCount">
+   		SELECT COUNT(1) TOTAL_NUM FROM user_classes
+   		WHERE school_id = #{schoolId} AND  role_id = #{roleId}
+   	</select>
+   	
+   	<select id="queryListByIds"  resultMap="BaseResultMap">
+   		SELECT
+   			DISTINCT
+			*
+		FROM
+			role
+		WHERE
+			school_id = #{schoolId}
+			and  id IN
+	     <foreach collection="list" item="id" index="index" open="(" close=")" separator=",">
+		  #{id}
+		</foreach>  
+   	</select>
 </mapper>

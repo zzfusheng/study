@@ -80,4 +80,27 @@ public class RoleController {
 			return ApiResultUtils.ERROR(1003005, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"操作失败",null);
 		}
 	}
+	
+	@PostMapping("/roleUserCount")
+	public ApiResult roleUserCount(Long roleId){
+		try {
+			return ApiResultUtils.SUCCESS(roleService.roleUserCount(roleId),null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1003006, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"操作失败",null);
+		}
+	}
+	
+	@PostMapping("/delete")
+	public ApiResult delete(Long roleId){
+		try {
+			roleService.delete(roleId);
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1003006, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"操作失败",null);
+		}
+	}
 }

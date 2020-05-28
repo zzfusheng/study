@@ -6,10 +6,14 @@ import lombok.Data;
 
 @Data
 public class MessageLogin {
-
+ 
+	private int type;// 1 登录验证码   2 修改密码验证码
+	
 	private String phone;
 	
 	private String message;
+	
+	private String imgCode;
 	
 	public void validateSendMsg(){
 		Preconditions.checkArgument(null != phone, "号码不能为空");
@@ -17,6 +21,7 @@ public class MessageLogin {
 	
 	public void validateLogin(){
 		Preconditions.checkArgument(null != phone, "号码不能为空");
-		Preconditions.checkArgument(null != message, "验证码不能为空");
+		Preconditions.checkArgument(null != message, "短信验证码不能为空");
+		Preconditions.checkArgument(null != imgCode, "校验码不能为空");
 	}
 }

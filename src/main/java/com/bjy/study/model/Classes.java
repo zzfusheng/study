@@ -1,8 +1,10 @@
 package com.bjy.study.model;
 
+import java.io.Serializable;
+
 import com.google.common.base.Preconditions;
 
-public class Classes {
+public class Classes implements Serializable{
 	
 	// 建班参数校验   注册
     public void validate() {
