@@ -34,7 +34,6 @@ public class StudentController {
         try {
             studentInfoService.add(req, LoginUtils.getCurrentUser().getId());
         }catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003001, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
         }
@@ -48,7 +47,6 @@ public class StudentController {
         try {
             studentInfoService.mod(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003002, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"修改失败",null);
         }
@@ -62,7 +60,6 @@ public class StudentController {
         try {
         studentInfoService.del(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"删除失败",null);
         }
@@ -76,7 +73,6 @@ public class StudentController {
         try {
            return   studentInfoService.getDetail(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003004, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
@@ -89,7 +85,6 @@ public class StudentController {
         try {
             return studentInfoService.queryList(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
