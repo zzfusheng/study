@@ -761,10 +761,10 @@
     <foreach collection="list" item="item" index="index" open="" close="" separator=";">
       update student_info
       <set>
-        class_id=${item.classId},
-        update_by=${item.updateBy}
+        class_id=#{item.classId},
+        update_by=#{item.updateBy}
       </set>
-      where id = ${item.id}
+      where id = #{item.id}
     </foreach>
   </update>
 </mapper>
