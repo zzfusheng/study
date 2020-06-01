@@ -23,21 +23,29 @@ public class CryptoUtil {
  
     /**
      * 获得key
+     * @throws NoSuchAlgorithmException 
      **/
-    public static Key obtainKey(String key) {
-        if (key == null) {
-            return DEFAULT_KEY;
-        }
-        KeyGenerator generator = null;
+    public static Key obtainKey(String key)  {
         try {
-            generator = KeyGenerator.getInstance(DES);
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-        }
-        generator.init(new SecureRandom(key.getBytes()));
-        Key key1 = generator.generateKey();
-        generator = null;
-        return key1;
+			if (key == null) {
+			    return DEFAULT_KEY;
+			}
+			KeyGenerator generator = null;
+			try {
+			    generator = KeyGenerator.getInstance(DES);
+			} catch (NoSuchAlgorithmException e) {
+			    e.printStackTrace();
+			}
+			SecureRandom random = SecureRandom.getInstance("SHA1PRNG");
+			random.setSeed(DEFAULT_SECRET_KEY.getBytes());
+			generator.init(random);
+			Key key1 = generator.generateKey();
+			generator = null;
+			return key1;
+		} catch (NoSuchAlgorithmException e) {
+			e.printStackTrace();
+			return DEFAULT_KEY;
+		}
     }
  
     /**
