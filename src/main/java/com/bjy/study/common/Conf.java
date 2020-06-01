@@ -14,4 +14,6 @@ public class Conf {
     public static final String LOGIN_MSG="动态密码：%s，用途：密码登录，切勿泄露！有效时间5分钟[百家云]";
     
     public static final String  UPDATE_MSG="动态密码：%s，用途：忘记密码，切勿泄露！有效时间5分钟[百家云]";
+    
+    public static final String  REGIST_MSG="账号密码：%s，用途：新用户创建，切勿泄露！[百家云]";
 }

@@ -8,4 +8,7 @@ public interface UserClassesService {
 
 	public List<UserClasses> queryList(UserClasses userClasses);
 	
+	public int insertBatch(List<UserClasses> list);
+	
+	public int delete(Long userId,Long schoolId);
 }

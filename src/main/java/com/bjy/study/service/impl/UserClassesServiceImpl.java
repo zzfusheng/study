@@ -25,6 +25,20 @@ public class UserClassesServiceImpl implements UserClassesService {
 		List<UserClasses> list = userClassesMapper.selectByExample(example);
 		return list;
 	}
+
+	@Override
+	public int insertBatch(List<UserClasses> list) {
+		return userClassesMapper.insertBatch(list);
+	}
+
+	@Override
+	public int delete(Long userId, Long schoolId) {
+		UserClassesExample example = new UserClassesExample();
+		UserClassesExample.Criteria cri = example.createCriteria();
+		cri.andUserIdEqualTo(userId);
+		cri.andSchoolIdEqualTo(schoolId);
+		return userClassesMapper.deleteByExample(example);
+	}
 	
 	
 }

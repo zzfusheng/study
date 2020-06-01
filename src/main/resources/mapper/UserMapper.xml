@@ -91,4 +91,13 @@
     	where 
     			account=#{account}
     </update>
+    
+    <delete id="delete">
+    	DELETE FROM
+    		user
+    	WHERE
+    		school_id = #{schoolId}
+    	AND
+    		id = #{userId}
+    </delete>
 </mapper>

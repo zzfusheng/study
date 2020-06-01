@@ -36,4 +36,11 @@ public interface UserDao {
 	 * @return
 	 */
 	int updatePwd(@Param("account")String account, @Param("newPwd")String newPwd);
+
+	/**
+	 * 删除用户
+	 * @param id
+	 * @param schoolId
+	 */
+	void delete(@Param("userId")Long id,@Param("schoolId") Long schoolId);
 }

@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.PwdUpdateReq;
+import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
 import com.bjy.study.model.GradeClassMap;
 import com.bjy.study.model.User;
@@ -22,11 +23,11 @@ public interface UserService {
 	
 	/**
 	 * 注册
-	 * @param user
+	 * @param req
 	 * @return
 	 * @throws Exception
 	 */
-	public ApiResult regist(User user) throws Exception;
+	public ApiResult regist(UserRegistReq req) throws Exception;
 	
 	
 	/**
@@ -43,4 +44,7 @@ public interface UserService {
 
 
 	public boolean updatePwd(PwdUpdateReq req);
+
+
+	public void remove(Long id);
 }

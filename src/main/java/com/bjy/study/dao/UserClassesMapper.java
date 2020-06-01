@@ -93,4 +93,6 @@ public interface UserClassesMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(UserClasses record);
+
+	int insertBatch(@Param("list") List<UserClasses> list);
 }

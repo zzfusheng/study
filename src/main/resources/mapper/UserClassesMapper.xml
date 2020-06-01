@@ -271,4 +271,24 @@
       class_id = #{classId,jdbcType=BIGINT}
     where id = #{id,jdbcType=BIGINT}
   </update>
+  
+  <!--  insert batch -->
+    <insert id="insertBatch" parameterType="java.util.List">
+    	<selectKey resultType ="java.lang.Long" keyProperty= "id" order= "AFTER">
+	      SELECT LAST_INSERT_ID()
+	    </selectKey >
+	     INSERT INTO  user_classes (
+	     	id, school_id, user_id, 
+      role_id, class_id
+	     ) VALUES
+    <foreach collection="list" item="item" index="index" separator=",">
+      (
+      	#{item.id,jdbcType=BIGINT}, 
+      	#{item.schoolId,jdbcType=BIGINT}, 
+      	#{item.userId,jdbcType=BIGINT}, 
+      	#{item.roleId,jdbcType=BIGINT}, 
+      	#{item.classId,jdbcType=BIGINT}
+      )
+     </foreach>
+    </insert>
 </mapper>

@@ -24,6 +24,8 @@ import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.GradeClassesDto;
 import com.bjy.study.dto.req.MessageLogin;
 import com.bjy.study.dto.req.PwdUpdateReq;
+import com.bjy.study.dto.req.UserDeleteReq;
+import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
@@ -74,9 +76,9 @@ public class UserController {
 	private RedisUtil redisUtil;
 	
 	@PostMapping("/regist")
-	public ApiResult regist(@RequestBody User user){
+	public ApiResult regist(@RequestBody UserRegistReq req){
 		try {
-			return userService.regist(user);
+			return userService.regist(req);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -275,6 +277,20 @@ public class UserController {
 		}
 	}
 	
+	@PostMapping("/delete")
+	public ApiResult delete(@RequestBody UserDeleteReq req){
+		try {
+			userService.remove(req.getId());
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			String msg = "删除失败";
+			if(!StringUtils.isEmpty(e.getMessage())) msg = e.getMessage();
+			return ApiResultUtils.ERROR(-1, msg,null);
+		}
+	}
+	
 
 	private BaseLoginUser initLoginUser(User qryUser) throws Exception {
 		//登录成功 构建用户信息
@@ -289,6 +305,10 @@ public class UserController {
 		userClasses.setSchoolId(loginUser.getSchoolId());
 		userClasses.setUserId(qryUser.getId());
 		List<UserClasses> list = userClassesService.queryList(userClasses);
+		
+		if(list == null || list.size() <1 ){
+			throw new Exception("该用户无具体角色，无法登录。");
+		}
 		
 		//设置所有角色
 		List<Long> roleIdList = new ArrayList<>();
