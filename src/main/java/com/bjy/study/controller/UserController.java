@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.management.relation.RoleList;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -148,7 +149,9 @@ public class UserController {
 			return ApiResultUtils.ERROR(-2,"短信验证码已发送！有效期5分钟，请勿重复发送。",null);
 		}
 		int code = (int) ((Math.random()*9+1)*10000);
-		boolean flag = messageService.sendCode(loginMsg.getPhone(), String.format(Conf.LOGIN_MSG, code));
+		boolean flag = false;
+		if(loginMsg.getType() ==1) flag = messageService.sendCode(loginMsg.getPhone(), String.format(Conf.LOGIN_MSG, code));
+		if(loginMsg.getType() ==2) flag = messageService.sendCode(loginMsg.getPhone(), String.format(Conf.UPDATE_MSG, code));
 		if(flag){
 			if(loginMsg.getType() == 1 )
 				redisUtil.set("LOGIN_CODE_"+loginMsg.getPhone(),code+"",60*5l);
@@ -273,7 +276,7 @@ public class UserController {
 	}
 	
 
-	private BaseLoginUser initLoginUser(User qryUser) {
+	private BaseLoginUser initLoginUser(User qryUser) throws Exception {
 		//登录成功 构建用户信息
 		BaseLoginUser loginUser = new BaseLoginUser();
 		loginUser.setId(qryUser.getId());
@@ -299,6 +302,9 @@ public class UserController {
 				roleClassMap.put(temp.getRoleId(), tempClass);
 				roleClassMap.get(temp.getRoleId()).add(temp.getClassId());
 			}
+		}
+		if(roleIdList == null ||roleIdList.size() < 1){
+			throw new Exception("该用户无具体角色，无法登录。");
 		}
 		List<Role> roleList = roleService.queryList(roleIdList,qryUser.getSchoolId());
 		loginUser.setRoleList(roleList);
