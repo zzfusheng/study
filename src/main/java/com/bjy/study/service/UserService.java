@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
@@ -47,4 +48,12 @@ public interface UserService {
 
 
 	public void remove(Long id);
+
+
+	/**
+	 * 开户
+	 * @param req
+	 * @return
+	 */
+	public ApiResult openAccount(OpenAccountReq req);
 }

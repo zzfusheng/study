@@ -23,6 +23,7 @@ import com.bjy.study.common.Conf;
 import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.GradeClassesDto;
 import com.bjy.study.dto.req.MessageLogin;
+import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserDeleteReq;
 import com.bjy.study.dto.req.UserRegistReq;
@@ -74,6 +75,12 @@ public class UserController {
 	
 	@Autowired
 	private RedisUtil redisUtil;
+	
+	
+	@PostMapping("/open_account")
+	public ApiResult openAccount(@RequestBody OpenAccountReq req){
+		return userService.openAccount(req);
+	}
 	
 	@PostMapping("/regist")
 	public ApiResult regist(@RequestBody UserRegistReq req){
@@ -307,7 +314,12 @@ public class UserController {
 		List<UserClasses> list = userClassesService.queryList(userClasses);
 		
 		if(list == null || list.size() <1 ){
-			throw new Exception("该用户无具体角色，无法登录。");
+			if(loginUser.getRoleId() == null || loginUser.getRoleId().intValue() == 0){//默认角色 
+				loginUser.setRoleId(0l);
+				loginUser.setRoleName("默认角色");
+			}
+//			if(loginUser)
+			return loginUser;
 		}
 		
 		//设置所有角色

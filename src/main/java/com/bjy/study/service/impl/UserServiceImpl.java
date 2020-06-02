@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
 import com.bjy.study.dao.UserDao;
+import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.req.UserRegistRoleDto;
@@ -148,6 +149,21 @@ public class UserServiceImpl implements UserService {
 		userDao.delete(id,schoolId);
 		//删除用户关联表
 		userClassessService.delete(id, schoolId);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult openAccount(OpenAccountReq req) {
+		// 1   初始化用户
+		
+		// 2  初始化菜单
+		
+		// 3 初始化系统管理员角色
+		
+		// 4 初始化年级信息
+		
+		// 5 
+		return null;
 	} 
 
 }
