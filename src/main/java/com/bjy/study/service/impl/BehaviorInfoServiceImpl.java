@@ -7,11 +7,14 @@ import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.BehaviorInfoMapper;
+import com.bjy.study.dto.req.BehaviorInfoDto;
+import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.model.BehaviorInfo;
 import com.bjy.study.model.BehaviorInfoExample;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 import com.bjy.study.service.BehaviorInfoService;
 import com.bjy.study.util.ApiResultUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,11 +49,51 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	 * @return 结果
 	 */
 	@Override
-	public int add(BehaviorInfo req, Long operatorId) {
+	public ApiResult add(BehaviorInfoDto req, Long operatorId) {
         log.info("addBehaviorInfo with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
+        if(CollectionUtils.isEmpty(req.getInfoDtoList())){
+        	return  ApiResultUtils.ERROR(1003001,"学生列表不能为空",null);
+		}
+        if(null==req.getSchoolId()){
+			return  ApiResultUtils.ERROR(1003001,"学校不能为空",null);
+		}
+        if(null==req.getTypeId()){
+			return  ApiResultUtils.ERROR(1003001,"操行类型不能为空",null);
+		}
+		if(null==req.getDetailId()){
+			return  ApiResultUtils.ERROR(1003001,"考核项不能为空",null);
+		}
+		if(StringUtils.isBlank(req.getTeacherComment())){
+			return  ApiResultUtils.ERROR(1003001,"教师评语不能为空",null);
+		}
+        List<BehaviorInfo> behaviorInfoList = new ArrayList<>();
+        for(StudentInfoDto dto:req.getInfoDtoList()){
+			BehaviorInfo info =new BehaviorInfo();
+			info.setStudentId(dto.getId());
+			info.setStudentName(dto.getName());
+			info.setStudentPinyin(dto.getPinyin());
+			info.setStudentNo(dto.getStudentNumber());
+			info.setSex(dto.getSex());
+			info.setClassId(dto.getClassId());
+			info.setClassName(dto.getClassName());
+			info.setGradeId(dto.getGradeId());
+			info.setGradeName(dto.getGradeName());
+			info.setTypeId(req.getTypeId());
+			info.setTypeName(req.getTypeName());
+			info.setDetailId(req.getDetailId());
+			info.setDetailName(req.getDetailName());
+			info.setDirection(req.getDirection());
+			info.setTeacherComment(req.getTeacherComment());
+			info.setIsSend(req.getIsSend());
+			info.setCreationBy(operatorId);
+			info.setUpdateBy(operatorId);
+			info.setSchoolId(req.getSchoolId());
+			behaviorInfoList.add(info);
 
-        return this.behaviorInfoMapper.insertSelective(req);
+		}
+		behaviorInfoMapper.insertAll(behaviorInfoList);
+        return ApiResultUtils.SUCCESS();
 	}
 
 	/**
@@ -72,10 +115,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	@Override
 	public int del(BehaviorInfo req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
-        BehaviorInfoExample exam = new BehaviorInfoExample();
-        BehaviorInfoExample.Criteria cri = exam.createCriteria();
-        cri.andIdEqualTo(req.getId());
-        return this.behaviorInfoMapper.deleteByExample(exam);
+       req.setIsDelete(1);
+       req.setUpdateBy(operatorId);
+        return this.behaviorInfoMapper.updateByPrimaryKeySelective(req);
          
 	}
 	/**
@@ -109,14 +151,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
         log.info("queryList with params={},operatorId={}", req, operatorId);
          
           
-		BehaviorInfoExample exam = new BehaviorInfoExample();
-        BehaviorInfoExample.Criteria cri = exam.createCriteria();
-
-
-
 
         //查询数据列表
-        List<BehaviorInfo> dataList = behaviorInfoMapper.selectByExample(exam);
+        List<BehaviorInfo> dataList = behaviorInfoMapper.queryInfoList(req);
 		if(CollectionUtils.isEmpty(dataList)){
 			return ApiResultUtils.SUCCESS();
 		}

@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.bjy.study.model.BehaviorInfo;
 import com.bjy.study.model.BehaviorInfoExample;
+import com.bjy.study.model.BehaviorInfoListQueryReq;
 import org.apache.ibatis.annotations.Param;
 
 public interface BehaviorInfoMapper {
@@ -94,4 +95,8 @@ public interface BehaviorInfoMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(BehaviorInfo record);
+
+    void insertAll(@Param("list") List<BehaviorInfo> behaviorInfoList);
+
+    List<BehaviorInfo> queryInfoList(@Param("record") BehaviorInfoListQueryReq req);
 }

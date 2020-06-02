@@ -24,6 +24,11 @@
     <result column="teacher_comment" property="teacherComment" jdbcType="VARCHAR" />
     <result column="is_send" property="isSend" jdbcType="INTEGER" />
     <result column="school_id" property="schoolId" jdbcType="BIGINT" />
+    <result column="is_delete" property="isDelete" jdbcType="INTEGER" />
+    <result column="creation_date" property="creationDate" jdbcType="TIMESTAMP" />
+    <result column="creation_by" property="creationBy" jdbcType="BIGINT" />
+    <result column="update_date" property="updateDate" jdbcType="TIMESTAMP" />
+    <result column="update_by" property="updateBy" jdbcType="BIGINT" />
   </resultMap>
   <sql id="Example_Where_Clause" >
     <!--
@@ -98,7 +103,8 @@
     -->
     id, student_id, student_name, student_pinyin, student_no, class_id, class_name, grade_id, 
     grade_name, type_id, type_name, detail_id, detail_name, direction, sex, teacher_comment, 
-    is_send, school_id
+    is_send, school_id,is_delete, creation_date, creation_by, update_date,
+    update_by
   </sql>
   <select id="selectByExample" resultMap="BaseResultMap" parameterType="com.bjy.study.model.BehaviorInfoExample" >
     <!--
@@ -159,7 +165,8 @@
       class_name, grade_id, grade_name, 
       type_id, type_name, detail_id, 
       detail_name, direction, sex, 
-      teacher_comment, is_send, school_id
+      teacher_comment, is_send, school_id,is_delete, creation_date, creation_by, update_date,
+    update_by
       )
     values (#{id,jdbcType=BIGINT}, #{studentId,jdbcType=BIGINT}, #{studentName,jdbcType=VARCHAR}, 
       #{studentPinyin,jdbcType=VARCHAR}, #{studentNo,jdbcType=VARCHAR}, #{classId,jdbcType=BIGINT}, 
@@ -167,7 +174,9 @@
       #{typeId,jdbcType=BIGINT}, #{typeName,jdbcType=VARCHAR}, #{detailId,jdbcType=BIGINT}, 
       #{detailName,jdbcType=VARCHAR}, #{direction,jdbcType=VARCHAR}, #{sex,jdbcType=VARCHAR}, 
       #{teacherComment,jdbcType=VARCHAR}, #{isSend,jdbcType=INTEGER}, #{schoolId,jdbcType=BIGINT}
-      )
+    , #{isDelete,jdbcType=INTEGER},
+    #{creationDate,jdbcType=TIMESTAMP}, #{creationBy,jdbcType=BIGINT}, #{updateDate,jdbcType=TIMESTAMP},
+    #{updateBy,jdbcType=BIGINT})
   </insert>
   <insert id="insertSelective" parameterType="com.bjy.study.model.BehaviorInfo" useGeneratedKeys="true" keyProperty="id">
     <!--
@@ -230,6 +239,21 @@
       <if test="schoolId != null" >
         school_id,
       </if>
+      <if test="isDelete != null" >
+        is_delete,
+      </if>
+      <if test="creationDate != null" >
+        creation_date,
+      </if>
+      <if test="creationBy != null" >
+        creation_by,
+      </if>
+      <if test="updateDate != null" >
+        update_date,
+      </if>
+      <if test="updateBy != null" >
+        update_by,
+      </if>
     </trim>
     <trim prefix="values (" suffix=")" suffixOverrides="," >
       <if test="id != null" >
@@ -285,6 +309,21 @@
       </if>
       <if test="schoolId != null" >
         #{schoolId,jdbcType=BIGINT},
+      </if>
+      <if test="isDelete != null" >
+        #{isDelete,jdbcType=INTEGER},
+      </if>
+      <if test="creationDate != null" >
+        #{creationDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="creationBy != null" >
+        #{creationBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateDate != null" >
+        #{updateDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null" >
+        #{updateBy,jdbcType=BIGINT},
       </if>
     </trim>
   </insert>
@@ -359,6 +398,21 @@
       <if test="record.schoolId != null" >
         school_id = #{record.schoolId,jdbcType=BIGINT},
       </if>
+      <if test="record.isDelete != null" >
+        is_delete = #{record.isDelete,jdbcType=INTEGER},
+      </if>
+      <if test="record.creationDate != null" >
+        creation_date = #{record.creationDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="record.creationBy != null" >
+        creation_by = #{record.creationBy,jdbcType=BIGINT},
+      </if>
+      <if test="record.updateDate != null" >
+        update_date = #{record.updateDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="record.updateBy != null" >
+        update_by = #{record.updateBy,jdbcType=BIGINT},
+      </if>
     </set>
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
@@ -387,7 +441,12 @@
       sex = #{record.sex,jdbcType=VARCHAR},
       teacher_comment = #{record.teacherComment,jdbcType=VARCHAR},
       is_send = #{record.isSend,jdbcType=INTEGER},
-      school_id = #{record.schoolId,jdbcType=BIGINT}
+      school_id = #{record.schoolId,jdbcType=BIGINT},
+    is_delete = #{record.isDelete,jdbcType=INTEGER},
+    creation_date = #{record.creationDate,jdbcType=TIMESTAMP},
+    creation_by = #{record.creationBy,jdbcType=BIGINT},
+    update_date = #{record.updateDate,jdbcType=TIMESTAMP},
+    update_by = #{record.updateBy,jdbcType=BIGINT}
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
     </if>
@@ -450,6 +509,21 @@
       <if test="schoolId != null" >
         school_id = #{schoolId,jdbcType=BIGINT},
       </if>
+      <if test="isDelete != null" >
+        is_delete = #{isDelete,jdbcType=INTEGER},
+      </if>
+      <if test="creationDate != null" >
+        creation_date = #{creationDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="creationBy != null" >
+        creation_by = #{creationBy,jdbcType=BIGINT},
+      </if>
+      <if test="updateDate != null" >
+        update_date = #{updateDate,jdbcType=TIMESTAMP},
+      </if>
+      <if test="updateBy != null" >
+        update_by = #{updateBy,jdbcType=BIGINT},
+      </if>
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
@@ -475,7 +549,57 @@
       sex = #{sex,jdbcType=VARCHAR},
       teacher_comment = #{teacherComment,jdbcType=VARCHAR},
       is_send = #{isSend,jdbcType=INTEGER},
-      school_id = #{schoolId,jdbcType=BIGINT}
+      school_id = #{schoolId,jdbcType=BIGINT},
+    is_delete = #{isDelete,jdbcType=INTEGER},
+    creation_date = #{creationDate,jdbcType=TIMESTAMP},
+    creation_by = #{creationBy,jdbcType=BIGINT},
+    update_date = #{updateDate,jdbcType=TIMESTA
     where id = #{id,jdbcType=BIGINT}
   </update>
+
+  <!-- 批量插入 -->
+  <insert id="insertAll" parameterType="java.util.List">
+    insert into behavior_info
+    ( student_id, student_name,
+    student_pinyin, student_no, class_id,
+    class_name, grade_id, grade_name,
+    type_id, type_name, detail_id,
+    detail_name, direction, sex,
+    teacher_comment, is_send, school_id,creation_by,update_by
+    )
+    values
+    <foreach collection="list" item="it" separator=",">
+      (#{it.studentId,jdbcType=BIGINT}, #{it.studentName,jdbcType=VARCHAR},
+      #{it.studentPinyin,jdbcType=VARCHAR}, #{it.studentNo,jdbcType=VARCHAR}, #{it.classId,jdbcType=BIGINT},
+      #{it.className,jdbcType=VARCHAR}, #{it.gradeId,jdbcType=BIGINT}, #{it.gradeName,jdbcType=VARCHAR},
+      #{it.typeId,jdbcType=BIGINT}, #{it.typeName,jdbcType=VARCHAR}, #{it.detailId,jdbcType=BIGINT},
+      #{it.detailName,jdbcType=VARCHAR}, #{it.direction,jdbcType=VARCHAR}, #{it.sex,jdbcType=VARCHAR},
+      #{it.teacherComment,jdbcType=VARCHAR}, #{it.isSend,jdbcType=INTEGER}, #{it.schoolId,jdbcType=BIGINT},
+      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT}
+      )
+    </foreach>
+  </insert>
+
+
+  <select id="queryInfoList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from behavior_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+    <if test="record.classId != null" >
+      and  class_id = #{record.classId,jdbcType=BIGINT}
+    </if>
+    <if test="record.gradeId != null" >
+      and  grade_id = #{record.gradeId,jdbcType=BIGINT}
+    </if>
+    <if test="record.studentQuery != null  and record.studentQuery != ' '" >
+      and  student_name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+      or student_pinyin = #{record.studentQuery,jdbcType=VARCHAR}
+      or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
+    </if>
+    and
+    is_delete=0
+
+  </select>
+
 </mapper>

@@ -1,6 +1,7 @@
 package com.bjy.study.service;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.model.BehaviorInfo;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 
@@ -16,7 +17,7 @@ public interface BehaviorInfoService {
 	 * @param req {操行记录表}对象
 	 * @return 结果
 	 */
-	int add(BehaviorInfo req, Long operatorId);
+	ApiResult add(BehaviorInfoDto req, Long operatorId);
 	/**
 	 * 更新{操行记录表}数据
 	 * @param req {操行记录表}对象

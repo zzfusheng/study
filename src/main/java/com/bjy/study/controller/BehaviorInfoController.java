@@ -2,6 +2,7 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.model.BehaviorInfo;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 import com.bjy.study.service.BehaviorInfoService;
@@ -29,15 +30,14 @@ public class BehaviorInfoController {
 	
     @ResponseBody
     @RequestMapping("add.json")
-	public ApiResult add(@RequestBody BehaviorInfo req)
+	public ApiResult add(@RequestBody BehaviorInfoDto req)
 	{
         try {
-            behaviorInfoService.add(req, LoginUtils.getCurrentUser().getId());
+          return   behaviorInfoService.add(req, LoginUtils.getCurrentUser().getId());
         }catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003001, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
         }
-        return ApiResultUtils.SUCCESS();
 	}
 	
     @ResponseBody

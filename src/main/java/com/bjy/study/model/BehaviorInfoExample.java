@@ -1429,6 +1429,10 @@ public class BehaviorInfoExample {
             addCriterion("school_id not between", value1, value2, "schoolId");
             return (Criteria) this;
         }
+        public Criteria andIsDeleteEqualTo(Integer value) {
+            addCriterion("is_delete =", value, "isDelete");
+            return (Criteria) this;
+        }
     }
 
     /**
