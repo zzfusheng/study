@@ -95,4 +95,6 @@ public interface ParentMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(Parent record);
+
+    int insertAll(@Param("list") List<Parent> parents);
 }

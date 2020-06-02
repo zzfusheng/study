@@ -716,9 +716,25 @@
     where id = #{id,jdbcType=BIGINT}
   </update>
 
-  <!--todo-->
-<select id="queryStudentList" resultType="com.bjy.study.dto.rsp.StudentListResp">
 
+<select id="queryStudentList" resultType="com.bjy.study.dto.rsp.StudentListResp">
+  select id ,name , pinyin as pinYin,student_number as number, grade_id as gradeId, class_id as classId
+from
+  student_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+  <if test="record.classId != null" >
+   and  class_id = #{record.classId,jdbcType=BIGINT}
+  </if>
+  <if test="record.gradeId != null" >
+    and  grade_id = #{record.gradeId,jdbcType=BIGINT}
+  </if>
+  <if test="record.studentQuery != null  and record.studentQuery != ' '" >
+    and  name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+or student_number = #{record.studentQuery,jdbcType=VARCHAR}
+or pinyin  = #{record.studentQuery,jdbcType=VARCHAR}
+  </if>
+and
+  is_delete=0
 
 </select>
 
@@ -767,4 +783,6 @@
       where id = #{item.id}
     </foreach>
   </update>
+
+
 </mapper>

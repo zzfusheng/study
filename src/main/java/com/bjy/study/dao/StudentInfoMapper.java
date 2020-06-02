@@ -103,4 +103,5 @@ public interface StudentInfoMapper {
     void insertAll(@Param("list") List<StudentInfo> list);
 
     int updateClassBatch(@Param("list")List<StudentInfo> studentInfos);
+
 }

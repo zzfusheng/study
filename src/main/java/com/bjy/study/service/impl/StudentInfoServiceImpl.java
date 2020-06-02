@@ -2,18 +2,19 @@ package com.bjy.study.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.POIUtil;
-import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.dto.rsp.StudentListResp;
-import com.bjy.study.model.ChangeClassInfo;
-import com.bjy.study.model.StudentInfo;
-import com.bjy.study.model.StudentInfoExample;
+import com.bjy.study.model.*;
 import com.bjy.study.service.ChangeClassInfoService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
@@ -45,6 +46,21 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	private ChangeClassInfoService changeClassInfoService;
 
 
+	@Autowired
+	private ClassesMapper classesMapper;
+
+	@Autowired
+	private GradeMapper gradeMapper;
+	@Autowired
+	private ProvinceMapper provinceMapper;
+	@Autowired
+	private CityMapper cityMapper;
+	@Autowired
+	private CountyMapper countyMapper;
+	@Autowired
+	private ParentMapper parentMapper;
+
+
 	
 
 	private static final int maxRowNum = 4000;
@@ -64,7 +80,21 @@ public class StudentInfoServiceImpl implements StudentInfoService {
         Preconditions.checkArgument(null != req, "请求参数不能为空");
 		StudentInfo studentInfo = new StudentInfo();
         BeanUtils.copyProperties(req, studentInfo);
-        return this.studentInfoMapper.insertSelective(studentInfo);
+        studentInfo.setCreationBy(operatorId);
+        studentInfo.setUpdateBy(operatorId);
+		int i=0;
+		 i=studentInfoMapper.insertSelective(studentInfo);
+		if(!CollectionUtils.isEmpty(req.getParents())){
+			for(Parent parent :req.getParents()){
+				parent.setStudentId(studentInfo.getId());
+				parent.setCreationBy(operatorId);
+				parent.setUpdateBy(operatorId);
+			}
+
+			parentMapper.insertAll(req.getParents());
+
+		}
+        return i;
 	}
 
 	/**
@@ -78,8 +108,14 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		Preconditions.checkArgument(req != null, "req is null");
 		StudentInfo studentInfo = new StudentInfo();
         BeanUtils.copyProperties(req, studentInfo);
-        
-        return this.studentInfoMapper.updateByPrimaryKeySelective(studentInfo);
+		studentInfo.setUpdateBy(operatorId);
+		int i =studentInfoMapper.updateByPrimaryKeySelective(studentInfo);
+		if(!CollectionUtils.isEmpty(req.getParents())){
+			for (Parent parent:req.getParents()){
+				parentMapper.updateByPrimaryKeySelective(parent);
+			}
+		}
+        return i;
 	}
 	/**
 	 * 根据{学生信息}id删除数据
@@ -91,11 +127,24 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	public int del(StudentInfo req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
 		StudentInfo studentInfo = new StudentInfo();
-        BeanUtils.copyProperties(req, studentInfo);
-        StudentInfoExample exam = new StudentInfoExample();
-        StudentInfoExample.Criteria cri = exam.createCriteria();
-     cri.andIdEqualTo(req.getId());
-        return this.studentInfoMapper.deleteByExample(exam);
+		//删除字段
+		studentInfo.setIsDelete(1);
+		studentInfo.setId(req.getId());
+		int i =studentInfoMapper.updateByPrimaryKeySelective(studentInfo);
+		ParentExample example = new ParentExample();
+		ParentExample.Criteria criteria =example.createCriteria();
+		criteria.andStudentIdEqualTo(req.getId());
+		criteria.andIsDeleteEqualTo(0);
+		List<Parent> parentList = parentMapper.selectByExample(example);
+		if(!CollectionUtils.isEmpty(parentList)){
+			for(Parent parent :parentList){
+				Parent parent1 = new Parent();
+				parent1.setId(parent.getId());
+				parent1.setIsDelete(1);
+				parentMapper.updateByPrimaryKey(parent1);
+			}
+		}
+        return i;
          
 	}
 	/**
@@ -107,17 +156,63 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	public ApiResult getDetail(StudentInfo req, Long operatorId) {
         log.info("query studentInfo details with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
-		StudentInfoExample exam = new StudentInfoExample();
-        StudentInfoExample.Criteria cri = exam.createCriteria();
-        cri.andIdEqualTo(req.getId());
+
         //查询数据列表
-        List<StudentInfo> dataList = studentInfoMapper.selectByExample(exam);
-		if(CollectionUtils.isEmpty(dataList)){
+        StudentInfo info = studentInfoMapper.selectByPrimaryKey(req.getId());
+		if(null==info){
 			return ApiResultUtils.SUCCESS();
 		}
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		StudentInfoDto infoDto = new StudentInfoDto();
+		infoDto.setId(info.getId());
+		infoDto.setAddressNow(info.getAddressNow());
+		infoDto.setClassId(info.getClassId());
+		infoDto.setGradeId(info.getGradeId());
+		infoDto.setBirthday(info.getBirthday());
+		infoDto.setEducationStationNo(info.getEducationStationNo());
+		infoDto.setEducationWay(info.getEducationWay());
+		infoDto.setExamNumber(info.getExamNumber());
+		infoDto.setHousehold(info.getHousehold());
+		infoDto.setName(info.getName());
+		infoDto.setPinyin(info.getPinyin());
+		infoDto.setNation(info.getNation());
+		infoDto.setPolitics(info.getPolitics());
+		infoDto.setPostCode(info.getPostCode());
+		Classes classes = classesMapper.selectByPrimaryKey(info.getClassId());
+		if(null!=classes){
+			infoDto.setClassName(classes.getClassName());
+		}
+		Grade grade = gradeMapper.selectByPrimaryKey(info.getGradeId());
+		if(null!=grade){
+			infoDto.setGradeName(grade.getGradeName());
+		}
+		infoDto.setCityName(getCityNames(info.getProvinceId(),info.getCityId(),info.getCountyId()));
+		infoDto.setProvinceId(info.getProvinceId());
+		infoDto.setCityId(info.getCityId());
+		infoDto.setCountyId(info.getCountyId());
+		infoDto.setStudentNo(info.getStudentNo());
+		infoDto.setStudentNumber(info.getStudentNumber());
+		infoDto.setSex(info.getSex());
+		infoDto.setLastSchool(info.getLastSchool());
+		infoDto.setPic(info.getPic());
+		infoDto.setTelNumber(info.getTelNumber());
+		infoDto.setSchoolId(info.getSchoolId());
+		ParentExample example = new ParentExample();
+		ParentExample.Criteria criteria =example.createCriteria();
+		criteria.andStudentIdEqualTo(req.getId());
+		criteria.andIsDeleteEqualTo(0);
+		List<Parent> parentList = parentMapper.selectByExample(example);
+		infoDto.setParents(parentList);
+		return ApiResultUtils.SUCCESS(infoDto, null);
 	}
+	private String getCityNames(Long provinceId,Long cityId,Long countyId){
+		Province province = provinceMapper.selectByPrimaryKey(provinceId);
+		City city =cityMapper.selectByPrimaryKey(cityId);
+		County county = countyMapper.selectByPrimaryKey(countyId);
+
+		return province.getName()+"/"+city.getName()+"/"+county.getName();
+	}
+
 	/**
 	 * 根据条件查询数据
 	 * @return
@@ -125,13 +220,39 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	@Override
 	public ApiResult queryList(StudentInfoListQueryReq req, Long operatorId) {
         log.info("queryList with params={},operatorId={}", req, operatorId);
+        Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+        if(null==schoolId){
+			return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
+		}
+		req.setSchoolId(schoolId);
 		List<StudentListResp> dataList = studentInfoMapper.queryStudentList(req);
 
 		if(CollectionUtils.isEmpty(dataList)){
 			return ApiResultUtils.SUCCESS();
 		}
+		Set<Long> classIds = dataList.stream().map(it->it.getClassId()).collect(Collectors.toSet());
+		Set<Long> gradeIds = dataList.stream().map(it->it.getGradeId()).collect(Collectors.toSet());
+		List<Long> classIdList = new ArrayList<>(classIds);
+		List<Long> gradeIdsList = new ArrayList<>(gradeIds);
+		//班级信息
+		ClassesExample example = new ClassesExample();
+		ClassesExample.Criteria criteria = example.createCriteria();
+		criteria.andIdIn(classIdList);
+		List<Classes> classes = classesMapper.selectByExample(example);
+		Map<Long,String> classMap =  classes.stream().collect(Collectors.toMap(e->e.getId(),e->e.getClassName()));
+		//年级信息
+		GradeExample gradeExample = new GradeExample();
+		GradeExample.Criteria criteriaGrade = gradeExample.createCriteria();
+		criteriaGrade.andIdIn(gradeIdsList);
+		List<Grade> grades = gradeMapper.selectByExample(gradeExample);
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		Map<Long,String> gradeMap =  grades.stream().collect(Collectors.toMap(e->e.getId(),e->e.getGradeName()));
+		for(StudentListResp resp:dataList){
+			resp.setClassName(classMap.get(resp.getClassId()));
+			resp.setGradeName(gradeMap.get(resp.getGradeId()));
+		}
+
+		return ApiResultUtils.SUCCESS(dataList, null);
 	}
 
 	@Override

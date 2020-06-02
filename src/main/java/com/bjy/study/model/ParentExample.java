@@ -266,6 +266,11 @@ public class ParentExample {
             return (Criteria) this;
         }
 
+        public Criteria andStudentIdEqualTo(Long value) {
+            addCriterion("student_id =", value, "studentId");
+            return (Criteria) this;
+        }
+
         public Criteria andIdNotEqualTo(Long value) {
             addCriterion("id <>", value, "id");
             return (Criteria) this;
