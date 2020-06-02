@@ -9,7 +9,7 @@
     <id column="id" property="id" jdbcType="BIGINT" />
     <result column="type_name" property="typeName" jdbcType="VARCHAR" />
     <result column="school_id" property="schoolId" jdbcType="BIGINT" />
-    <result column="is_delete" property="isDelete" jdbcType="VARCHAR" />
+    <result column="is_delete" property="isDelete" jdbcType="INTEGER" />
     <result column="creation_date" property="creationDate" jdbcType="TIMESTAMP" />
     <result column="creation_by" property="creationBy" jdbcType="BIGINT" />
     <result column="update_date" property="updateDate" jdbcType="TIMESTAMP" />
@@ -149,7 +149,7 @@
       update_date, update_by, score
       )
     values (#{id,jdbcType=BIGINT}, #{typeName,jdbcType=VARCHAR}, #{schoolId,jdbcType=BIGINT}, 
-      #{isDelete,jdbcType=VARCHAR}, #{creationDate,jdbcType=TIMESTAMP}, #{creationBy,jdbcType=BIGINT}, 
+      #{isDelete,jdbcType=INTEGER}, #{creationDate,jdbcType=TIMESTAMP}, #{creationBy,jdbcType=BIGINT},
       #{updateDate,jdbcType=TIMESTAMP}, #{updateBy,jdbcType=BIGINT}, #{score,jdbcType=INTEGER}
       )
   </insert>
@@ -199,7 +199,7 @@
         #{schoolId,jdbcType=BIGINT},
       </if>
       <if test="isDelete != null" >
-        #{isDelete,jdbcType=VARCHAR},
+        #{isDelete,jdbcType=INTEGER},
       </if>
       <if test="creationDate != null" >
         #{creationDate,jdbcType=TIMESTAMP},
@@ -245,7 +245,7 @@
         school_id = #{record.schoolId,jdbcType=BIGINT},
       </if>
       <if test="record.isDelete != null" >
-        is_delete = #{record.isDelete,jdbcType=VARCHAR},
+        is_delete = #{record.isDelete,jdbcType=INTEGER},
       </if>
       <if test="record.creationDate != null" >
         creation_date = #{record.creationDate,jdbcType=TIMESTAMP},
@@ -276,7 +276,7 @@
     set id = #{record.id,jdbcType=BIGINT},
       type_name = #{record.typeName,jdbcType=VARCHAR},
       school_id = #{record.schoolId,jdbcType=BIGINT},
-      is_delete = #{record.isDelete,jdbcType=VARCHAR},
+      is_delete = #{record.isDelete,jdbcType=INTEGER},
       creation_date = #{record.creationDate,jdbcType=TIMESTAMP},
       creation_by = #{record.creationBy,jdbcType=BIGINT},
       update_date = #{record.updateDate,jdbcType=TIMESTAMP},
@@ -300,7 +300,7 @@
         school_id = #{schoolId,jdbcType=BIGINT},
       </if>
       <if test="isDelete != null" >
-        is_delete = #{isDelete,jdbcType=VARCHAR},
+        is_delete = #{isDelete,jdbcType=INTEGER},
       </if>
       <if test="creationDate != null" >
         creation_date = #{creationDate,jdbcType=TIMESTAMP},
@@ -328,7 +328,7 @@
     update behavior_type
     set type_name = #{typeName,jdbcType=VARCHAR},
       school_id = #{schoolId,jdbcType=BIGINT},
-      is_delete = #{isDelete,jdbcType=VARCHAR},
+      is_delete = #{isDelete,jdbcType=INTEGER},
       creation_date = #{creationDate,jdbcType=TIMESTAMP},
       creation_by = #{creationBy,jdbcType=BIGINT},
       update_date = #{updateDate,jdbcType=TIMESTAMP},

@@ -30,7 +30,7 @@ public interface BehaviorTypeService {
 	 * @param req {考核类型}id
 	 * @return
 	 */
-	int del(BehaviorType req, Long operatorId);
+	ApiResult del(BehaviorType req, Long operatorId);
 	/**
 	 * 根据{考核类型}id查询数据信息
 	 * @param req {考核类型}id

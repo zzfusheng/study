@@ -8,6 +8,16 @@ package com.bjy.study.dto.req;
 
 public class BehaviorTypeListQueryReq {
 
+    public Long getSchoolId() {
+        return schoolId;
+    }
+
+    public void setSchoolId(Long schoolId) {
+        this.schoolId = schoolId;
+    }
+
+    private Long schoolId;
+
     public String getTypeName() {
         return typeName;
     }

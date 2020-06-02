@@ -57,12 +57,11 @@ public class BehaviorTypeController {
 	public ApiResult del(@RequestBody BehaviorType req)
 	{
         try {
-            behaviorTypeService.del(req, LoginUtils.getCurrentUser().getId());
+          return   behaviorTypeService.del(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"删除失败",null);
         }
-        return ApiResultUtils.SUCCESS();
 	}
 	
     @ResponseBody

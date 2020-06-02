@@ -7,6 +7,15 @@ import java.util.Date;
  * behaviorDetail 列表请求类
  */
 public class BehaviorDetailListQueryReq {
+    public Long getTypeId() {
+        return typeId;
+    }
+
+    public void setTypeId(Long typeId) {
+        this.typeId = typeId;
+    }
+
+    private Long typeId;
 
     public String getName() {
         return name;

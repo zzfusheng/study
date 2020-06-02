@@ -59,6 +59,8 @@ public class BehaviorDetailServiceImpl implements BehaviorDetailService {
 	public int add(BehaviorDetail req, Long operatorId) {
         log.info("addBehaviorDetail with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
+        req.setCreationBy(operatorId);
+        req.setUpdateBy(operatorId);
         return this.behaviorDetailMapper.insertSelective(req);
 	}
 
@@ -73,7 +75,7 @@ public class BehaviorDetailServiceImpl implements BehaviorDetailService {
 		Preconditions.checkArgument(req != null, "req is null");
 //		BehaviorDetail behaviorDetail = new BehaviorDetail();
 //        BeanUtils.copyProperties(req, behaviorDetail);
-        
+		req.setUpdateBy(operatorId);
         return this.behaviorDetailMapper.updateByPrimaryKeySelective(req);
 	}
 	/**
@@ -84,10 +86,11 @@ public class BehaviorDetailServiceImpl implements BehaviorDetailService {
 	@Override
 	public int del(BehaviorDetail req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
-        BehaviorDetailExample exam = new BehaviorDetailExample();
-        BehaviorDetailExample.Criteria cri = exam.createCriteria();
-        cri.andIdEqualTo(req.getId());
-        return this.behaviorDetailMapper.deleteByExample(exam);
+        BehaviorDetail exam = new BehaviorDetail();
+        exam.setUpdateBy(operatorId);
+        exam.setIsDelete(1);
+        exam.setId(req.getId());
+        return this.behaviorDetailMapper.updateByPrimaryKeySelective(exam);
          
 	}
 	/**
@@ -122,7 +125,8 @@ public class BehaviorDetailServiceImpl implements BehaviorDetailService {
 
 		BehaviorDetailExample exam = new BehaviorDetailExample();
 		BehaviorDetailExample.Criteria cri = exam.createCriteria();
-
+		cri.andTypeIdEqualTo(req.getTypeId());
+		cri.andIsDeleteEqualTo(0);
 
 		List<BehaviorDetail> dataList = behaviorDetailMapper.selectByExample(exam);
 
