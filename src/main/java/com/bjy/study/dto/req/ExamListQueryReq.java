@@ -15,4 +15,33 @@ public class ExamListQueryReq {
 
     private String examName;//考试名称
 
+    private  String examYear;
+
+    private  String term;
+
+    public Long getSchoolId() {
+        return schoolId;
+    }
+
+    public void setSchoolId(Long schoolId) {
+        this.schoolId = schoolId;
+    }
+
+    private  Long schoolId;
+
+    public String getExamYear() {
+        return examYear;
+    }
+
+    public void setExamYear(String examYear) {
+        this.examYear = examYear;
+    }
+
+    public String getTerm() {
+        return term;
+    }
+
+    public void setTerm(String term) {
+        this.term = term;
+    }
 }

@@ -1050,6 +1050,146 @@ public class ExamExample {
             addCriterion("update_by not between", value1, value2, "updateBy");
             return (Criteria) this;
         }
+
+        public Criteria andExamYearIsNull() {
+            addCriterion("exam_year is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearIsNotNull() {
+            addCriterion("exam_year is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearEqualTo(String value) {
+            addCriterion("exam_year =", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearNotEqualTo(String value) {
+            addCriterion("exam_year <>", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearGreaterThan(String value) {
+            addCriterion("exam_year >", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearGreaterThanOrEqualTo(String value) {
+            addCriterion("exam_year >=", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearLessThan(String value) {
+            addCriterion("exam_year <", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearLessThanOrEqualTo(String value) {
+            addCriterion("exam_year <=", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearLike(String value) {
+            addCriterion("exam_year like", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearNotLike(String value) {
+            addCriterion("exam_year not like", value, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearIn(List<String> values) {
+            addCriterion("exam_year in", values, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearNotIn(List<String> values) {
+            addCriterion("exam_year not in", values, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearBetween(String value1, String value2) {
+            addCriterion("exam_year between", value1, value2, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andExamYearNotBetween(String value1, String value2) {
+            addCriterion("exam_year not between", value1, value2, "examYear");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermIsNull() {
+            addCriterion("term is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermIsNotNull() {
+            addCriterion("term is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermEqualTo(String value) {
+            addCriterion("term =", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermNotEqualTo(String value) {
+            addCriterion("term <>", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermGreaterThan(String value) {
+            addCriterion("term >", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermGreaterThanOrEqualTo(String value) {
+            addCriterion("term >=", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermLessThan(String value) {
+            addCriterion("term <", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermLessThanOrEqualTo(String value) {
+            addCriterion("term <=", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermLike(String value) {
+            addCriterion("term like", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermNotLike(String value) {
+            addCriterion("term not like", value, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermIn(List<String> values) {
+            addCriterion("term in", values, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermNotIn(List<String> values) {
+            addCriterion("term not in", values, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermBetween(String value1, String value2) {
+            addCriterion("term between", value1, value2, "term");
+            return (Criteria) this;
+        }
+
+        public Criteria andTermNotBetween(String value1, String value2) {
+            addCriterion("term not between", value1, value2, "term");
+            return (Criteria) this;
+        }
     }
 
     /**

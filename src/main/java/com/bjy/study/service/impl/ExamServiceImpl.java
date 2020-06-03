@@ -1,17 +1,19 @@
 package com.bjy.study.service.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.ExamMapper;
+import com.bjy.study.dao.ExamStudentScoreMapper;
+import com.bjy.study.dao.ExamSubjectMapper;
+import com.bjy.study.dto.req.ExamAddReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
-import com.bjy.study.model.Exam;
-import com.bjy.study.model.ExamExample;
+import com.bjy.study.model.*;
 import com.bjy.study.service.ExamService;
 import com.bjy.study.util.ApiResultUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.core.util.UuidUtil;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,11 +28,13 @@ import com.google.common.base.Preconditions;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Collectors;
+
 import lombok.extern.slf4j.Slf4j;
 
 /**
  * 服务实现类
- * @author zm
+ * @author zq
  *
  */
 @Slf4j
@@ -39,14 +43,11 @@ public class ExamServiceImpl implements ExamService {
 	
 	@Autowired
 	private ExamMapper examMapper;
+	@Autowired
+	private ExamSubjectMapper examSubjectMapper;
+	@Autowired
+	private ExamStudentScoreMapper examStudentScoreMapper;
 	
-
-	
-
-    
-
-
-    
 
     
     /**
@@ -55,12 +56,42 @@ public class ExamServiceImpl implements ExamService {
 	 * @return 结果
 	 */
 	@Override
-	public int add(Exam req, Long operatorId) {
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult add(ExamAddReq req, Long operatorId) {
         log.info("addExam with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
-		Exam exam = new Exam();
-        BeanUtils.copyProperties(req, exam);
-        return this.examMapper.insertSelective(exam);
+        if(null==req.getSchoolId()){
+			return ApiResultUtils.ERROR(1002001, "学校不能为空",null);
+		}
+        if(StringUtils.isBlank(req.getExamYear())||StringUtils.isBlank(req.getTerm())){
+			return ApiResultUtils.ERROR(1002001, "年份或者学期不能为空",null);
+
+		}
+        if(CollectionUtils.isEmpty(req.getSubjectList())){
+			return ApiResultUtils.ERROR(1002001, "考试科目不能为空",null);
+		}
+        Exam exam = new Exam();
+        exam.setSchoolId(req.getSchoolId());
+        exam.setExamName(req.getExamName());
+        exam.setStartTime(req.getStartTime());
+        exam.setEndTime(req.getEndTime());
+        exam.setUpdateBy(operatorId);
+
+        exam.setCreationBy(operatorId);
+        exam.setExamYear(req.getExamYear());
+        exam.setTerm(req.getTerm());
+        exam.setExamSubject(req.getExamSubject());
+		examMapper.insertSelective(exam);
+
+
+		for(ExamSubject subject :req.getSubjectList()){
+			subject.setExamId(exam.getId());
+			subject.setCreationBy(operatorId);
+			subject.setUpdateBy(operatorId);
+		}
+		examSubjectMapper.inserAll(req.getSubjectList());
+
+        return ApiResultUtils.SUCCESS();
 	}
 
 	/**
@@ -70,12 +101,32 @@ public class ExamServiceImpl implements ExamService {
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int mod(Exam req, Long operatorId) {
+	public ApiResult mod(ExamAddReq req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
+		if(CollectionUtils.isEmpty(req.getSubjectList())){
+			return ApiResultUtils.ERROR(1002001, "考试科目不能为空",null);
+		}
+		if(null==req.getId()){
+			return ApiResultUtils.ERROR(1002001, "考试主键不能为空",null);
+		}
 		Exam exam = new Exam();
-        BeanUtils.copyProperties(req, exam);
+		exam.setId(req.getId());
+		exam.setSchoolId(req.getSchoolId());
+		exam.setExamName(req.getExamName());
+		exam.setStartTime(req.getStartTime());
+		exam.setEndTime(req.getEndTime());
+		exam.setUpdateBy(operatorId);
+		exam.setExamYear(req.getExamYear());
+		exam.setTerm(req.getTerm());
+		exam.setExamSubject(req.getExamSubject());
+		examMapper.updateByPrimaryKeySelective(exam);
+		for(ExamSubject subject :req.getSubjectList()){
+
+			subject.setUpdateBy(operatorId);
+			examSubjectMapper.updateByPrimaryKeySelective(subject);
+		}
         
-        return this.examMapper.updateByPrimaryKeySelective(exam);
+        return ApiResultUtils.SUCCESS();
 	}
 	/**
 	 * 根据{考试信息}id删除数据
@@ -83,15 +134,35 @@ public class ExamServiceImpl implements ExamService {
 	 * @return
 	 */
 	@Override
-	public int del(Exam req, Long operatorId) {
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult del(Exam req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
+		if(null==req.getId()){
+			return ApiResultUtils.ERROR(1002001, "考试主键不能为空",null);
+		}
+		ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+		ExamStudentScoreExample.Criteria criteria =examStudentScoreExample.createCriteria();
+		criteria.andExamIdEqualTo(req.getId()) ;
+		criteria.andIsDeleteEqualTo(0);
+		if(!CollectionUtils.isEmpty(examStudentScoreMapper.selectByExample(examStudentScoreExample))){
+			return ApiResultUtils.ERROR(1002001, "该考试已有学生成绩录入，无法删除",null);
+		}
 
-        ExamExample examExample = new ExamExample();
-        ExamExample.Criteria cri = examExample.createCriteria();
-        cri.andIdEqualTo(req.getId());
+        Exam examExample = new Exam();
+		examExample.setId(req.getId());
+		examExample.setIsDelete(1);
+		examExample.setUpdateBy(operatorId);
+		examMapper.updateByPrimaryKeySelective(examExample);
 
-        
-        return this.examMapper.deleteByExample(examExample);
+		ExamSubject subject = new ExamSubject();
+		subject.setIsDelete(1);
+		subject.setUpdateBy(operatorId);
+		ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+		ExamSubjectExample.Criteria criteria1 = examSubjectExample.createCriteria();
+		criteria1.andExamIdEqualTo(req.getId());
+		examSubjectMapper.updateByExampleSelective(subject,examSubjectExample);
+
+		return ApiResultUtils.SUCCESS();
          
 	}
 	/**
@@ -112,7 +183,21 @@ public class ExamServiceImpl implements ExamService {
 			return ApiResultUtils.SUCCESS();
 		}
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+		ExamSubjectExample.Criteria criteria = examSubjectExample.createCriteria();
+		criteria.andExamIdEqualTo(req.getId());
+		List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+		Exam exam1 =dataList.get(0);
+
+		ExamAddReq examAddReq = new ExamAddReq();
+		examAddReq.setSchoolId(exam1.getSchoolId());
+		examAddReq.setId(exam1.getId());
+		examAddReq.setStartTime(exam1.getStartTime());
+		examAddReq.setEndTime(exam1.getEndTime());
+		examAddReq.setExamName(exam1.getExamName());
+		examAddReq.setExamSubject(exam1.getExamSubject());
+		examAddReq.setSubjectList(subjectList);
+		return ApiResultUtils.SUCCESS(examAddReq, null);
 	}
 	/**
 	 * 根据条件查询数据
@@ -121,28 +206,52 @@ public class ExamServiceImpl implements ExamService {
 	@Override
 	public ApiResult queryList(ExamListQueryReq req, Long operatorId) {
         log.info("queryList with params={},operatorId={}", req, operatorId);
-         
-          
+		if(StringUtils.isBlank(req.getExamYear())||StringUtils.isBlank(req.getTerm())){
+			return ApiResultUtils.ERROR(1002001, "年份或者学期不能为空",null);
+
+		}
+
 		ExamExample exam = new ExamExample();
         ExamExample.Criteria cri = exam.createCriteria();
 
         if(req.getExamName()!=null && !"".equals(req.getExamName())){
              cri.andExamNameLike("%"+req.getExamName()+"%");
         }
+        cri.andExamYearEqualTo(req.getExamYear());
+        cri.andTermEqualTo(req.getTerm());
+        cri.andSchoolIdEqualTo(req.getSchoolId());
 
         //查询数据列表
         List<Exam> dataList = examMapper.selectByExample(exam);
 
 
-		if(CollectionUtils.isEmpty(dataList)){
-			return ApiResultUtils.SUCCESS();
+		return ApiResultUtils.SUCCESS(dataList, null);
+	}
+
+	@Override
+	public ApiResult searchList(ExamListQueryReq req, Long id) {
+		if(StringUtils.isBlank(req.getExamYear())||StringUtils.isBlank(req.getTerm())){
+			return ApiResultUtils.ERROR(1002001, "年份或者学期不能为空",null);
+
 		}
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		ExamExample exam = new ExamExample();
+		ExamExample.Criteria cri = exam.createCriteria();
+
+		if(req.getExamName()!=null && !"".equals(req.getExamName())){
+			cri.andExamNameLike("%"+req.getExamName()+"%");
+		}
+		cri.andExamYearEqualTo(req.getExamYear());
+		cri.andTermEqualTo(req.getTerm());
+		cri.andSchoolIdEqualTo(req.getSchoolId());
+
+		//查询数据列表
+		List<Exam> dataList = examMapper.selectByExample(exam);
+
+		List<String> name = dataList.stream().map(it->it.getExamName()).collect(Collectors.toList());
+		return ApiResultUtils.SUCCESS(name, null);
+
 	}
-	
 
 
-	
-    
 }

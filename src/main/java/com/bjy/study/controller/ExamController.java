@@ -2,6 +2,7 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.ExamAddReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.model.Exam;
 import com.bjy.study.service.ExamService;
@@ -30,30 +31,26 @@ public class ExamController {
 	
     @ResponseBody
     @RequestMapping("add.json")
-	public ApiResult add(@RequestBody Exam req)
+	public ApiResult add(@RequestBody ExamAddReq req)
 	{
         try {
-            examService.add(req, LoginUtils.getCurrentUser().getId());
+           return examService.add(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1002001, "添加失败",null);
         }
-        return ApiResultUtils.SUCCESS();
 	}
 	
     @ResponseBody
     @RequestMapping("mod.json")
-	public ApiResult mod(@RequestBody Exam req)
+	public ApiResult mod(@RequestBody ExamAddReq req)
 	{
         try {
-            examService.mod(req, LoginUtils.getCurrentUser().getId());
+           return examService.mod(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1002002, "更新失败",null);
         }
-        return ApiResultUtils.SUCCESS();
 	}
 	
     @ResponseBody
@@ -61,13 +58,11 @@ public class ExamController {
 	public ApiResult del(@RequestBody Exam req)
 	{
         try {
-            examService.del(req, LoginUtils.getCurrentUser().getId());
+            return examService.del(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"删除失败",null);
         }
-        return ApiResultUtils.SUCCESS();
 	}
 	
     @ResponseBody
@@ -77,7 +72,6 @@ public class ExamController {
         try {
             return   examService.getDetail(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003004, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
@@ -90,14 +84,25 @@ public class ExamController {
         try {
             return examService.queryList(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
-            // TODO 自动生成的 catch 块
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
 	}
-	
-	
-    
 
-	
+
+
+    @ResponseBody
+    @RequestMapping("search.json")
+    public ApiResult searchList(@RequestBody ExamListQueryReq req)
+    {
+        try {
+            return examService.searchList(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
+
 }

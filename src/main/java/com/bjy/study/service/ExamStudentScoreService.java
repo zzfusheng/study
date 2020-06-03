@@ -1,0 +1,45 @@
+package com.bjy.study.service;
+
+import java.util.List;
+
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
+import com.bjy.study.model.ExamStudentScore;
+
+
+/**
+ * {}业务服务接口
+ * @author zm
+ *
+ */
+public interface ExamStudentScoreService {
+	/**
+	 * 添加{}数据
+	 * @param req {}对象
+	 * @return 结果
+	 */
+	int add(ExamStudentScore req, Long operatorId);
+	/**
+	 * 更新{}数据
+	 * @param req {}对象
+	 * @return 结果
+	 */
+	int mod(ExamStudentScore req, Long operatorId);
+	/**
+	 * 根据{}id删除数据
+	 * @param req {}id
+	 * @return
+	 */
+	int del(ExamStudentScore req, Long operatorId);
+	/**
+	 * 根据{}id查询数据信息
+	 * @param req {}id
+	 * @return
+	 */
+	ApiResult getDetail(ExamStudentScore req, Long operatorId);
+	/**
+	 * 根据条件查询数据
+	 * @return
+	 */
+	ApiResult queryList(ExamStudentScoreListQueryReq req, Long operatorId);
+}
