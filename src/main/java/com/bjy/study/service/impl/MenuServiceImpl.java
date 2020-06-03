@@ -42,12 +42,15 @@ public class MenuServiceImpl implements MenuService {
 		cri.andRoleIdEqualTo(id);
 		List<RoleMenu> rmList = roleMenuMapper.selectByExample(example);
 		
-		MenuExample exampleMenu = new MenuExample();
-		MenuExample.Criteria menuCri = exampleMenu.createCriteria();
 		List<Long> ids = new ArrayList<>();
 		for(RoleMenu temp : rmList){
 			ids.add(temp.getMenuId());
 		}
+		if(ids == null || ids.size() < 1){
+			return null;
+		}
+		MenuExample exampleMenu = new MenuExample();
+		MenuExample.Criteria menuCri = exampleMenu.createCriteria();
 		menuCri.andIdIn(ids);
 		return menuMapper.selectByExample(exampleMenu);
 	}
