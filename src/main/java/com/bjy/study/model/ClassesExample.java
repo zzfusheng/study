@@ -569,6 +569,66 @@ public class ClassesExample {
             addCriterion("class_name not between", value1, value2, "className");
             return (Criteria) this;
         }
+
+        public Criteria andIsGraduIsNull() {
+            addCriterion("is_gradu is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduIsNotNull() {
+            addCriterion("is_gradu is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduEqualTo(Integer value) {
+            addCriterion("is_gradu =", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduNotEqualTo(Integer value) {
+            addCriterion("is_gradu <>", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduGreaterThan(Integer value) {
+            addCriterion("is_gradu >", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduGreaterThanOrEqualTo(Integer value) {
+            addCriterion("is_gradu >=", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduLessThan(Integer value) {
+            addCriterion("is_gradu <", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduLessThanOrEqualTo(Integer value) {
+            addCriterion("is_gradu <=", value, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduIn(List<Integer> values) {
+            addCriterion("is_gradu in", values, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduNotIn(List<Integer> values) {
+            addCriterion("is_gradu not in", values, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduBetween(Integer value1, Integer value2) {
+            addCriterion("is_gradu between", value1, value2, "isGradu");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsGraduNotBetween(Integer value1, Integer value2) {
+            addCriterion("is_gradu not between", value1, value2, "isGradu");
+            return (Criteria) this;
+        }
     }
 
     /**

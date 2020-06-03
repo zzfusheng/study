@@ -15,5 +15,11 @@ public interface GradeService {
 	public void delete(Long id) throws Exception;
 
 	public List<Grade> list(List<Long> tempLongList,Long schoolId);
+
+	/**
+	 * 毕业
+	 * @param id
+	 */
+	public void graduation(Long id);
 	
 }

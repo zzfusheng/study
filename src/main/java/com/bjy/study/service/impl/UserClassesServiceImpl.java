@@ -21,6 +21,7 @@ public class UserClassesServiceImpl implements UserClassesService {
 		UserClassesExample example = new UserClassesExample();
 		UserClassesExample.Criteria cri = example.createCriteria();
 		cri.andSchoolIdEqualTo(userClasses.getSchoolId());
+		cri.andIsGraduEqualTo(0);
 		if(userClasses.getUserId() != null)cri.andUserIdEqualTo(userClasses.getUserId());
 		List<UserClasses> list = userClassesMapper.selectByExample(example);
 		return list;

@@ -43,6 +43,7 @@ public class ClassesServiceImpl implements ClassesService {
 	public List<Classes> list(Long gradeId) {
 		ClassesExample exam = new ClassesExample();
 		Criteria cri = exam.createCriteria();
+		cri.andIsGraduEqualTo(0);//未毕业
 		if(gradeId != null ){
 			cri.andGradeIdEqualTo(gradeId);
 		}

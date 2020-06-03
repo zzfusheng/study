@@ -71,4 +71,18 @@ public class GradeController {
 			return ApiResultUtils.ERROR(1005006,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "删除失败！",null);
 		}
 	}
+	
+	@RequestMapping("/graduation")
+	public ApiResult graduation(@RequestBody Long id){
+		try {
+			if(id == null ){
+				return ApiResultUtils.ERROR(1005007, "信息不完整，删除失败", null);
+			}
+			gradeService.graduation(id);
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1005006,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "操作失败！",null);
+		}
+	}
 }

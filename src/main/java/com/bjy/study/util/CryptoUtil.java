@@ -135,7 +135,7 @@ public class CryptoUtil {
     }
  
     public static void main(String[] args) {
-        String a = "test123r";
+        String a = "123456";
 //        String key = "yang测试";
         System.out.println(a);
         String m = encode(a);

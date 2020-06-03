@@ -77,4 +77,16 @@ public class GradeServiceImpl implements GradeService {
 		return list;
 	}
 
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void graduation(Long id) {
+		//1 毕业班级关联
+		
+		//2 毕业班级
+		
+		//3 毕业学生
+		
+		//4 
+	}
+
 }
