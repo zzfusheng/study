@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.PageDto;
-import com.bjy.study.dao.MenuDao;
+import com.bjy.study.dao.MenuMapper;
 import com.bjy.study.dao.RoleDao;
 import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.dto.req.RoleReq;
@@ -19,6 +19,7 @@ import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
 import com.bjy.study.model.RoleMenu;
 import com.bjy.study.model.UserClassesExample;
+import com.bjy.study.service.MenuService;
 import com.bjy.study.service.RoleService;
 import com.bjy.study.service.UserClassesService;
 import com.bjy.study.util.ApiResultUtils;
@@ -31,7 +32,7 @@ public class RoleServiceImpl implements RoleService {
 	private RoleDao roleDao;
 	
 	@Autowired
-	private MenuDao menuDao;
+	private MenuService menuService;
 	
 	@Autowired
 	private UserClassesMapper userClassesMapper;
@@ -66,7 +67,7 @@ public class RoleServiceImpl implements RoleService {
 	@Override
 	public ApiResult queryRoleMenu(RoleReq req) {
 		List<RoleMenu> roleMenu = roleDao.qryRoleMenu(req.getRoleId(),LoginUtils.getCurrentUser().getSchoolId());
-		List<Menu> menuList = menuDao.qryList(LoginUtils.getCurrentUser().getSchoolId());
+		List<Menu> menuList = menuService.queryList();
 		Map<String,Object> data = new HashMap<>();
 		data.put("menuList", menuList);
 		data.put("roleMenu", roleMenu);

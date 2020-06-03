@@ -16,17 +16,26 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
+import com.bjy.study.dao.GradeMapper;
+import com.bjy.study.dao.RoleMenuMapper;
 import com.bjy.study.dao.UserDao;
 import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.req.UserRegistRoleDto;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
+import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeClassMap;
+import com.bjy.study.model.Menu;
+import com.bjy.study.model.Role;
+import com.bjy.study.model.RoleMenu;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClassMap;
 import com.bjy.study.model.UserClasses;
+import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
+import com.bjy.study.service.RoleService;
+import com.bjy.study.service.SchoolService;
 import com.bjy.study.service.UserClassesService;
 import com.bjy.study.service.UserService;
 import com.bjy.study.util.ApiResultUtils;
@@ -45,6 +54,21 @@ public class UserServiceImpl implements UserService {
 	
 	@Autowired
 	private UserClassesService userClassessService;
+	
+	@Autowired
+	private SchoolService schoolService;
+	
+	@Autowired
+	private MenuService menuService;
+	
+	@Autowired
+	private RoleService roleService;
+	
+	@Autowired
+	private RoleMenuMapper roleMenuMapper;
+	
+	@Autowired
+	private GradeMapper gradeMapper;
 
 	@Override
 	public User queryUserByAccount(String account) throws Exception {
@@ -153,17 +177,121 @@ public class UserServiceImpl implements UserService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public ApiResult openAccount(OpenAccountReq req) {
-		// 1   初始化用户
-		
-		// 2  初始化菜单
-		
+	public ApiResult openAccount(OpenAccountReq req) throws Exception {
+		// 1 初始化学校信息
+		schoolService.insert(req.getSchool());
+		// 2   初始化用户
+		User qryUser = userDao.queryByAccount(req.getPhone());
+		if(qryUser != null){
+			return ApiResultUtils.ERROR(1008001, "账号已存在",null);
+		}
+		User user = new User();
+		user.setAccount(req.getPhone());
+		user.setCreateTime(new Date());
+		user.setSchoolId(req.getSchool().getId());
+		PasswordGenerator pg = new PasswordGenerator(8,1);
+		user.setPassword(CryptoUtil.encode(pg.generateRandomPassword()));
+		userDao.insert(user);
 		// 3 初始化系统管理员角色
+		Role role = new Role();
+		role.setSchoolId(req.getSchool().getId());
+		role.setMsg("系统初始化");
+		role.setRoleName("系统管理员");
+		roleService.add(role);
+		// 4  初始化菜单
+		List<Menu> menuList = menuService.queryList();
+		List<RoleMenu> rmList = new ArrayList<>();
+		for(Menu temp : menuList){
+			RoleMenu rm = new RoleMenu();
+			rm.setMenuId(temp.getId());
+			rm.setRoleId(role.getId());
+			rm.setSchoolId(req.getSchool().getId());
+			rmList.add(rm);
+		}
+		roleMenuMapper.insertBatch(rmList);
+		// 5初始化年级信息
+		// 1 小学六年制   2 初中三年制  3 高中三年制  4 小学初中九年制  
+		List<Grade> gradeList = new ArrayList<>();
+		if(req.getGrageType().intValue() == 1 || req.getGrageType().intValue() == 4){
+				Grade grade1 = new Grade();
+				grade1.setSchoolId(req.getSchool().getId());
+				grade1.setGradeId(1);
+				grade1.setGradeName("一年级");
+				gradeList.add(grade1);
+				
+				Grade grade2 = new Grade();
+				grade2.setSchoolId(req.getSchool().getId());
+				grade2.setGradeId(2);
+				grade2.setGradeName("二年级");
+				gradeList.add(grade2);
+				
+				Grade grade3 = new Grade();
+				grade3.setSchoolId(req.getSchool().getId());
+				grade3.setGradeId(3);
+				grade3.setGradeName("三年级");
+				gradeList.add(grade3);
+				
+				Grade grade4 = new Grade();
+				grade4.setSchoolId(req.getSchool().getId());
+				grade4.setGradeId(4);
+				grade4.setGradeName("四年级");
+				gradeList.add(grade4);
+				
+				Grade grade5 = new Grade();
+				grade5.setSchoolId(req.getSchool().getId());
+				grade5.setGradeId(5);
+				grade5.setGradeName("五年级");
+				gradeList.add(grade1);
+				
+				Grade grade6 = new Grade();
+				grade6.setSchoolId(req.getSchool().getId());
+				grade6.setGradeId(6);
+				grade6.setGradeName("六年级");
+				gradeList.add(grade6);
+		}
+		if(req.getGrageType().intValue() == 2 || req.getGrageType().intValue() == 4){
+			Grade grade1 = new Grade();
+			grade1.setSchoolId(req.getSchool().getId());
+			grade1.setGradeId(7);
+			grade1.setGradeName("初一年级");
+			gradeList.add(grade1);
+			
+			Grade grade2 = new Grade();
+			grade2.setSchoolId(req.getSchool().getId());
+			grade2.setGradeId(8);
+			grade2.setGradeName("初二年级");
+			gradeList.add(grade2);
+			
+			Grade grade3 = new Grade();
+			grade3.setSchoolId(req.getSchool().getId());
+			grade3.setGradeId(9);
+			grade3.setGradeName("初三年级");
+			gradeList.add(grade3);
+		}
+		if(req.getGrageType().intValue() == 3){
+			Grade grade1 = new Grade();
+			grade1.setSchoolId(req.getSchool().getId());
+			grade1.setGradeId(10);
+			grade1.setGradeName("高一年级");
+			gradeList.add(grade1);
+			
+			Grade grade2 = new Grade();
+			grade2.setSchoolId(req.getSchool().getId());
+			grade2.setGradeId(11);
+			grade2.setGradeName("高二年级");
+			gradeList.add(grade2);
+			
+			Grade grade3 = new Grade();
+			grade3.setSchoolId(req.getSchool().getId());
+			grade3.setGradeId(12);
+			grade3.setGradeName("高三年级");
+			gradeList.add(grade3);
+		}
 		
-		// 4 初始化年级信息
+		gradeMapper.insertBatch(gradeList);
+		//TODO 发送系统管理员账号信息
 		
-		// 5 
-		return null;
+		return ApiResultUtils.SUCCESS();
 	} 
 
 }

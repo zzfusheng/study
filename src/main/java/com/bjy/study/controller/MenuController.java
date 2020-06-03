@@ -22,11 +22,11 @@ public class MenuController {
 	@RequestMapping("/list")
 	public ApiResult queryList(){
 		try {
-			return menuService.queryList(LoginUtils.getCurrentUser().getSchoolId());
+			return ApiResultUtils.SUCCESS(menuService.queryList(),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(1003001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
+			return ApiResultUtils.ERROR(1003001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败",null);
 		}
 	}
 

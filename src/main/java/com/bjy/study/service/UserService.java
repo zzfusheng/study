@@ -55,5 +55,5 @@ public interface UserService {
 	 * @param req
 	 * @return
 	 */
-	public ApiResult openAccount(OpenAccountReq req);
+	public ApiResult openAccount(OpenAccountReq req)  throws Exception;
 }

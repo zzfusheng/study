@@ -93,4 +93,6 @@ public interface GradeMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(Grade record);
+
+	int insertBatch(@Param("list")List<Grade> gradeList);
 }

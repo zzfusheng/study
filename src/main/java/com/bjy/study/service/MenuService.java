@@ -9,13 +9,8 @@ import com.bjy.study.model.Menu;
 
 public interface MenuService {
 
-	
-	public List<Menu> queryUserMenu(Long roleId,Long schoolId);
+	List<Menu> queryList();
 
-	/**
-	 * 根据登录人查询所在学校所有菜单信息
-	 * @param schoolId
-	 * @return
-	 */
-	public ApiResult queryList(Long schoolId);
+	List<Menu> queryUserMenu(Long id, Long schoolId);
+
 }

@@ -79,7 +79,15 @@ public class UserController {
 	
 	@PostMapping("/open_account")
 	public ApiResult openAccount(@RequestBody OpenAccountReq req){
-		return userService.openAccount(req);
+		try {
+			return userService.openAccount(req);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			String msg = "开户失败";
+			if(!StringUtils.isEmpty(e.getMessage())) msg = e.getMessage();
+			return ApiResultUtils.ERROR(-1, msg,null);
+		}
 	}
 	
 	@PostMapping("/regist")
@@ -112,7 +120,7 @@ public class UserController {
 			User qryUser = userService.queryUserByAccount(user.getAccount());
 			if(qryUser == null) return ApiResultUtils.ERROR(1001002, "用户账号不存在！",null);
 			//判断密码
-			if(!CryptoUtil.decode(qryUser.getPassword()).equals(CryptoUtil.decode(user.getPassword()))){
+			if(!CryptoUtil.decode(qryUser.getPassword()).equals(user.getPassword())){
 				return ApiResultUtils.ERROR(1001003, "密码错误！",null);
 			}
 			BaseLoginUser loginUser = initLoginUser(qryUser);

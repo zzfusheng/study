@@ -256,4 +256,21 @@
       grade_name = #{gradeName,jdbcType=VARCHAR}
     where id = #{id,jdbcType=BIGINT}
   </update>
+  
+  <!--  insert batch -->
+    <insert id="insertBatch" parameterType="java.util.List">
+    	<selectKey resultType ="java.lang.Long" keyProperty= "id" order= "AFTER">
+	      SELECT LAST_INSERT_ID()
+	    </selectKey >
+	     INSERT INTO  role_menu (
+	     	id, school_id, grade_id, 
+      grade_name
+	     ) VALUES
+    <foreach collection="list" item="item" index="index" separator=",">
+      (
+      	#{item.id,jdbcType=BIGINT}, #{item.schoolId,jdbcType=BIGINT}, #{item.gradeId,jdbcType=INTEGER}, 
+      #{item.gradeName,jdbcType=VARCHAR}
+      )
+     </foreach>
+    </insert>
 </mapper>

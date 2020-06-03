@@ -1,14 +1,18 @@
 package com.bjy.study.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bjy.study.common.ApiResult;
-import com.bjy.study.dao.MenuDao;
-import com.bjy.study.dto.BaseLoginUser;
+import com.bjy.study.dao.MenuMapper;
+import com.bjy.study.dao.RoleMenuMapper;
 import com.bjy.study.model.Menu;
+import com.bjy.study.model.MenuExample;
+import com.bjy.study.model.RoleMenu;
+import com.bjy.study.model.RoleMenuExample;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.util.ApiResultUtils;
 
@@ -19,18 +23,35 @@ import lombok.extern.slf4j.Slf4j;
 public class MenuServiceImpl implements MenuService {
 
 	@Autowired
-	private MenuDao menuDao;
+	private MenuMapper menuMapper;
+	
+	@Autowired
+	private RoleMenuMapper roleMenuMapper;
 	
 	@Override
-	public List<Menu> queryUserMenu(Long roleId,Long schoolId) {
-		List<Menu> userMenus = menuDao.queryUserMenu(roleId, schoolId);
-		return userMenus;
+	public List<Menu> queryList() {
+		MenuExample example = new MenuExample();
+		return menuMapper.selectByExample(example);
 	}
 
 	@Override
-	public ApiResult queryList(Long schoolId) {
-		 List<Menu> list = menuDao.qryList(schoolId);
-		 return ApiResultUtils.SUCCESS(list, null);
+	public List<Menu> queryUserMenu(Long id, Long schoolId) {
+		RoleMenuExample example = new RoleMenuExample();
+		RoleMenuExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andRoleIdEqualTo(id);
+		List<RoleMenu> rmList = roleMenuMapper.selectByExample(example);
+		
+		MenuExample exampleMenu = new MenuExample();
+		MenuExample.Criteria menuCri = exampleMenu.createCriteria();
+		List<Long> ids = new ArrayList<>();
+		for(RoleMenu temp : rmList){
+			ids.add(temp.getMenuId());
+		}
+		menuCri.andIdIn(ids);
+		return menuMapper.selectByExample(exampleMenu);
 	}
+	
+	
 
 }
