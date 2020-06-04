@@ -1,5 +1,6 @@
 package com.bjy.study.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,10 +8,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.dao.GradeMapper;
+import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeExample;
 import com.bjy.study.model.GradeExample.Criteria;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
+import com.bjy.study.model.UserClasses;
+import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.GradeService;
 import com.bjy.study.util.LoginUtils;
@@ -23,6 +30,12 @@ public class GradeServiceImpl implements GradeService {
 	
 	@Autowired
 	private ClassesService classesService;
+	
+	@Autowired
+	private StudentInfoMapper studentMapper;
+	
+	@Autowired
+	private UserClassesMapper userClassesMapper;
 	
 	@Override
 	public List<Grade> queryList() 
@@ -80,13 +93,31 @@ public class GradeServiceImpl implements GradeService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void graduation(Long id) {
-		//1 毕业班级关联
-		
-		//2 毕业班级
-		
-		//3 毕业学生
-		
-		//4 
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		//1 班级毕业
+		List<Classes> classList = classesService.list(id);
+		classesService.graduation(id);
+		//2 学生毕业
+		List<Long> classIds = new ArrayList<>();
+		for(Classes temp : classList){
+			classIds.add(temp.getId());
+		}
+		StudentInfo record = new StudentInfo();
+		record.setIsFinish(1);//毕业
+		StudentInfoExample example = new StudentInfoExample();
+		StudentInfoExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andGradeIdEqualTo(id);
+		cri.andClassIdIn(classIds);
+		studentMapper.updateByExampleSelective(record, example);
+		//3 年级班级关联毕业
+		UserClassesExample ucExam = new UserClassesExample();
+		UserClassesExample.Criteria ucCri = ucExam.createCriteria();
+		ucCri.andSchoolIdEqualTo(schoolId);
+		ucCri.andClassIdIn(classIds);
+		UserClasses uc = new UserClasses();
+		uc.setIsGradu(1);//毕业
+		userClassesMapper.updateByExampleSelective(uc, ucExam);
 	}
 
 }

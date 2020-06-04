@@ -1,5 +1,6 @@
 package com.bjy.study.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,6 +75,18 @@ public class ClassesServiceImpl implements ClassesService {
 			throw new Exception("改班级下有关联的学生，无法删除！");
 		}
 		classesMapper.deleteByPrimaryKey(id);
+	}
+
+	@Override
+	public void graduation(Long gradeId) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		Classes record = new Classes();
+		record.setIsGradu(1);//毕业
+		ClassesExample  example = new ClassesExample();
+		ClassesExample.Criteria cri = example.createCriteria();
+		cri.andGradeIdEqualTo(gradeId);
+		cri.andSchoolIdEqualTo(schoolId);
+		classesMapper.updateByExampleSelective(record, example);
 	}
 	
 	
