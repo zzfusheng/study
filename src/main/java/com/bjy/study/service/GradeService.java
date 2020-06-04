@@ -21,5 +21,10 @@ public interface GradeService {
 	 * @param id
 	 */
 	public void graduation(Long id);
+
+	/**
+	 * 升级
+	 */
+	public void upgrade();
 	
 }

@@ -85,4 +85,15 @@ public class GradeController {
 			return ApiResultUtils.ERROR(1005006,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "操作失败！",null);
 		}
 	}
+	
+	@RequestMapping("/upgrade")
+	public ApiResult upgrade(){
+		try {
+			gradeService.upgrade();
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1005007,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "操作失败！",null);
+		}
+	}
 }

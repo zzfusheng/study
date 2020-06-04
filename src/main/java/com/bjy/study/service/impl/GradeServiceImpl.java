@@ -1,6 +1,9 @@
 package com.bjy.study.service.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +46,7 @@ public class GradeServiceImpl implements GradeService {
 		GradeExample exam = new GradeExample();
 		Criteria cri = exam.createCriteria();
 		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
-		exam.setOrderByClause("grade_id desc");
+		exam.setOrderByClause("grade_id asc");
 		List<Grade> list = gradeMapper.selectByExample(exam);
 		return list;
 	}
@@ -118,6 +121,21 @@ public class GradeServiceImpl implements GradeService {
 		UserClasses uc = new UserClasses();
 		uc.setIsGradu(1);//毕业
 		userClassesMapper.updateByExampleSelective(uc, ucExam);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void upgrade() {
+		//1 确认最高年级是否完成毕业  未完成毕业进行毕业
+		//排序
+		List<Grade> gradeList =  queryList();
+		Collections.sort(gradeList, new Comparator<Grade>() {
+            @Override
+            public int compare(Grade o1, Grade o2) {
+                return o1.getGradeId().intValue() > o2.getGradeId().intValue()? -1:(o1.getGradeId().intValue()==o2.getGradeId().intValue()? 0:1);
+            }
+        });
+		
 	}
 
 }
