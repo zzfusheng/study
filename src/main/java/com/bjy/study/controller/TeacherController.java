@@ -28,6 +28,7 @@ import org.springframework.beans.factory.annotation.Value;
 import com.bjy.study.util.ExcelException;
 import com.bjy.study.util.ExcelUtil;
 import com.bjy.study.util.FileUtils;
+import com.bjy.study.util.LoginUtils;
 
 @RestController
 @RequestMapping("/teacher")
@@ -155,8 +156,8 @@ public class TeacherController {
                 if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
                     //重新生成文件名
                     String filePutName = UUID.randomUUID()+suffixName;
-                    if (FileUtils.upload(file, url, filePutName)) {
-                    	successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), filePutName);
+                    if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
+                    	successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
                     }else{
                     	failFiles.put(fileName, "图片上传失败");
                     }
