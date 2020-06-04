@@ -1,5 +1,6 @@
 package com.bjy.study.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.annotation.Resource;
@@ -10,6 +11,7 @@ import com.bjy.study.dao.ExamStudentScoreMapper;
 import com.bjy.study.dao.ExamSubjectMapper;
 import com.bjy.study.dto.req.ExamAddReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
+import com.bjy.study.dto.rsp.IdAndNameDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ExamService;
 import com.bjy.study.util.ApiResultUtils;
@@ -61,9 +63,10 @@ public class ExamServiceImpl implements ExamService {
 	public ApiResult add(ExamAddReq req, Long operatorId) {
         log.info("addExam with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
-        if(null==req.getSchoolId()){
-			return ApiResultUtils.ERROR(1002001, "学校不能为空",null);
-		}
+        Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+        if(null==schoolId){
+            return ApiResultUtils.ERROR(1003003, "学校为空",null);
+        }
         if(StringUtils.isBlank(req.getExamYear())||StringUtils.isBlank(req.getTerm())){
 			return ApiResultUtils.ERROR(1002001, "年份或者学期不能为空",null);
 
@@ -71,6 +74,7 @@ public class ExamServiceImpl implements ExamService {
         if(CollectionUtils.isEmpty(req.getSubjectList())){
 			return ApiResultUtils.ERROR(1002001, "考试科目不能为空",null);
 		}
+        req.setSchoolId(schoolId);
         Exam exam = new Exam();
         exam.setSchoolId(req.getSchoolId());
         exam.setExamName(req.getExamName());
@@ -90,7 +94,7 @@ public class ExamServiceImpl implements ExamService {
 			subject.setCreationBy(operatorId);
 			subject.setUpdateBy(operatorId);
 		}
-		examSubjectMapper.inserAll(req.getSubjectList());
+		examSubjectMapper.insertAll(req.getSubjectList());
 
         return ApiResultUtils.SUCCESS();
 	}
@@ -121,11 +125,14 @@ public class ExamServiceImpl implements ExamService {
 		exam.setTerm(req.getTerm());
 		exam.setExamSubject(req.getExamSubject());
 		examMapper.updateByPrimaryKeySelective(exam);
-		for(ExamSubject subject :req.getSubjectList()){
+		if(!CollectionUtils.isEmpty(req.getSubjectList())){
+            for(ExamSubject subject :req.getSubjectList()){
 
-			subject.setUpdateBy(operatorId);
-			examSubjectMapper.updateByPrimaryKeySelective(subject);
-		}
+                subject.setUpdateBy(operatorId);
+                examSubjectMapper.updateByPrimaryKeySelective(subject);
+            }
+        }
+
         
         return ApiResultUtils.SUCCESS();
 	}
@@ -197,6 +204,8 @@ public class ExamServiceImpl implements ExamService {
 		examAddReq.setEndTime(exam1.getEndTime());
 		examAddReq.setExamName(exam1.getExamName());
 		examAddReq.setExamSubject(exam1.getExamSubject());
+        examAddReq.setTerm(exam1.getTerm());
+        examAddReq.setExamYear(exam1.getExamYear());
 		examAddReq.setSubjectList(subjectList);
 		return ApiResultUtils.SUCCESS(examAddReq, null);
 	}
@@ -254,9 +263,19 @@ public class ExamServiceImpl implements ExamService {
 
 		//查询数据列表
 		List<Exam> dataList = examMapper.selectByExample(exam);
+		List<IdAndNameDto> nameDtos = new ArrayList<>();
+		if(!CollectionUtils.isEmpty(dataList)){
+		    for(Exam exam1 : dataList){
+                IdAndNameDto dto = new IdAndNameDto();
+                dto.setId(exam1.getId());
+                dto.setName(exam1.getExamName());
+                nameDtos.add(dto);
+            }
 
-		List<String> name = dataList.stream().map(it->it.getExamName()).collect(Collectors.toList());
-		return ApiResultUtils.SUCCESS(name, null);
+
+        }
+
+		return ApiResultUtils.SUCCESS(nameDtos, null);
 
 	}
 

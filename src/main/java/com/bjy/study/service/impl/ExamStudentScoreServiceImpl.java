@@ -1,7 +1,9 @@
 package com.bjy.study.service.impl;
 
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -10,9 +12,14 @@ import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.ExamStudentScoreMapper;
+import com.bjy.study.dao.ExamSubjectMapper;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
+import com.bjy.study.dto.rsp.StudentExamResp;
+import com.bjy.study.dto.rsp.StudentScoreDto;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.model.ExamStudentScoreExample;
+import com.bjy.study.model.ExamSubject;
+import com.bjy.study.model.ExamSubjectExample;
 import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
@@ -38,8 +45,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 	
 	@Autowired
 	private ExamStudentScoreMapper examStudentScoreMapper;
-	
 
+    @Autowired
+    private ExamSubjectMapper examSubjectMapper;
 	
     
     
@@ -135,7 +143,35 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		if(null==req.getExamId()){
 			return ApiResultUtils.ERROR(1003003, "考试为空",null);
 		}
+        StudentScoreDto dto = new StudentScoreDto();
+        boolean  type=false;
+		List<String> headList = new ArrayList<>();
+        List<Long> subjectIds=  new ArrayList<>();
+		headList.add("序号");
+        headList.add("考试名称");
+        headList.add("姓名");
+        headList.add("学号");
+        headList.add("班级");
 		req.setSchoolId(schoolId);
+        ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+        ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
+        criteria.andExamIdEqualTo(req.getExamId());
+        criteria.andIsDeleteEqualTo(0);
+       List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+       if(!CollectionUtils.isEmpty(subjectList)){
+           //判断是否算分数。false为分数制
+           type = subjectList.stream().anyMatch(it->it.getScoreType()==1);
+           List<String> subjectNames = subjectList.stream().map(it->it.getSubjectName()).collect(Collectors.toList());
+           subjectIds =  subjectList.stream().map(it->it.getSubjectId()).collect(Collectors.toList());
+           for(String name:subjectNames){
+               headList.add(name);
+           }
+           if(!type){
+               headList.add("总分");
+           }
+       }
+       dto.setHeadList(headList);
+
 		ExamStudentScoreExample exam = new ExamStudentScoreExample();
         ExamStudentScoreExample.Criteria cri = exam.createCriteria();
 
@@ -152,13 +188,40 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		cri.andIsDeleteEqualTo(0);
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
-        if(CollectionUtils.isEmpty(dataList)){
-        	return ApiResultUtils.SUCCESS(dataList,null);
-		}
-		Map<Long,List<ExamStudentScore>> scoreMap= dataList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+        List<StudentExamResp> respList =new ArrayList<>();
+        if(!CollectionUtils.isEmpty(dataList)){
+            Map<Long,List<ExamStudentScore>> scoreMap= dataList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+            for(Iterator ite = scoreMap.entrySet().iterator(); ite.hasNext();){
+                Map.Entry entry = (Map.Entry) ite.next();
+                List<ExamStudentScore> scoreList= (List<ExamStudentScore>) entry.getValue();
+                Map<Long,String> studentScoreMap = scoreList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
+                ExamStudentScore score = scoreList.get(0);
+                StudentExamResp resp = new StudentExamResp();
+                resp.setClassId(score.getClassId());
+                resp.setClassName(score.getClassName());
+                resp.setStudentName(score.getStudentName());
+                resp.setStudentNumber(score.getStudentNumber());
+                resp.setExamId(score.getExamId());
+                resp.setExamname(score.getExamName());
+                List<String> scoreList1 = new ArrayList<>();
+                for(Long subjectId:subjectIds){
 
-        
-		return ApiResultUtils.SUCCESS(dataList,null);
+                  String point=  studentScoreMap.get(subjectId);
+                  scoreList1.add(point);
+                }
+                if(!type){
+                    BigDecimal sum = scoreList1.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    scoreList1.add(String.valueOf(sum));
+                }
+                resp.setScore(scoreList1);
+                respList.add(resp);
+            }
+		}
+        dto.setExamRespList(respList);
+
+
+
+        return ApiResultUtils.SUCCESS(dto,null);
 	}
 	
 

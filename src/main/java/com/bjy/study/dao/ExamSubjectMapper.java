@@ -95,5 +95,5 @@ public interface ExamSubjectMapper {
      */
     int updateByPrimaryKey(ExamSubject record);
 
-    void inserAll(@Param("list") List<ExamSubject> subjectList);
+    void insertAll(@Param("list") List<ExamSubject> subjectList);
 }

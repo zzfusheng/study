@@ -377,10 +377,10 @@
     )
     values
     <foreach collection="list" item="it" separator=",">
-      (#{examId,jdbcType=BIGINT}, #{subjectId,jdbcType=BIGINT},
-      #{subjectScore,jdbcType=VARCHAR}, #{subjectName,jdbcType=VARCHAR},
-       #{creationBy,jdbcType=BIGINT},
-      #{updateBy,jdbcType=BIGINT}, #{scoreType,jdbcType=INTEGER}
+      (#{it.examId,jdbcType=BIGINT}, #{it.subjectId,jdbcType=BIGINT},
+      #{it.subjectScore,jdbcType=VARCHAR}, #{it.subjectName,jdbcType=VARCHAR},
+       #{it.creationBy,jdbcType=BIGINT},
+      #{it.updateBy,jdbcType=BIGINT}, #{it.scoreType,jdbcType=INTEGER}
       )
     </foreach>
   </insert>
