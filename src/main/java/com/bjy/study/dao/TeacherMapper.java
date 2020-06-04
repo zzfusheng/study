@@ -99,4 +99,10 @@ public interface TeacherMapper {
      * @param id
      */
 	void deleteDeptment(@Param("deptmentId")Long id);
+
+	/**
+	 * 批量新增
+	 * @param list
+	 */
+	void insertBatch(@Param("list")List<Teacher> list);
 }

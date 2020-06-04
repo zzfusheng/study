@@ -1,11 +1,16 @@
 package com.bjy.study.controller;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.PropertySource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,15 +20,22 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.TeacherQueryReq;
+import com.bjy.study.dto.rsp.TeacherImageResult;
 import com.bjy.study.model.Teacher;
 import com.bjy.study.service.TeacherService;
 import com.bjy.study.util.ApiResultUtils;
+import org.springframework.beans.factory.annotation.Value;
 import com.bjy.study.util.ExcelException;
 import com.bjy.study.util.ExcelUtil;
+import com.bjy.study.util.FileUtils;
 
 @RestController
 @RequestMapping("/teacher")
+@PropertySource(value = {"classpath:application.properties"})
 public class TeacherController {
+	
+	@Value("${picture.file.path}")
+	private String url;
 	
 	@Autowired
 	private TeacherService teacherService;
@@ -112,11 +124,54 @@ public class TeacherController {
 			}else{
 				return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
 			}
+			if(list != null && list.size()>0)teacherService.insertBatch(list);
 			return ApiResultUtils.SUCCESS(list, null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
 			return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
 		} 
+	}
+	
+	
+	@ResponseBody
+    @RequestMapping(value = {"imgImport.json","imgImport.m"})
+    public ApiResult imgImport(@RequestParam("files") MultipartFile[] files){
+		TeacherImageResult result = new TeacherImageResult();
+		System.out.println("上传的图片数："+files.length);
+		result.setTotal(files.length);
+		Map<String,String> successFiles = new HashMap<>();
+		Map<String,String> failFiles = new HashMap<>();
+        for (MultipartFile file : files) {    //循环保存文件
+        	  //获取文件名
+            String fileName = file.getOriginalFilename();
+            //获取文件后缀名
+            String suffixName = fileName.substring(fileName.lastIndexOf("."));
+            if (file.getSize() / 1000 > 10000){//大小
+            	failFiles.put(fileName, "图片大小超过10M");
+            }else{
+                //判断上传文件格式
+                String fileType = file.getContentType();
+                if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
+                    //重新生成文件名
+                    String filePutName = UUID.randomUUID()+suffixName;
+                    if (FileUtils.upload(file, url, filePutName)) {
+                    	successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), filePutName);
+                    }else{
+                    	failFiles.put(fileName, "图片上传失败");
+                    }
+                }else{//图片格式不正确
+                	failFiles.put(fileName, "图片格式不正确");
+                }
+            }
+        }
+        result.setSuccess(successFiles.size());
+        result.setFail(failFiles.size());
+        result.setFailDetail(failFiles);
+        
+        //头像入库
+        teacherService.updatePhotos(successFiles);
+        
+		return ApiResultUtils.SUCCESS(result,null);
 	}
 }

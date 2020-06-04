@@ -1,6 +1,7 @@
 package com.bjy.study.service;
 
 import java.util.List;
+import java.util.Map;
 
 import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.model.Teacher;
@@ -14,5 +15,17 @@ public interface TeacherService {
 	void update(Teacher req) throws Exception;
 
 	void delete(Long id) throws Exception;
+
+	/**
+	 * 头像入库
+	 * @param successFiles
+	 */
+	void updatePhotos(Map<String, String> successFiles);
+
+	/**
+	 * 批量导入
+	 * @param list
+	 */
+	void insertBatch(List<Teacher> list)  throws Exception;
 
 }

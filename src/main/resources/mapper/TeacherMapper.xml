@@ -445,4 +445,39 @@
       photo = #{photo,jdbcType=VARCHAR}
     where id = #{id,jdbcType=BIGINT}
   </update>
+  
+  <!--  insert batch -->
+    <insert id="insertBatch" parameterType="java.util.List">
+    	<selectKey resultType ="java.lang.Long" keyProperty= "id" order= "AFTER">
+	      SELECT LAST_INSERT_ID()
+	    </selectKey >
+	     INSERT INTO  teacher (
+	     	id, school_id, user_code, 
+	      name, gender, marriage, 
+	      phone, nation, birth, 
+	      deptment_id, deptment_name, address, 
+	      province, city, country, 
+	      photo
+	     ) VALUES
+    <foreach collection="list" item="item" index="index" separator=",">
+      (
+      	#{item.id,jdbcType=BIGINT}, 
+      	#{item.schoolId,jdbcType=BIGINT}, 
+      	#{item.userCode,jdbcType=VARCHAR}, 
+      	#{item.name,jdbcType=VARCHAR}, 
+      	#{item.gender,jdbcType=VARCHAR}, 
+      	#{item.marriage,jdbcType=VARCHAR}, 
+      	#{item.phone,jdbcType=VARCHAR}, 
+      	#{item.nation,jdbcType=VARCHAR}, 
+      	#{item.birth,jdbcType=TIMESTAMP}, 
+      	#{item.deptmentId,jdbcType=BIGINT}, 
+      	#{item.deptmentName,jdbcType=VARCHAR}, 
+      	#{item.address,jdbcType=VARCHAR}, 
+      	#{item.province,jdbcType=VARCHAR}, 
+      	#{item.city,jdbcType=VARCHAR}, 
+      	#{item.country,jdbcType=VARCHAR}, 
+      	#{item.photo,jdbcType=VARCHAR}
+      )
+     </foreach>
+    </insert>
 </mapper>

@@ -10,10 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.GradeMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.model.Classes;
+import com.bjy.study.model.ClassesExample;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeExample;
 import com.bjy.study.model.GradeExample.Criteria;
@@ -33,6 +35,9 @@ public class GradeServiceImpl implements GradeService {
 	
 	@Autowired
 	private ClassesService classesService;
+	
+	@Autowired
+	private ClassesMapper classesMapper;
 	
 	@Autowired
 	private StudentInfoMapper studentMapper;
@@ -135,7 +140,34 @@ public class GradeServiceImpl implements GradeService {
                 return o1.getGradeId().intValue() > o2.getGradeId().intValue()? -1:(o1.getGradeId().intValue()==o2.getGradeId().intValue()? 0:1);
             }
         });
+		List<Classes> classList = classesService.list(gradeList.get(0).getId());
+		if(classList != null && classList.size() > 0){
+			//先毕业最高年级
+			graduation(gradeList.get(0).getId());
+		}
+		//2 升级
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		Classes classesRecord = new Classes();
+		ClassesExample clExam = new ClassesExample();
+		ClassesExample.Criteria clCri = clExam.createCriteria();
 		
+		StudentInfo stuDto = new StudentInfo();
+		StudentInfoExample stuExam = new StudentInfoExample();
+		StudentInfoExample.Criteria stuCri = stuExam.createCriteria();
+		for(int i =1 ; i < gradeList.size() ; i ++){
+			//班级升级年级
+			classesRecord.setGradeId(gradeList.get(i-1).getId());
+			clCri.andSchoolIdEqualTo(schoolId);
+			clCri.andIsGraduEqualTo(0);
+			clCri.andGradeIdEqualTo(gradeList.get(i).getId());
+			classesMapper.updateByExampleSelective(classesRecord, clExam);
+			//学生升级年级
+			stuDto.setGradeId(gradeList.get(i-1).getId());
+			stuCri.andSchoolIdEqualTo(schoolId);
+			stuCri.andGradeIdEqualTo(gradeList.get(i).getId());
+			stuCri.andIsFinishEqualTo(0);
+			studentMapper.updateByExampleSelective(stuDto, stuExam);
+		}
 	}
 
 }
