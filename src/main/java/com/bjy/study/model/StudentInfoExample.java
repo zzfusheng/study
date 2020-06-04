@@ -2370,6 +2370,12 @@ public class StudentInfoExample {
             addCriterion("school_id not between", value1, value2, "schoolId");
             return (Criteria) this;
         }
+
+
+        public Criteria andIsFinishEqualTo(Integer value) {
+            addCriterion("is_finish =", value, "IsFinish");
+            return (Criteria) this;
+        }
     }
 
     /**

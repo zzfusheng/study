@@ -1400,6 +1400,196 @@ public class ExamStudentScoreExample {
             addCriterion("update_by not between", value1, value2, "updateBy");
             return (Criteria) this;
         }
+
+        public Criteria andGradeIdIsNull() {
+            addCriterion("grade_id is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdIsNotNull() {
+            addCriterion("grade_id is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdEqualTo(Long value) {
+            addCriterion("grade_id =", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdNotEqualTo(Long value) {
+            addCriterion("grade_id <>", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdGreaterThan(Long value) {
+            addCriterion("grade_id >", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdGreaterThanOrEqualTo(Long value) {
+            addCriterion("grade_id >=", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdLessThan(Long value) {
+            addCriterion("grade_id <", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdLessThanOrEqualTo(Long value) {
+            addCriterion("grade_id <=", value, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdIn(List<Long> values) {
+            addCriterion("grade_id in", values, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdNotIn(List<Long> values) {
+            addCriterion("grade_id not in", values, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdBetween(Long value1, Long value2) {
+            addCriterion("grade_id between", value1, value2, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeIdNotBetween(Long value1, Long value2) {
+            addCriterion("grade_id not between", value1, value2, "gradeId");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameIsNull() {
+            addCriterion("grade_name is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameIsNotNull() {
+            addCriterion("grade_name is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameEqualTo(String value) {
+            addCriterion("grade_name =", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameNotEqualTo(String value) {
+            addCriterion("grade_name <>", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameGreaterThan(String value) {
+            addCriterion("grade_name >", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameGreaterThanOrEqualTo(String value) {
+            addCriterion("grade_name >=", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameLessThan(String value) {
+            addCriterion("grade_name <", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameLessThanOrEqualTo(String value) {
+            addCriterion("grade_name <=", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameLike(String value) {
+            addCriterion("grade_name like", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameNotLike(String value) {
+            addCriterion("grade_name not like", value, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameIn(List<String> values) {
+            addCriterion("grade_name in", values, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameNotIn(List<String> values) {
+            addCriterion("grade_name not in", values, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameBetween(String value1, String value2) {
+            addCriterion("grade_name between", value1, value2, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andGradeNameNotBetween(String value1, String value2) {
+            addCriterion("grade_name not between", value1, value2, "gradeName");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIsNull() {
+            addCriterion("school_id is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIsNotNull() {
+            addCriterion("school_id is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdEqualTo(Long value) {
+            addCriterion("school_id =", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotEqualTo(Long value) {
+            addCriterion("school_id <>", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdGreaterThan(Long value) {
+            addCriterion("school_id >", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdGreaterThanOrEqualTo(Long value) {
+            addCriterion("school_id >=", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdLessThan(Long value) {
+            addCriterion("school_id <", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdLessThanOrEqualTo(Long value) {
+            addCriterion("school_id <=", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIn(List<Long> values) {
+            addCriterion("school_id in", values, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotIn(List<Long> values) {
+            addCriterion("school_id not in", values, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdBetween(Long value1, Long value2) {
+            addCriterion("school_id between", value1, value2, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotBetween(Long value1, Long value2) {
+            addCriterion("school_id not between", value1, value2, "schoolId");
+            return (Criteria) this;
+        }
     }
 
     /**

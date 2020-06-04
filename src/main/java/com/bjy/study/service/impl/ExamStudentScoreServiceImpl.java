@@ -3,6 +3,8 @@ package com.bjy.study.service.impl;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
 
@@ -13,18 +15,17 @@ import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.model.ExamStudentScoreExample;
 import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.LoginUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import org.springframework.web.multipart.MultipartFile;
 import com.google.common.base.Preconditions;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 服务实现类
@@ -127,19 +128,35 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 	@Override
 	public ApiResult queryList(ExamStudentScoreListQueryReq req, Long operatorId) {
         log.info("queryList with params={},operatorId={}", req, operatorId);
-         
-          
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		if(null==schoolId){
+			return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
+		}
+		if(null==req.getExamId()){
+			return ApiResultUtils.ERROR(1003003, "考试为空",null);
+		}
+		req.setSchoolId(schoolId);
 		ExamStudentScoreExample exam = new ExamStudentScoreExample();
         ExamStudentScoreExample.Criteria cri = exam.createCriteria();
 
 
-        if(req.getExamName()!=null && !"".equals(req.getExamName())){
-             cri.andExamNameLike("%"+req.getExamName()+"%");
-        }
+		cri.andSchoolIdEqualTo(req.getSchoolId());
+		cri.andExamIdEqualTo(req.getExamId());
+		if(null!=req.getClassId()){
+			cri.andClassIdEqualTo(req.getClassId());
+		}
+		if(null!=req.getGradeId()){
+			cri.andGradeIdEqualTo(req.getGradeId());
+		}
 
-
+		cri.andIsDeleteEqualTo(0);
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
+        if(CollectionUtils.isEmpty(dataList)){
+        	return ApiResultUtils.SUCCESS(dataList,null);
+		}
+		Map<Long,List<ExamStudentScore>> scoreMap= dataList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+
         
 		return ApiResultUtils.SUCCESS(dataList,null);
 	}

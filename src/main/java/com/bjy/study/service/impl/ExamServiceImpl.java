@@ -13,6 +13,7 @@ import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ExamService;
 import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.core.util.UuidUtil;
 import org.springframework.beans.BeanUtils;
@@ -206,10 +207,16 @@ public class ExamServiceImpl implements ExamService {
 	@Override
 	public ApiResult queryList(ExamListQueryReq req, Long operatorId) {
         log.info("queryList with params={},operatorId={}", req, operatorId);
+
 		if(StringUtils.isBlank(req.getExamYear())||StringUtils.isBlank(req.getTerm())){
 			return ApiResultUtils.ERROR(1002001, "年份或者学期不能为空",null);
 
 		}
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		if(null==schoolId){
+			return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
+		}
+		req.setSchoolId(schoolId);
 
 		ExamExample exam = new ExamExample();
         ExamExample.Criteria cri = exam.createCriteria();
