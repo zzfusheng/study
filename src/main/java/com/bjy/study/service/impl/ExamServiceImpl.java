@@ -114,6 +114,13 @@ public class ExamServiceImpl implements ExamService {
 		if(null==req.getId()){
 			return ApiResultUtils.ERROR(1002001, "考试主键不能为空",null);
 		}
+        ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+        ExamStudentScoreExample.Criteria criteria =examStudentScoreExample.createCriteria();
+        criteria.andExamIdEqualTo(req.getId()) ;
+        criteria.andIsDeleteEqualTo(0);
+        if(!CollectionUtils.isEmpty(examStudentScoreMapper.selectByExample(examStudentScoreExample))){
+            return ApiResultUtils.ERROR(1002001, "该考试已有学生成绩录入，无法修改",null);
+        }
 		Exam exam = new Exam();
 		exam.setId(req.getId());
 		exam.setSchoolId(req.getSchoolId());
