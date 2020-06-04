@@ -15,7 +15,7 @@ public class FileUtils {
     public static boolean upload(MultipartFile file, String path, String fileName) {
 
         //确定上传的文件名
-        String realPath = path + "\\" + fileName;
+        String realPath = path + "/" + fileName;
         System.out.println("上传文件：" + realPath);
 
         File dest = new File(realPath);
