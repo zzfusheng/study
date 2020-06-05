@@ -1,24 +1,24 @@
 package com.bjy.study.service.impl;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.DateUtil;
 import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
+import com.bjy.study.dto.rsp.ProcDto;
 import com.bjy.study.dto.rsp.StudentListResp;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ChangeClassInfoService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -256,9 +256,15 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	}
 
 	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public ApiResult proc(MultipartFile file, Long operatorId) {
-		String[] headers= {"工号", "所属事业部", "所属师资单元", "教师姓名" };
+		String[] headers= {"姓名", "性格", "学籍号", "内部学号" ,"教育局序号","出生日期","民族","年级","班级","前学校","政治面貌","就读方式",
+		"籍贯(省)","籍贯(市)","籍贯(县(区))","现住址","户口地址","邮政编码","联系方式","会考证号","学生拼音"};
 		POIUtil resovler = new POIUtil(file, headers);
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		if (null==schoolId) {
+			return ApiResultUtils.ERROR(1003003, "用户学校不存在",null);
+		}
 
 		// 1.校验头部信息
 		if (!resovler.validateHeader()) {
@@ -271,11 +277,135 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
 			return ApiResultUtils.ERROR(1003003, "数据不存在或者超出4000限制",null);
 		}
-		//todo
-		List<StudentInfo> list = new ArrayList<>();
-		studentInfoMapper.insertAll(list);
+		List<StudentInfo> sucessList = new ArrayList<>();
+		List<Object> failList = new ArrayList<>();
+		for (List<Object> objects : bodyDatas) {
+			if(StringUtils.isBlank(objects.get(0).toString())||StringUtils.isBlank(objects.get(1).toString())||StringUtils.isBlank(objects.get(2).toString())
+					||StringUtils.isBlank(objects.get(3).toString())||StringUtils.isBlank(objects.get(4).toString())||
+					StringUtils.isBlank(objects.get(7).toString())||StringUtils.isBlank(objects.get(8).toString())||StringUtils.isBlank(objects.get(12).toString())||
+					StringUtils.isBlank(objects.get(13).toString())||StringUtils.isBlank(objects.get(14).toString())||
+					StringUtils.isBlank(objects.get(15).toString())||StringUtils.isBlank(objects.get(16).toString())||
+					StringUtils.isBlank(objects.get(17).toString())||
+					StringUtils.isBlank(objects.get(18).toString())||StringUtils.isBlank(objects.get(19).toString())||StringUtils.isBlank(objects.get(20).toString())){
+				objects.add("必填字段为空");
+				failList.add(objects);
+				continue;
 
-		return ApiResultUtils.SUCCESS(null, null);
+			}
+			int i =studentInfoMapper.selectByNumber(objects.get(3).toString());
+			if(i!=0){
+				objects.add("该内部学号已被使用");
+				failList.add(objects);
+				continue;
+			}
+
+			ClassesExample classesExample = new ClassesExample();
+
+			ClassesExample.Criteria criteria = classesExample.createCriteria();
+			criteria.andClassNameEqualTo(objects.get(8).toString());
+			criteria.andSchoolIdEqualTo(schoolId);
+			List<Classes> classesList=classesMapper.selectByExample(classesExample);
+			if(CollectionUtils.isEmpty(classesList)){
+				objects.add("该班级不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			GradeExample gradeExample = new GradeExample();
+
+			GradeExample.Criteria criteria1 = gradeExample.createCriteria();
+			criteria1.andGradeNameEqualTo(objects.get(7).toString());
+			criteria1.andSchoolIdEqualTo(schoolId);
+			List<Grade> gradeList = gradeMapper.selectByExample(gradeExample);
+
+			if(CollectionUtils.isEmpty(gradeList)){
+				objects.add("该年级不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			ProvinceExample provinceExample = new ProvinceExample();
+
+			ProvinceExample.Criteria criteria2 = provinceExample.createCriteria();
+			criteria2.andNameEqualTo(objects.get(12).toString());
+			criteria2.andIsDeletedEqualTo(0);
+			List<Province> provinceList =provinceMapper.selectByExample(provinceExample);
+
+			if(CollectionUtils.isEmpty(provinceList)){
+				objects.add("该省份不存在");
+				failList.add(objects);
+				continue;
+			}
+			CityExample cityExample = new CityExample();
+
+			CityExample.Criteria criteria3 = cityExample.createCriteria();
+			criteria3.andNameEqualTo(objects.get(13).toString());
+			criteria3.andIsDeletedEqualTo(0);
+			List<City> cityList =cityMapper.selectByExample(cityExample);
+
+			if(CollectionUtils.isEmpty(cityList)){
+				objects.add("该城市不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			CountyExample countyExample = new CountyExample();
+
+			CountyExample.Criteria criteria4 = countyExample.createCriteria();
+			criteria4.andNameEqualTo(objects.get(14).toString());
+			criteria4.andIsDeletedEqualTo(0);
+			List<County> countyList =countyMapper.selectByExample(countyExample);
+
+			if(CollectionUtils.isEmpty(countyList)){
+				objects.add("该区不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			StudentInfo studentInfo = new StudentInfo();
+			studentInfo.setName(objects.get(0).toString());
+			studentInfo.setSex(objects.get(1).toString());
+			studentInfo.setStudentNo(objects.get(2).toString());
+			studentInfo.setStudentNumber(objects.get(3).toString());
+			studentInfo.setEducationStationNo(objects.get(4).toString());
+			String date = objects.get(5).toString();
+			if(StringUtils.isNotBlank(date)){
+				Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
+				studentInfo.setBirthday(birth);
+			}
+
+			studentInfo.setNation(objects.get(6).toString());
+			studentInfo.setGradeId(gradeList.get(0).getId());
+			studentInfo.setClassId(classesList.get(0).getId());
+			studentInfo.setLastSchool(objects.get(9).toString());
+			studentInfo.setPolitics(objects.get(10).toString());
+			studentInfo.setEducationWay(objects.get(11).toString());
+			studentInfo.setProvinceId(provinceList.get(0).getId());
+			studentInfo.setCityId(cityList.get(0).getId());
+			studentInfo.setCountyId(countyList.get(0).getId());
+			studentInfo.setAddressNow(objects.get(15).toString());
+			studentInfo.setHousehold(objects.get(16).toString());
+			studentInfo.setPostCode(objects.get(17).toString());
+			studentInfo.setTelNumber(objects.get(18).toString());
+			studentInfo.setExamNumber(objects.get(19).toString());
+			studentInfo.setPinyin(objects.get(20).toString());
+			studentInfo.setSchoolId(schoolId);
+			studentInfo.setCreationBy(operatorId);
+			studentInfo.setUpdateBy(operatorId);
+
+
+			sucessList.add(studentInfo);
+		}
+		if(!CollectionUtils.isEmpty(sucessList)){
+			studentInfoMapper.insertAll(sucessList);
+		}
+
+		ProcDto dto = new ProcDto();
+		dto.setFailNumber(failList.size());
+		dto.setFailList(failList);
+		dto.setSuccessNumber(sucessList.size());
+
+		return ApiResultUtils.SUCCESS(dto, null);
 	}
 
 	@Override

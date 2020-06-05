@@ -104,4 +104,5 @@ public interface StudentInfoMapper {
 
     int updateClassBatch(@Param("list")List<StudentInfo> studentInfos);
 
+    int selectByNumber(@Param("number") String number);
 }
