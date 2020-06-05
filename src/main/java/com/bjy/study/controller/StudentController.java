@@ -5,13 +5,18 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
+import com.bjy.study.dto.rsp.TeacherImageResult;
 import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.Teacher;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.FileUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.servlet.http.HttpServletRequest;
@@ -20,6 +25,9 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/student")
@@ -27,6 +35,8 @@ public class StudentController {
 
     @Autowired
     StudentInfoService studentInfoService;
+    @Value("${picture.studentFile.path}")
+    private String url;
     @ResponseBody
     @RequestMapping("add.json")
     public ApiResult add(@RequestBody StudentInfoDto req)
@@ -105,7 +115,7 @@ public class StudentController {
     }
 
     /**
-     * 学生信息下载模版
+     * 学生信息下载模版(废弃)
      * @param request
      * @param response
      * @return
@@ -121,8 +131,9 @@ public class StudentController {
        try {
         String fileName="学生信息下载模版";
            // 读取模板
-           String excelPath = request.getSession().getServletContext()
-                   .getRealPath("/Excel/tempalte.xls");
+//           String rootPath = request.getSession().getServletContext()
+//                   .getRealPath("/");
+           String excelPath = "/Users/zhuqiang/Desktop/test.xls";
 
            fileName = URLEncoder.encode(fileName, "UTF-8");
 
@@ -157,7 +168,7 @@ public class StudentController {
 
        }
 
-        return ApiResultUtils.SUCCESS();
+        return ApiResultUtils.SUCCESS(response,null);
     }
 
 
@@ -167,5 +178,95 @@ public class StudentController {
 
         return  studentInfoService.changeStudentClass(req);
 
+    }
+
+    /**
+     * 头像入库
+     * @param files
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping(value = "/imgImport.json")
+    public ApiResult imgImport(@RequestParam("files") MultipartFile[] files){
+        TeacherImageResult result = new TeacherImageResult();
+        System.out.println("上传的图片数："+files.length);
+        result.setTotal(files.length);
+        Map<String,String> successFiles = new HashMap<>();
+        Map<String,String> failFiles = new HashMap<>();
+        for (MultipartFile file : files) {    //循环保存文件
+            //获取文件名
+            String fileName = file.getOriginalFilename();
+            //获取文件后缀名
+            String suffixName = fileName.substring(fileName.lastIndexOf("."));
+            if (file.getSize() / 1000 > 10000){//大小
+                failFiles.put(fileName, "图片大小超过10M");
+            }else{
+                //判断上传文件格式
+                String fileType = file.getContentType();
+                if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
+                    //重新生成文件名
+                    String filePutName = UUID.randomUUID()+suffixName;
+                    if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
+                        successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), "student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
+                    }else{
+                        failFiles.put(fileName, "图片上传失败");
+                    }
+                }else{//图片格式不正确
+                    failFiles.put(fileName, "图片格式不正确");
+                }
+            }
+        }
+        result.setSuccess(successFiles.size());
+        result.setFail(failFiles.size());
+        result.setFailDetail(failFiles);
+
+        //头像入库
+        studentInfoService.updatePhotos(successFiles);
+
+        return ApiResultUtils.SUCCESS(result,null);
+    }
+
+    /**
+     * 编辑上传头像
+     * @param file
+     * @param id
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping(value = {"/imgUpload.json","imgUpload.m"})
+    public ApiResult imgUpload(@RequestParam("file") MultipartFile file,@RequestParam("id") Long id){
+        String resultUrl = "";
+        //获取文件名
+        String fileName = file.getOriginalFilename();
+        //获取文件后缀名
+        String suffixName = fileName.substring(fileName.lastIndexOf("."));
+        if (file.getSize() / 1000 > 10000){//大小
+            ApiResultUtils.ERROR(-1, "图片大小超过10M", null);
+        }else{
+            //判断上传文件格式
+            String fileType = file.getContentType();
+            if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
+                //重新生成文件名
+                String filePutName = UUID.randomUUID()+suffixName;
+                if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
+                    resultUrl = "student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
+                    StudentInfo req = new StudentInfo();
+                    req.setId(id);
+                    req.setPic(resultUrl);
+                    try {
+                        studentInfoService.updatePhoto(req);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        ApiResultUtils.ERROR(-4, "头像数据更新失败", null);
+                    }
+                }else{
+                    ApiResultUtils.ERROR(-2, "图片上传失败", null);
+                }
+            }else{//图片格式不正确
+                ApiResultUtils.ERROR(-3, "图片格式不正确", null);
+            }
+        }
+
+        return ApiResultUtils.SUCCESS(resultUrl,null);
     }
 }

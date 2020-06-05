@@ -327,5 +327,30 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		return ApiResultUtils.SUCCESS();
 	}
 
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updatePhotos(Map<String, String> successFiles) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		StudentInfoExample example = new StudentInfoExample();
+		StudentInfoExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		StudentInfo studentInfo;
+		for(String key : successFiles.keySet()){
+			studentInfo = new StudentInfo();
+			studentInfo.setPic(successFiles.get(key));
+			cri.andStudentNumberEqualTo(key);
+			studentInfoMapper.updateByExampleSelective(studentInfo, example);
+		}
+
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updatePhoto(StudentInfo req) {
+		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+		studentInfoMapper.updateByPrimaryKeySelective(req);
+
+	}
+
 
 }

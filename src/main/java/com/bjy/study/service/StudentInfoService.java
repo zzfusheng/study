@@ -7,6 +7,8 @@ import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Map;
+
 
 public interface StudentInfoService {
     /**
@@ -42,4 +44,8 @@ public interface StudentInfoService {
     ApiResult proc(MultipartFile file, Long operatorId);
 
     ApiResult changeStudentClass(StudentClassDTO req);
+
+    void updatePhotos(Map<String, String> successFiles);
+
+    void updatePhoto(StudentInfo req);
 }
