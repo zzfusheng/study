@@ -175,4 +175,43 @@ public class TeacherController {
         
 		return ApiResultUtils.SUCCESS(result,null);
 	}
+	
+	
+	@ResponseBody
+    @RequestMapping(value = {"imgUpload.json","imgUpload.m"})
+    public ApiResult imgUpload(@RequestParam("file") MultipartFile file,@RequestParam("id") Long id){
+		String resultUrl = "";
+		  //获取文件名
+        String fileName = file.getOriginalFilename();
+        //获取文件后缀名
+        String suffixName = fileName.substring(fileName.lastIndexOf("."));
+        if (file.getSize() / 1000 > 10000){//大小
+        	ApiResultUtils.ERROR(-1, "图片大小超过10M", null);
+        }else{
+            //判断上传文件格式
+            String fileType = file.getContentType();
+            if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
+                //重新生成文件名
+                String filePutName = UUID.randomUUID()+suffixName;
+                if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
+                	resultUrl = "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
+                	Teacher req = new Teacher();
+                	req.setId(id);
+                	req.setPhoto(resultUrl);
+                	try {
+						teacherService.updatePhoto(req);
+					} catch (Exception e) {
+						e.printStackTrace();
+						ApiResultUtils.ERROR(-4, "头像数据更新失败", null);
+					}
+                }else{
+                	ApiResultUtils.ERROR(-2, "图片上传失败", null);
+                }
+            }else{//图片格式不正确
+            	ApiResultUtils.ERROR(-3, "图片格式不正确", null);
+            }
+        }
+        
+		return ApiResultUtils.SUCCESS(resultUrl,null);
+	}
 }

@@ -28,4 +28,6 @@ public interface TeacherService {
 	 */
 	void insertBatch(List<Teacher> list)  throws Exception;
 
+	void updatePhoto(Teacher req) throws Exception;
+
 }

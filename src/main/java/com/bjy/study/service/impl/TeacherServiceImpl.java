@@ -55,6 +55,13 @@ public class TeacherServiceImpl implements TeacherService {
 		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		teacherMapper.updateByPrimaryKeySelective(req);
 	}
+	
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public void updatePhoto(Teacher req)throws Exception {
+		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+		teacherMapper.updateByPrimaryKeySelective(req);
+	}
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
