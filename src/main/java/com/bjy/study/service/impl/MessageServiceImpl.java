@@ -19,6 +19,7 @@ import org.springframework.util.DigestUtils;
 
 import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.dto.req.MessageReceiver;
+import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.model.MessageSystem;
 import com.bjy.study.service.MessageService;
@@ -161,6 +162,17 @@ public class MessageServiceImpl implements MessageService {
 			return false;
 		}
 		
+	}
+
+	@Override
+	public Object list(MessageReq req) throws Exception {
+		if(req.getType() ==1 ){//教师短信
+			return messageTeacherService.list(req);
+		}
+		if(req.getType() ==2){// 学生短信
+			return messageStudentService.list(req);
+		}
+		return null;
 	}
 
 

@@ -4,15 +4,19 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.MessageStudentMapper;
 import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.req.MessageReceiver;
+import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.model.MessageStudent;
+import com.bjy.study.model.MessageStudentExample;
 import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.util.LoginUtils;
 
@@ -45,6 +49,25 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 			batchList.add(ms);
 		}
 		if(batchList.size() > 0)messageStudentMapper.batchInsert(batchList);
+	}
+
+	@Override
+	public List<MessageStudent> list(MessageReq req) {
+		MessageStudentExample example = new MessageStudentExample();
+		MessageStudentExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		if(req.getGradeId() != null) cri.andGradeIdEqualTo(req.getGradeId());
+		if(req.getClassId() != null) cri.andClassesIdEqualTo(req.getClassId());
+		if(StringUtils.isNotEmpty(req.getStudentName())) {
+			cri.andUserNameLikeOr(req.getStudentName());
+		}
+		int count = messageStudentMapper.countByExample(example);
+		if(req.getPageDto() == null) req.setPageDto( new PageDto());
+		req.getPageDto().setCount(count);
+		example.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
+		example.setLimitEnd(req.getPageDto().getPageSize());
+		example.setOrderByClause(" send_time desc ");
+		return messageStudentMapper.selectByExample(example);
 	}
 
 }

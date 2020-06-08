@@ -29,6 +29,7 @@ public class ClassesServiceImpl implements ClassesService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void add(Classes classes) {
+		classes.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		classes.validate();
 		classesMapper.insert(classes);
 	}
