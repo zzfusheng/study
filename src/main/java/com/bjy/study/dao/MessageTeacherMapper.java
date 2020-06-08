@@ -1,7 +1,10 @@
 package com.bjy.study.dao;
 
+import com.bjy.study.dto.rsp.MessageTeacherRsp;
 import com.bjy.study.model.MessageTeacher;
 import com.bjy.study.model.MessageTeacherExample;
+
+import java.util.Date;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
@@ -100,4 +103,20 @@ public interface MessageTeacherMapper {
      * @return
      */
 	int batchInsert(List<MessageTeacher> batchList);
+
+	List<MessageTeacherRsp> qryMessage(
+			@Param("deptmentId")Long deptmentId, 
+			@Param("name")String name, 
+			@Param("beginTime")Date beginTime,
+			@Param("endTime")Date endTime,
+			@Param("beginLimit") int beginLimit,
+			@Param("pageSize") int pageSize,
+			@Param("schoolId") Long schoolId);
+
+	int qryMessageCount(
+			@Param("deptmentId")Long deptmentId, 
+			@Param("name")String name, 
+			@Param("beginTime")Date beginTime,
+			@Param("endTime")Date endTime,
+			@Param("schoolId") Long schoolId);
 }

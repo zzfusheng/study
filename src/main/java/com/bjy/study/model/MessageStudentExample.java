@@ -475,6 +475,12 @@ public class MessageStudentExample {
             addCriterion("user_name like", value, "userName");
             return (Criteria) this;
         }
+        
+        public Criteria andUserNameLikeOr(String value) {
+        	String criStr = " ( student_name like '%" + value +"%' or student_no like '%"+value+"%' ) ";
+            addCriterion(criStr);
+            return (Criteria) this;
+        }
 
         public Criteria andUserNameNotLike(String value) {
             addCriterion("user_name not like", value, "userName");

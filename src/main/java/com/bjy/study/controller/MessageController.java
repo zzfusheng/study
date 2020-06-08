@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.util.ApiResultUtils;
@@ -27,4 +28,13 @@ public class MessageController {
 			return ApiResultUtils.ERROR(-1, "发送失败", null);
 	}
 	
+	@RequestMapping("/list")
+	public ApiResult list(@RequestBody MessageReq req){
+		try {
+			return ApiResultUtils.SUCCESS(messageService.list(req),req.getPageDto());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "数据查询失败", null);
+		}
+	}
 }

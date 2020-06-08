@@ -9,7 +9,6 @@ public class Classes implements Serializable{
     public void validate() {
     	Preconditions.checkArgument(null != gradeId, "年级标识不能为空");
     	Preconditions.checkArgument(null != className, "班级名称不能为空");
-    	Preconditions.checkArgument(null != classCode, "班级编号不能为空");
     }
 	
  // 建班参数校验   注册
@@ -17,7 +16,6 @@ public class Classes implements Serializable{
     	Preconditions.checkArgument(null != id, "标识不能为空");
     	Preconditions.checkArgument(null != gradeId, "年级标识不能为空");
     	Preconditions.checkArgument(null != className, "班级名称不能为空");
-    	Preconditions.checkArgument(null != classCode, "班级编号不能为空");
     }
 	
     /**
