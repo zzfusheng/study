@@ -240,9 +240,13 @@ public class ExamServiceImpl implements ExamService {
         if(req.getExamName()!=null && !"".equals(req.getExamName())){
              cri.andExamNameLike("%"+req.getExamName()+"%");
         }
+        if(null!=req.getExamId()){
+        	cri.andIdEqualTo(req.getExamId());
+		}
         cri.andExamYearEqualTo(req.getExamYear());
         cri.andTermEqualTo(req.getTerm());
         cri.andSchoolIdEqualTo(req.getSchoolId());
+        cri.andIsDeleteEqualTo(0);
 
         //查询数据列表
         List<Exam> dataList = examMapper.selectByExample(exam);

@@ -1,20 +1,31 @@
 package com.bjy.study.controller;
 
 
+import com.alibaba.fastjson.JSON;
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.ExcelExport;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.File;
+import java.util.UUID;
+
 /**
  *  控制层
  * @author zq
@@ -89,7 +100,33 @@ public class ExamStudentScoreController {
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
 	}
-	
-	
+
+    @ResponseBody
+    @RequestMapping("export.json")
+    public ApiResult export(HttpServletRequest request, HttpServletResponse response)
+    {
+        try {
+            String json = request.getParameter("param");
+            ExamStudentScoreListQueryReq params =  JSON.parseObject(json, ExamStudentScoreListQueryReq.class);
+            return examStudentScoreService.exportList(params, LoginUtils.getCurrentUser().getId(),response);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
+    /**
+     * 信息导入
+     *
+     */
+    @RequestMapping("/upload.json")
+    @ResponseBody
+    public ApiResult upload(@RequestParam("file") MultipartFile file ,@RequestParam("examId") Long examId) {
+        Long operatorId = LoginUtils.getCurrentUser().getId();
+
+
+        return examStudentScoreService.proc(file, examId,operatorId);
+    }
     
 }
