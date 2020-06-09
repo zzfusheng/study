@@ -93,4 +93,6 @@ public interface ExamStudentScoreMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(ExamStudentScore record);
+
+    void inertAll(@Param("list") List<ExamStudentScore> sucessList);
 }

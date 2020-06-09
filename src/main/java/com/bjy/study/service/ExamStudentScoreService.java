@@ -6,6 +6,7 @@ import java.util.List;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.model.ExamStudentScore;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletResponse;
@@ -49,5 +50,6 @@ public interface ExamStudentScoreService {
 
 	ApiResult exportList(ExamStudentScoreListQueryReq params, Long id, HttpServletResponse response) throws IOException;
 
-	ApiResult proc(MultipartFile file, Long examId,Long operatorId);
+	ApiResult proc(MultipartFile file, Long examId,Long operatorId, Long classId
+			, Long gradeId, Integer procType);
 }

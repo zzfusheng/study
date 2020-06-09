@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.ExcelExport;
 import com.bjy.study.common.FileDownLoad;
+import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.dto.rsp.StudentExamResp;
@@ -33,6 +34,7 @@ import com.google.common.base.Preconditions;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.CollectionUtils;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -65,7 +67,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
     private RedisTemplate<String, Object> redisTemplate;
     
 
-     private static final int maxRowNum = 1000;
+     private static final int maxRowNum = 5000;
     
 
     
@@ -195,8 +197,11 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		if(null!=req.getGradeId()){
 			cri.andGradeIdEqualTo(req.getGradeId());
 		}
-
 		cri.andIsDeleteEqualTo(0);
+		if(StringUtils.isNotBlank(req.getStudentQuery())){
+		    cri.andStudentNameLike("%"+req.getStudentQuery()+"%");
+
+        }
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
         List<StudentExamResp> respList =new ArrayList<>();
@@ -309,9 +314,6 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             data[4+i]=subject.getSubjectName();
             i=i+1;
         }
-        if(!type){
-            data[5+subjectList.size()]="总分";
-        }
         export.setData(sheet,data);
         for(StudentInfo info:infoList){
             data[0]=req.getExamName();
@@ -333,9 +335,16 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
     }
 
     @Override
-    public ApiResult proc(MultipartFile file,Long examId, Long operatorId) {
+    public ApiResult proc(MultipartFile file,Long examId, Long operatorId,Long classId
+            ,Long gradeId,Integer procType) {
         log.info("queryList with params={},operatorId={}", examId, operatorId);
         Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+        if(null==classId){
+            return ApiResultUtils.ERROR(1003003, "导入班级为空",null);
+        }
+        if(null==gradeId){
+            return ApiResultUtils.ERROR(1003003, "导入年级为空",null);
+        }
         if(null==schoolId){
             return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
         }
@@ -350,6 +359,120 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(CollectionUtils.isEmpty(subjectList)){
             return ApiResultUtils.ERROR(1003003, "考试学科为空",null);
         }
+        //判断是否算分数。false为分数制
+        boolean type = subjectList.stream().anyMatch(it->it.getScoreType()==1);
+        List<String> headerList=new ArrayList<>();
+        headerList.add("考试名称");
+        headerList.add("姓名");
+        headerList.add("学号");
+        headerList.add("年级");
+        headerList.add("班级");
+
+        for(ExamSubject subject:subjectList){
+            headerList.add(subject.getSubjectName());
+        }
+        String[] headers=headerList.toArray(new String[headerList.size()]);
+        POIUtil resovler = new POIUtil(file, headers);
+        int subjectNum = subjectList.size();
+        // 1.校验头部信息
+        if (!resovler.validateHeader()) {
+            return ApiResultUtils.ERROR(1003003, "头部异常",null);
+        }
+
+        // 2.校验导入数据
+        List<List<Object>> bodyDatas = resovler.getBodyData();
+
+        if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
+            return ApiResultUtils.ERROR(1003003, "数据不存在或者超出5000限制",null);
+        }
+        List<ExamStudentScore> sucessList = new ArrayList<>();
+        List<Object> failList = new ArrayList<>();
+        for (List<Object> objects : bodyDatas) {
+            if(StringUtils.isBlank(objects.get(0).toString())||StringUtils.isBlank(objects.get(1).toString())||StringUtils.isBlank(objects.get(2).toString())
+                    ||StringUtils.isBlank(objects.get(3).toString())||StringUtils.isBlank(objects.get(4).toString())){
+                objects.add("必填字段为空");
+                failList.add(objects);
+                continue;
+
+            }
+
+            ClassesExample classesExample = new ClassesExample();
+
+            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
+            criteria1.andClassNameEqualTo(objects.get(4).toString());
+            criteria1.andSchoolIdEqualTo(schoolId);
+            List<Classes> classesList=classesMapper.selectByExample(classesExample);
+            if(CollectionUtils.isEmpty(classesList)){
+                objects.add("该班级不存在");
+                failList.add(objects);
+                continue;
+            }
+
+            GradeExample gradeExample = new GradeExample();
+
+            GradeExample.Criteria criteria2 = gradeExample.createCriteria();
+            criteria2.andGradeNameEqualTo(objects.get(3).toString());
+            criteria2.andSchoolIdEqualTo(schoolId);
+            List<Grade> gradeList = gradeMapper.selectByExample(gradeExample);
+
+            if(CollectionUtils.isEmpty(gradeList)){
+                objects.add("该年级不存在");
+                failList.add(objects);
+                continue;
+            }
+
+            StudentInfoExample studentInfoExample = new StudentInfoExample();
+            StudentInfoExample.Criteria criteria3 = studentInfoExample.createCriteria();
+            criteria3.andNameEqualTo(objects.get(1).toString());
+            criteria3.andSchoolIdEqualTo(schoolId);
+            criteria3.andStudentNumberEqualTo(objects.get(2).toString());
+            criteria3.andIsDeleteEqualTo(0);
+           List<StudentInfo> infoList =  studentInfoMapper.selectByExample(studentInfoExample);
+            if(CollectionUtils.isEmpty(infoList)){
+                objects.add("该学生不存在");
+                failList.add(objects);
+                continue;
+            }
+            ExamStudentScore studentScore = new ExamStudentScore();
+            studentScore.setStudentId(infoList.get(0).getId());
+            studentScore.setStudentName(objects.get(1).toString());
+            studentScore.setStudentNumber(objects.get(2).toString());
+            studentScore.setExamName(objects.get(0).toString());
+            studentScore.setExamId(examId);
+            studentScore.setSchoolId(schoolId);
+            studentScore.setGradeId(gradeList.get(0).getId());
+            studentScore.setGradeName(objects.get(3).toString());
+            studentScore.setClassId(classesList.get(0).getId());
+            studentScore.setClassName(objects.get(4).toString());
+            studentScore.setCreationBy(operatorId);
+            studentScore.setUpdateBy(operatorId);
+            int i =1;
+            for(ExamSubject subject:subjectList){
+                studentScore.setSubjectId(subject.getSubjectId());
+                studentScore.setSubjectName(subject.getSubjectName());
+                studentScore.setSubjectScore(subject.getSubjectScore());
+                studentScore.setScoreType(subject.getScoreType());
+                studentScore.setStudentScore(objects.get(4+i).toString());
+                i=i+1;
+                sucessList.add(studentScore);
+            }
+
+
+
+        }
+
+        //全量为1，
+        if(procType==1){
+            ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+            ExamStudentScoreExample.Criteria criteria1 = examStudentScoreExample.createCriteria();
+            criteria1.andGradeIdEqualTo(gradeId);
+            criteria1.andClassIdEqualTo(classId);
+            criteria1.andExamIdEqualTo(examId);
+            ExamStudentScore examStudentScore = new ExamStudentScore();
+            examStudentScore.setIsDelete(1);
+            examStudentScoreMapper.updateByExampleSelective(examStudentScore,examStudentScoreExample);
+        }
+        examStudentScoreMapper.inertAll(sucessList);
 
         return null;
     }
