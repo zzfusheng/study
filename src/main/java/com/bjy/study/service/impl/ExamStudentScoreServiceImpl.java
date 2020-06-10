@@ -3,6 +3,7 @@ package com.bjy.study.service.impl;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -227,7 +228,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 }
                 if(!type){
                     BigDecimal sum = scoreList1.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
-                    scoreList1.add(String.valueOf(sum));
+                    resp.setTotalScore(String.valueOf(sum));
                 }
                 resp.setScore(scoreList1);
                 respList.add(resp);
@@ -335,22 +336,27 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
     }
 
     @Override
-    public ApiResult proc(MultipartFile file,Long examId, Long operatorId,Long classId
-            ,Long gradeId,Integer procType) {
-        log.info("queryList with params={},operatorId={}", examId, operatorId);
+    @Transactional(rollbackFor = Exception.class)
+    public ApiResult proc(MultipartFile file,String examIdTemp, Long operatorId,String classIdTemp
+            ,String gradeIdTemp,String procTypeTemp) {
+        log.info("queryList with params={},operatorId={}", examIdTemp, operatorId);
         Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-        if(null==classId){
+        if(StringUtils.isBlank(classIdTemp)){
             return ApiResultUtils.ERROR(1003003, "导入班级为空",null);
         }
-        if(null==gradeId){
+        if(StringUtils.isBlank(gradeIdTemp)){
             return ApiResultUtils.ERROR(1003003, "导入年级为空",null);
         }
         if(null==schoolId){
             return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
         }
-        if(null==examId){
+        if(StringUtils.isBlank(examIdTemp)){
             return ApiResultUtils.ERROR(1003003, "考试为空",null);
         }
+        Long examId =Long.valueOf(examIdTemp);
+        Long classId = Long.valueOf(classIdTemp);
+        Long gradeId = Long.valueOf(gradeIdTemp);
+        Integer procType=Integer.parseInt(procTypeTemp);
         ExamSubjectExample examSubjectExample = new ExamSubjectExample();
         ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
         criteria.andExamIdEqualTo(examId);
@@ -396,6 +402,10 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
             }
 
+            //处理数字有小数点
+            DecimalFormat df =new DecimalFormat("0");
+            String studentNumer = df.format(objects.get(2));
+
             ClassesExample classesExample = new ClassesExample();
 
             ClassesExample.Criteria criteria1 = classesExample.createCriteria();
@@ -425,7 +435,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             StudentInfoExample.Criteria criteria3 = studentInfoExample.createCriteria();
             criteria3.andNameEqualTo(objects.get(1).toString());
             criteria3.andSchoolIdEqualTo(schoolId);
-            criteria3.andStudentNumberEqualTo(objects.get(2).toString());
+            criteria3.andStudentNumberEqualTo(studentNumer);
             criteria3.andIsDeleteEqualTo(0);
            List<StudentInfo> infoList =  studentInfoMapper.selectByExample(studentInfoExample);
             if(CollectionUtils.isEmpty(infoList)){
@@ -436,7 +446,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             ExamStudentScore studentScore = new ExamStudentScore();
             studentScore.setStudentId(infoList.get(0).getId());
             studentScore.setStudentName(objects.get(1).toString());
-            studentScore.setStudentNumber(objects.get(2).toString());
+            studentScore.setStudentNumber(studentNumer);
             studentScore.setExamName(objects.get(0).toString());
             studentScore.setExamId(examId);
             studentScore.setSchoolId(schoolId);
@@ -452,7 +462,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore(objects.get(4+i).toString());
+                studentScore.setStudentScore( df.format(objects.get(4+i)));
                 i=i+1;
                 sucessList.add(studentScore);
             }
@@ -472,7 +482,10 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             examStudentScore.setIsDelete(1);
             examStudentScoreMapper.updateByExampleSelective(examStudentScore,examStudentScoreExample);
         }
-        examStudentScoreMapper.inertAll(sucessList);
+        if(!CollectionUtils.isEmpty(sucessList)){
+            examStudentScoreMapper.insertAll(sucessList);
+
+        }
 
         return null;
     }

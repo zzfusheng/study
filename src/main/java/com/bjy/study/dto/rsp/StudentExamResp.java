@@ -73,4 +73,14 @@ public class StudentExamResp implements Serializable {
     private String studentNumber;
 
     private List<String> score;
+
+    public String getTotalScore() {
+        return totalScore;
+    }
+
+    public void setTotalScore(String totalScore) {
+        this.totalScore = totalScore;
+    }
+
+    private String totalScore;
 }

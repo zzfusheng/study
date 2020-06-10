@@ -122,10 +122,20 @@ public class ExamStudentScoreController {
      */
     @RequestMapping("/upload.json")
     @ResponseBody
-    public ApiResult upload(@RequestParam("file") MultipartFile file ,@RequestParam("examId") Long examId,@RequestParam("classId") Long classId
-            ,@RequestParam("gradeId") Long gradeId,@RequestParam("procType") Integer procType) {
+    public ApiResult upload(@RequestParam(value = "file",required = true) MultipartFile file,HttpServletRequest request) {
+        //,HttpServletRequest request
+
         Long operatorId = LoginUtils.getCurrentUser().getId();
 
+        String examId= request.getParameter("examId");
+        String classId = request.getParameter("classId");
+        String gradeId = request.getParameter("gradeId");
+        String procType = request.getParameter("procType");
+
+//        String examId= "1";
+//        String classId = "1";
+//        String gradeId = "1";
+//        String procType = "1";
 
         return examStudentScoreService.proc(file, examId,operatorId,classId,gradeId,procType);
     }

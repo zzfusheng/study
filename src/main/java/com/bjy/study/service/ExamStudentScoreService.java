@@ -50,6 +50,6 @@ public interface ExamStudentScoreService {
 
 	ApiResult exportList(ExamStudentScoreListQueryReq params, Long id, HttpServletResponse response) throws IOException;
 
-	ApiResult proc(MultipartFile file, Long examId,Long operatorId, Long classId
-			, Long gradeId, Integer procType);
+	ApiResult proc(MultipartFile file, String examId,Long operatorId, String classId
+			, String gradeId, String procType);
 }

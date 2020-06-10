@@ -211,6 +211,7 @@ public class ExamServiceImpl implements ExamService {
 		ExamSubjectExample examSubjectExample = new ExamSubjectExample();
 		ExamSubjectExample.Criteria criteria = examSubjectExample.createCriteria();
 		criteria.andExamIdEqualTo(req.getId());
+		criteria.andIsDeleteEqualTo(0);
 		List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
 		Exam exam1 =dataList.get(0);
 

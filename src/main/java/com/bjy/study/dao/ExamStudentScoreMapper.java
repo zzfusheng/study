@@ -94,5 +94,5 @@ public interface ExamStudentScoreMapper {
      */
     int updateByPrimaryKey(ExamStudentScore record);
 
-    void inertAll(@Param("list") List<ExamStudentScore> sucessList);
+    void insertAll(@Param("list") List<ExamStudentScore> sucessList);
 }
