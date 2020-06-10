@@ -1441,6 +1441,11 @@ public class TeacherExample {
             return (Criteria) this;
         }
 
+        public Criteria andNamePhonePinyinLike(String value) {
+            addCriterion(" ( photo like '%"+value+"%'  or pinyin  like '%"+value+"%' or  name or pinyin  like '%"+value+"%' )");
+            return (Criteria) this;
+        }
+        
         public Criteria andPhotoLike(String value) {
             addCriterion("photo like", value, "photo");
             return (Criteria) this;

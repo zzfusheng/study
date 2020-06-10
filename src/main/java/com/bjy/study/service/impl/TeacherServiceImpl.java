@@ -38,8 +38,9 @@ public class TeacherServiceImpl implements TeacherService {
 		TeacherExample example = new TeacherExample();
 		TeacherExample.Criteria cri = example.createCriteria();
 		if(req.getDeptmentId() != null) cri.andDeptmentIdEqualTo(req.getDeptmentId());
-		if(StringUtils.isNotEmpty(req.getName())) cri.andNameLike("%"+ req.getName() +"%");
-		if(StringUtils.isNotEmpty(req.getPhone())) cri.andPhoneLike("%"+ req.getPhone() +"%");
+		if(StringUtils.isNotEmpty(req.getName())){ 
+			cri.andNamePhonePinyinLike("%"+ req.getName() +"%");
+		}
 		List<Teacher> result = teacherMapper.selectByExample(example);
 		for(Teacher temp : result){
 			if(temp.getCitys() != null)temp.setCityData(JSONArray.parseArray(temp.getCitys(), Long.class));
