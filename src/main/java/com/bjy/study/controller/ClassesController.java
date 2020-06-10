@@ -19,9 +19,9 @@ public class ClassesController {
 	private ClassesService classesService;
 
 	@RequestMapping("/list")
-	public ApiResult queryList(@RequestBody Long gradeId){
+	public ApiResult queryList(@RequestBody Classes req){
 		try {
-			return ApiResultUtils.SUCCESS(classesService.list(gradeId),null);
+			return ApiResultUtils.SUCCESS(classesService.list(req.getGradeId()),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -31,6 +31,7 @@ public class ClassesController {
 	@RequestMapping("/add")
 	public ApiResult add(@RequestBody Classes grade){
 		try {
+			grade.setIsGradu(0);
 			classesService.add(grade);
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
@@ -56,12 +57,12 @@ public class ClassesController {
 	}
 	
 	@RequestMapping("/delete")
-	public ApiResult delete(@RequestBody Long id){
+	public ApiResult delete(@RequestBody Classes req){
 		try {
-			if(id == null ){
+			if(req == null || req.getId() == null ){
 				return ApiResultUtils.ERROR(1006005, "信息不完整，删除失败", null);
 			}
-			classesService.delete(id);
+			classesService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块

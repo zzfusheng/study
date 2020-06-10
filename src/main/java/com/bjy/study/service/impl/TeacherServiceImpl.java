@@ -37,6 +37,7 @@ public class TeacherServiceImpl implements TeacherService {
 	public List<Teacher> list(TeacherQueryReq req)  {
 		TeacherExample example = new TeacherExample();
 		TeacherExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
 		if(req.getDeptmentId() != null) cri.andDeptmentIdEqualTo(req.getDeptmentId());
 		if(StringUtils.isNotEmpty(req.getName())){ 
 			cri.andNamePhonePinyinLike("%"+ req.getName() +"%");

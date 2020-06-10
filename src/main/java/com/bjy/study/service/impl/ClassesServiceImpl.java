@@ -70,9 +70,9 @@ public class ClassesServiceImpl implements ClassesService {
 	public void delete(Long id) throws Exception {
 		StudentInfoExample exam = new StudentInfoExample();
         StudentInfoExample.Criteria cri = exam.createCriteria();
-        cri.andGradeIdEqualTo(id);
+        cri.andClassIdEqualTo(id);
 		List<StudentInfo> list = studentInfoMapper.selectByExample(exam);
-		if(list != null || list.size() > 0){
+		if(list != null && list.size() > 0){
 			throw new Exception("改班级下有关联的学生，无法删除！");
 		}
 		classesMapper.deleteByPrimaryKey(id);
