@@ -210,7 +210,7 @@ public class TeacherController {
 					} catch (Exception e) {
 						e.printStackTrace();
 						ApiResultUtils.ERROR(-4, "头像数据更新失败", null);
-					}
+					} 
                 }else{
                 	ApiResultUtils.ERROR(-2, "图片上传失败", null);
                 }
