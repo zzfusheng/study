@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import javax.servlet.http.HttpServletRequest;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -178,8 +181,12 @@ public class TeacherController {
 	
 	
 	@ResponseBody
-    @RequestMapping(value = {"imgUpload.json","imgUpload.m"})
-    public ApiResult imgUpload(@RequestParam("file") MultipartFile file,@RequestParam("id") Long id){
+	@PostMapping(value = {"imgUpload.json","imgUpload.m"})
+    public ApiResult imgUpload(MultipartFile file, HttpServletRequest request){
+		String id = request.getParameter("id");
+		if(StringUtils.isEmpty(id)){
+			ApiResultUtils.ERROR(-1, "标识不能为空。", null);
+		}
 		String resultUrl = "";
 		  //获取文件名
         String fileName = file.getOriginalFilename();
@@ -196,7 +203,7 @@ public class TeacherController {
                 if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
                 	resultUrl = "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
                 	Teacher req = new Teacher();
-                	req.setId(id);
+                	req.setId(Long.parseLong(id));
                 	req.setPhoto(resultUrl);
                 	try {
 						teacherService.updatePhoto(req);
