@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.dao.TeacherMapper;
 import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.model.Deptment;
@@ -38,7 +40,11 @@ public class TeacherServiceImpl implements TeacherService {
 		if(req.getDeptmentId() != null) cri.andDeptmentIdEqualTo(req.getDeptmentId());
 		if(StringUtils.isNotEmpty(req.getName())) cri.andNameLike("%"+ req.getName() +"%");
 		if(StringUtils.isNotEmpty(req.getPhone())) cri.andPhoneLike("%"+ req.getPhone() +"%");
-		return teacherMapper.selectByExample(example);
+		List<Teacher> result = teacherMapper.selectByExample(example);
+		for(Teacher temp : result){
+			if(temp.getCitys() != null)temp.setCityData(JSONArray.parseArray(temp.getCitys(), Long.class));
+		}
+		return result;
 	}
 
 	@Override
