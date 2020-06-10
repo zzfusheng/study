@@ -131,20 +131,25 @@ public class TeacherController {
 			}else{
 				return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
 			}
-			if(list != null && list.size()>0)teacherService.insertBatch(list);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "excel内容解析错误，请检查导入文件内容！",null);
+		} 
+		try {
+			if(list != null && list.size()>0) teacherService.insertBatch(list);
 			Map<String,Integer> result=  new HashMap<>();
 			result.put("SUCCESS", list.size());
 			result.put("FAIL", 0);
 			return ApiResultUtils.SUCCESS(result, null);
 		} catch (Exception e) {
-			// TODO 自动生成的 catch 块
 			e.printStackTrace();
 			Map<String,Object> result=  new HashMap<>();
 			result.put("SUCCESS", 0);
 			result.put("FAIL", list.size());
 			result.put("list", list);
 			return ApiResultUtils.SUCCESS(result, null);
-		} 
+		}
 	}
 	
 	
