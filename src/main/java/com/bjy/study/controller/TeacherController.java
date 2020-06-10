@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.TeacherQueryReq;
@@ -58,7 +59,7 @@ public class TeacherController {
 	@RequestMapping("/add")
 	public ApiResult add(@RequestBody Teacher req){
 		try {
-			if(req.getCityData() != null) req.setCitys(JSONObject.parseArray(req.getCitys()).toJSONString());
+			if(req.getCityData() != null) req.setCitys(JSON.toJSONString(req.getCityData()));
 			teacherService.add(req);
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
@@ -71,7 +72,7 @@ public class TeacherController {
 	@RequestMapping("/update")
 	public ApiResult update(@RequestBody Teacher req){
 		try {
-			if(req.getCityData() != null) req.setCitys(JSONObject.parseArray(req.getCitys()).toJSONString());
+			if(req.getCityData() != null) req.setCitys(JSON.toJSONString(req.getCityData()));
 			teacherService.update(req);
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
