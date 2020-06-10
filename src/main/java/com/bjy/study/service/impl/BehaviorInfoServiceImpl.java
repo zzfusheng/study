@@ -14,6 +14,7 @@ import com.bjy.study.model.BehaviorInfoExample;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 import com.bjy.study.service.BehaviorInfoService;
 import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -149,7 +150,11 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	@Override
 	public ApiResult queryList(BehaviorInfoListQueryReq req, Long operatorId) {
         log.info("queryList with params={},operatorId={}", req, operatorId);
-         
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		if(null==schoolId){
+			return ApiResultUtils.ERROR(1003003, "学校为空",null);
+		}
+		req.setSchoolId(schoolId);
           
 
         //查询数据列表
@@ -158,7 +163,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			return ApiResultUtils.SUCCESS();
 		}
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		return ApiResultUtils.SUCCESS(dataList, null);
 	}
 	
 

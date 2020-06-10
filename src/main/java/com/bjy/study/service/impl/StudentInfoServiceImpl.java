@@ -197,6 +197,11 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		infoDto.setPic(info.getPic());
 		infoDto.setTelNumber(info.getTelNumber());
 		infoDto.setSchoolId(info.getSchoolId());
+		Long[] citys = new Long[3];
+		citys[0]=info.getProvinceId();
+		citys[1]=info.getCityId();
+		citys[2]=info.getCountyId();
+		infoDto.setCitys(citys);
 		ParentExample example = new ParentExample();
 		ParentExample.Criteria criteria =example.createCriteria();
 		criteria.andStudentIdEqualTo(req.getId());

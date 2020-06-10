@@ -132,12 +132,22 @@ public class ExamServiceImpl implements ExamService {
 		exam.setTerm(req.getTerm());
 		exam.setExamSubject(req.getExamSubject());
 		examMapper.updateByPrimaryKeySelective(exam);
-		if(!CollectionUtils.isEmpty(req.getSubjectList())){
-            for(ExamSubject subject :req.getSubjectList()){
 
+		ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+		ExamSubjectExample.Criteria criteria1 = examSubjectExample.createCriteria();
+		criteria1.andExamIdEqualTo(req.getId());
+		ExamSubject examSubject = new ExamSubject();
+		examSubject.setIsDelete(1);
+		examSubject.setUpdateBy(operatorId);
+		examSubjectMapper.updateByExampleSelective(examSubject,examSubjectExample);
+		if(!CollectionUtils.isEmpty(req.getSubjectList())){
+
+            for(ExamSubject subject :req.getSubjectList()){
+            	subject.setCreationBy(operatorId);
                 subject.setUpdateBy(operatorId);
-                examSubjectMapper.updateByPrimaryKeySelective(subject);
+
             }
+			examSubjectMapper.insertAll(req.getSubjectList());
         }
 
         
@@ -240,9 +250,13 @@ public class ExamServiceImpl implements ExamService {
         if(req.getExamName()!=null && !"".equals(req.getExamName())){
              cri.andExamNameLike("%"+req.getExamName()+"%");
         }
+        if(null!=req.getExamId()){
+        	cri.andIdEqualTo(req.getExamId());
+		}
         cri.andExamYearEqualTo(req.getExamYear());
         cri.andTermEqualTo(req.getTerm());
         cri.andSchoolIdEqualTo(req.getSchoolId());
+        cri.andIsDeleteEqualTo(0);
 
         //查询数据列表
         List<Exam> dataList = examMapper.selectByExample(exam);

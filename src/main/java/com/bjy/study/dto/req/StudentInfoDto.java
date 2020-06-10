@@ -49,4 +49,14 @@ public class StudentInfoDto extends StudentInfo {
     }
 
     private List<Parent> parents;
+
+    public Long[] getCitys() {
+        return citys;
+    }
+
+    public void setCitys(Long[] citys) {
+        this.citys = citys;
+    }
+
+    private Long[] citys;
 }

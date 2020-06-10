@@ -139,7 +139,7 @@ public class BehaviorTypeServiceImpl implements BehaviorTypeService {
 			return ApiResultUtils.SUCCESS();
 		}
 
-		return ApiResultUtils.SUCCESS(dataList.get(0), null);
+		return ApiResultUtils.SUCCESS(dataList, null);
 	}
 	
 

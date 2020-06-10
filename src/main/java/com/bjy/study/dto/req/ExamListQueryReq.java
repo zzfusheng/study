@@ -19,6 +19,16 @@ public class ExamListQueryReq {
 
     private  String term;
 
+    public Long getExamId() {
+        return examId;
+    }
+
+    public void setExamId(Long examId) {
+        this.examId = examId;
+    }
+
+    private Long examId;
+
     public Long getSchoolId() {
         return schoolId;
     }

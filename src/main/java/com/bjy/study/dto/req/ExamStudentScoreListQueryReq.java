@@ -58,4 +58,14 @@ public class ExamStudentScoreListQueryReq {
     private  Long classId;
 
     private Long gradeId;
+
+    public String getStudentQuery() {
+        return studentQuery;
+    }
+
+    public void setStudentQuery(String studentQuery) {
+        this.studentQuery = studentQuery;
+    }
+
+    private  String studentQuery;
 }

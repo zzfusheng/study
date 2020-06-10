@@ -525,4 +525,28 @@
     school_id = #{schoolId,jdbcType=BIGINT}
     where id = #{id,jdbcType=BIGINT}
   </update>
+
+  <!-- 批量插入 -->
+  <insert id="insertAll" parameterType="java.util.List">
+    insert into exam_student_score
+    (exam_id, exam_name,
+    student_id, student_name, student_number,
+    class_id, class_name, subject_id,
+    subject_score, subject_name, student_score,
+    score_type,
+    creation_by,  update_by,
+    grade_id, grade_name, school_id
+    )
+    values
+    <foreach collection="list" item="it" separator=",">
+      (#{it.examId,jdbcType=BIGINT}, #{it.examName,jdbcType=VARCHAR},
+      #{it.studentId,jdbcType=BIGINT}, #{it.studentName,jdbcType=VARCHAR}, #{it.studentNumber,jdbcType=VARCHAR},
+      #{it.classId,jdbcType=BIGINT}, #{it.className,jdbcType=VARCHAR}, #{it.subjectId,jdbcType=BIGINT},
+      #{it.subjectScore,jdbcType=VARCHAR}, #{it.subjectName,jdbcType=VARCHAR}, #{it.studentScore,jdbcType=VARCHAR},
+      #{it.scoreType,jdbcType=INTEGER},
+      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT},
+      #{it.gradeId,jdbcType=BIGINT}, #{it.gradeName,jdbcType=VARCHAR}, #{it.schoolId,jdbcType=BIGINT}
+      )
+    </foreach>
+  </insert>
 </mapper>
