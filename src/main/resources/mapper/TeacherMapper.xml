@@ -480,4 +480,12 @@
       )
      </foreach>
     </insert>
+    <update id="deleteDeptment">
+    	 update teacher
+    set 
+      deptment_id = null,
+      deptment_name = null
+    where deptment_id = #{deptmentId,jdbcType=BIGINT}
+    	AND school_id= #{schoolId,jdbcType=BIGINT}
+    </update>
 </mapper>

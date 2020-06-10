@@ -13,6 +13,7 @@ public class School implements Serializable{
 	private String address;//地址',
 	private String areaCode;//区划码',
 	private String schoolMaster;//校长',
+	private String phone;//联系方式
 	private String separation;//学校班别',
 	private String type;//学校类型',
 	private String areaType;//地区类别',

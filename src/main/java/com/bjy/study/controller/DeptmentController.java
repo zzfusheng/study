@@ -56,12 +56,12 @@ public class DeptmentController {
 	}
 	
 	@RequestMapping("/delete")
-	public ApiResult delete(@RequestBody Long id){
+	public ApiResult delete(@RequestBody Deptment req){
 		try {
-			if(id == null ){
+			if(req == null && req.getId() != null ){
 				return ApiResultUtils.ERROR(1007005, "信息不完整，删除失败", null);
 			}
-			deptmentService.delete(id);
+			deptmentService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块

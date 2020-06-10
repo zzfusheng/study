@@ -12,6 +12,8 @@ import com.bjy.study.dao.DeptmentMapper;
 import com.bjy.study.dao.TeacherMapper;
 import com.bjy.study.model.Deptment;
 import com.bjy.study.model.DeptmentExample;
+import com.bjy.study.model.Teacher;
+import com.bjy.study.model.TeacherExample;
 import com.bjy.study.service.DeptmentService;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
@@ -32,16 +34,11 @@ public class DeptmentServiceImpl implements DeptmentService {
 	@Override
 	public List<Deptment> list() {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		Object obj = redisUtil.get("DEPTMENT_"+schoolId);
-		if(obj == null){
-			DeptmentExample exam = new DeptmentExample();
-			DeptmentExample.Criteria cri = exam.createCriteria();
-			cri.andSchoolIdEqualTo(schoolId);
-			List<Deptment> list = deptmentMapper.selectByExample(exam);
-			redisUtil.set("DEPTMENT_"+schoolId,list);
-			return list;
-		}
-		return (List<Deptment>) obj;
+		DeptmentExample exam = new DeptmentExample();
+		DeptmentExample.Criteria cri = exam.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		List<Deptment> list = deptmentMapper.selectByExample(exam);
+		return list;
 	}
 
 	@Override
@@ -51,16 +48,6 @@ public class DeptmentServiceImpl implements DeptmentService {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		req.setSchoolId(schoolId);
 		deptmentMapper.insert(req);
-		Object obj = redisUtil.get("DEPTMENT_"+schoolId);
-		if(obj == null){
-			List<Deptment> list = new ArrayList<>();
-			list.add(req);
-			redisUtil.set("DEPTMENT_"+schoolId,list);
-		}else{
-			List<Deptment> list = (List<Deptment>) obj;
-			list.add(req);
-			redisUtil.set("DEPTMENT_"+schoolId,list);
-		}
 	}
 
 	@Override
@@ -68,13 +55,14 @@ public class DeptmentServiceImpl implements DeptmentService {
 	public void update(Deptment req) throws Exception {
 		if(StringUtils.isEmpty(req.getName()) || req.getId() == null) throw new Exception("修改信息不全。");
 		deptmentMapper.updateByPrimaryKeySelective(req);
-		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		redisUtil.remove("DEPTMENT_"+schoolId);
-		DeptmentExample exam = new DeptmentExample();
-		DeptmentExample.Criteria cri = exam.createCriteria();
-		cri.andSchoolIdEqualTo(schoolId);
-		List<Deptment> list = deptmentMapper.selectByExample(exam);
-		redisUtil.set("DEPTMENT_"+schoolId,list);
+		//更新教师信息
+		Teacher teacher = new Teacher();
+		teacher.setDeptmentName(req.getName());
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		cri.andDeptmentIdEqualTo(req.getId());
+		teacherMapper.updateByExampleSelective(teacher, example);
 	}
 
 	@Override
@@ -82,15 +70,7 @@ public class DeptmentServiceImpl implements DeptmentService {
 	public void delete(Long id) throws Exception {
 		if(id == null )throw new Exception("删除信息不全。");
 		deptmentMapper.deleteByPrimaryKey(id);
-		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		redisUtil.remove("DEPTMENT_"+schoolId);
-		DeptmentExample exam = new DeptmentExample();
-		DeptmentExample.Criteria cri = exam.createCriteria();
-		cri.andSchoolIdEqualTo(schoolId);
-		List<Deptment> list = deptmentMapper.selectByExample(exam);
-		redisUtil.set("DEPTMENT_"+schoolId,list);
-		//删除老师科室信息
-		teacherMapper.deleteDeptment(id);
+		teacherMapper.deleteDeptment(id,LoginUtils.getCurrentUser().getSchoolId());
 	}
 
 }

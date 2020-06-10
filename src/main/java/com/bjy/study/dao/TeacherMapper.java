@@ -98,11 +98,12 @@ public interface TeacherMapper {
      * 删除科室信息
      * @param id
      */
-	void deleteDeptment(@Param("deptmentId")Long id);
+	void deleteDeptment(@Param("deptmentId")Long id,@Param("schoolId") Long schoolId);
 
 	/**
 	 * 批量新增
 	 * @param list
 	 */
 	void insertBatch(@Param("list")List<Teacher> list);
+
 }
