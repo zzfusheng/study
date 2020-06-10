@@ -1261,6 +1261,146 @@ public class TeacherExample {
             return (Criteria) this;
         }
 
+        public Criteria andCitysIsNull() {
+            addCriterion("citys is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysIsNotNull() {
+            addCriterion("citys is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysEqualTo(String value) {
+            addCriterion("citys =", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysNotEqualTo(String value) {
+            addCriterion("citys <>", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysGreaterThan(String value) {
+            addCriterion("citys >", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysGreaterThanOrEqualTo(String value) {
+            addCriterion("citys >=", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysLessThan(String value) {
+            addCriterion("citys <", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysLessThanOrEqualTo(String value) {
+            addCriterion("citys <=", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysLike(String value) {
+            addCriterion("citys like", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysNotLike(String value) {
+            addCriterion("citys not like", value, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysIn(List<String> values) {
+            addCriterion("citys in", values, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysNotIn(List<String> values) {
+            addCriterion("citys not in", values, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysBetween(String value1, String value2) {
+            addCriterion("citys between", value1, value2, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andCitysNotBetween(String value1, String value2) {
+            addCriterion("citys not between", value1, value2, "citys");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinIsNull() {
+            addCriterion("pinyin is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinIsNotNull() {
+            addCriterion("pinyin is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinEqualTo(String value) {
+            addCriterion("pinyin =", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinNotEqualTo(String value) {
+            addCriterion("pinyin <>", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinGreaterThan(String value) {
+            addCriterion("pinyin >", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinGreaterThanOrEqualTo(String value) {
+            addCriterion("pinyin >=", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinLessThan(String value) {
+            addCriterion("pinyin <", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinLessThanOrEqualTo(String value) {
+            addCriterion("pinyin <=", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinLike(String value) {
+            addCriterion("pinyin like", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinNotLike(String value) {
+            addCriterion("pinyin not like", value, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinIn(List<String> values) {
+            addCriterion("pinyin in", values, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinNotIn(List<String> values) {
+            addCriterion("pinyin not in", values, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinBetween(String value1, String value2) {
+            addCriterion("pinyin between", value1, value2, "pinyin");
+            return (Criteria) this;
+        }
+
+        public Criteria andPinyinNotBetween(String value1, String value2) {
+            addCriterion("pinyin not between", value1, value2, "pinyin");
+            return (Criteria) this;
+        }
+
         public Criteria andPhotoIsNull() {
             addCriterion("photo is null");
             return (Criteria) this;

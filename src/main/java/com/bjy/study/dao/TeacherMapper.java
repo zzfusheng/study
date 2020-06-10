@@ -93,7 +93,7 @@ public interface TeacherMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(Teacher record);
-
+    
     /**
      * 删除科室信息
      * @param id
@@ -105,5 +105,4 @@ public interface TeacherMapper {
 	 * @param list
 	 */
 	void insertBatch(@Param("list")List<Teacher> list);
-
 }
