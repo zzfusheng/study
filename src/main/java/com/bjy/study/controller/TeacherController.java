@@ -129,11 +129,18 @@ public class TeacherController {
 				return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
 			}
 			if(list != null && list.size()>0)teacherService.insertBatch(list);
-			return ApiResultUtils.SUCCESS(list, null);
+			Map<String,Integer> result=  new HashMap<>();
+			result.put("SUCCESS", list.size());
+			result.put("FAIL", 0);
+			return ApiResultUtils.SUCCESS(result, null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
+			Map<String,Object> result=  new HashMap<>();
+			result.put("SUCCESS", 0);
+			result.put("FAIL", list.size());
+			result.put("list", list);
+			return ApiResultUtils.SUCCESS(result, null);
 		} 
 	}
 	
@@ -202,15 +209,6 @@ public class TeacherController {
                 String filePutName = UUID.randomUUID()+suffixName;
                 if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
                 	resultUrl = "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
-                	Teacher req = new Teacher();
-                	req.setId(Long.parseLong(id));
-                	req.setPhoto(resultUrl);
-                	try {
-						teacherService.updatePhoto(req);
-					} catch (Exception e) {
-						e.printStackTrace();
-						ApiResultUtils.ERROR(-4, "头像数据更新失败", null);
-					} 
                 }else{
                 	ApiResultUtils.ERROR(-2, "图片上传失败", null);
                 }
