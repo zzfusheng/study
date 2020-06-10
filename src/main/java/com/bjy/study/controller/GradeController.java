@@ -75,7 +75,7 @@ public class GradeController {
 	@RequestMapping("/graduation")
 	public ApiResult graduation(@RequestBody Grade req){
 		try {
-			if(id == null ){
+			if(req == null || req.getId() == null){
 				return ApiResultUtils.ERROR(1005007, "信息不完整，删除失败", null);
 			}
 			gradeService.graduation(req.getId());
