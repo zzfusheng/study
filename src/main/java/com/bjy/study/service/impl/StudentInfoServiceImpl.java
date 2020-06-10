@@ -387,9 +387,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			StudentInfo studentInfo = new StudentInfo();
 			studentInfo.setName(objects.get(0).toString());
 			studentInfo.setSex(objects.get(1).toString());
-			studentInfo.setStudentNo(objects.get(2).toString());
-			studentInfo.setStudentNumber(objects.get(3).toString());
-			studentInfo.setEducationStationNo(objects.get(4).toString());
+			studentInfo.setStudentNo(df.format(objects.get(2)));
+			studentInfo.setStudentNumber(studentNumer);
+			studentInfo.setEducationStationNo(df.format(objects.get(4)));
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
 				Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
@@ -407,9 +407,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setCountyId(countyList.get(0).getId());
 			studentInfo.setAddressNow(objects.get(15).toString());
 			studentInfo.setHousehold(objects.get(16).toString());
-			studentInfo.setPostCode(objects.get(17).toString());
-			studentInfo.setTelNumber(objects.get(18).toString());
-			studentInfo.setExamNumber(objects.get(19).toString());
+			studentInfo.setPostCode(df.format(objects.get(17)));
+			studentInfo.setTelNumber(df.format(objects.get(18)));
+			studentInfo.setExamNumber(df.format(objects.get(19)));
 			studentInfo.setPinyin(objects.get(20).toString());
 			studentInfo.setSchoolId(schoolId);
 			studentInfo.setCreationBy(operatorId);
