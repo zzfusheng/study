@@ -1,5 +1,6 @@
 package com.bjy.study.service.impl;
 
+import java.text.DecimalFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -262,7 +263,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public ApiResult proc(MultipartFile file, Long operatorId) {
+	public ApiResult proc(MultipartFile file, Long operatorId,Integer procType) {
 		String[] headers= {"姓名", "性格", "学籍号", "内部学号" ,"教育局序号","出生日期","民族","年级","班级","前学校","政治面貌","就读方式",
 		"籍贯(省)","籍贯(市)","籍贯(县(区))","现住址","户口地址","邮政编码","联系方式","会考证号","学生拼音"};
 		POIUtil resovler = new POIUtil(file, headers);
@@ -297,11 +298,27 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				continue;
 
 			}
-			int i =studentInfoMapper.selectByNumber(objects.get(3).toString());
+			//处理数字有小数点
+			DecimalFormat df =new DecimalFormat("0");
+			String studentNumer = df.format(objects.get(3));
+			int i =studentInfoMapper.selectByNumber(studentNumer,schoolId);
 			if(i!=0){
-				objects.add("该内部学号已被使用");
-				failList.add(objects);
-				continue;
+				//增量
+				if(0==procType){
+					objects.add("该内部学号已被使用");
+					failList.add(objects);
+					continue;
+				}else if(1==procType){//全量
+					StudentInfoExample studentInfoExample = new StudentInfoExample();
+					StudentInfoExample.Criteria criteria = studentInfoExample.createCriteria();
+					criteria.andStudentNumberEqualTo(studentNumer);
+					criteria.andSchoolIdEqualTo(schoolId);
+					StudentInfo studentInfo = new StudentInfo();
+					studentInfo.setIsDelete(1);
+					studentInfo.setUpdateBy(operatorId);
+					studentInfoMapper.updateByExampleSelective(studentInfo,studentInfoExample);
+				}
+
 			}
 
 			ClassesExample classesExample = new ClassesExample();

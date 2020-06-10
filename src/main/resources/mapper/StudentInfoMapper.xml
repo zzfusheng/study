@@ -810,6 +810,8 @@ and
       student_info
     WHERE
       student_number=#{number}
+      and
+      school_id = #{schoolId}
 and is_delete=0
 
 

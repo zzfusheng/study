@@ -41,7 +41,7 @@ public interface StudentInfoService {
      */
     ApiResult queryList(StudentInfoListQueryReq req, Long operatorId);
 
-    ApiResult proc(MultipartFile file, Long operatorId);
+    ApiResult proc(MultipartFile file, Long operatorId,Integer procType);
 
     ApiResult changeStudentClass(StudentClassDTO req);
 

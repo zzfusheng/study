@@ -106,12 +106,12 @@ public class StudentController {
      */
     @RequestMapping("/upload.json")
     @ResponseBody
-    public ApiResult upload(@RequestParam("file") MultipartFile file) {
+    public ApiResult upload(@RequestParam("file") MultipartFile file ,@RequestParam("procType") Integer procType) {
 //        ,@RequestParam("id") Long id
         Long operatorId = LoginUtils.getCurrentUser().getId();
 
 
-       return studentInfoService.proc(file, operatorId);
+       return studentInfoService.proc(file, operatorId,procType);
     }
 
     /**
