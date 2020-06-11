@@ -737,6 +737,11 @@
 from
   student_info
     where  school_id = #{record.schoolId,jdbcType=BIGINT}
+
+  and
+  is_delete=0
+  and
+  is_finish=0
   <if test="record.classId != null and record.classId != ' '" >
    and  class_id = #{record.classId,jdbcType=BIGINT}
   </if>
@@ -745,13 +750,9 @@ from
   </if>
   <if test="record.studentQuery != null  and record.studentQuery != ' '" >
     and  name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
-or student_number = #{record.studentQuery,jdbcType=VARCHAR}
-or pinyin  = #{record.studentQuery,jdbcType=VARCHAR}
+    or student_number = #{record.studentQuery,jdbcType=VARCHAR}
+    or pinyin  = #{record.studentQuery,jdbcType=VARCHAR}
   </if>
-and
-  is_delete=0
-and
-  is_finish=0
 
 
 </select>
