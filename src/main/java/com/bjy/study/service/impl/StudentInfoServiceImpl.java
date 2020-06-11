@@ -509,6 +509,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		StudentInfo studentInfo;
 		for(String key : successFiles.keySet()){
 			studentInfo = new StudentInfo();
+			log.info("图片路径：",successFiles.get(key));
 			studentInfo.setPic(successFiles.get(key));
 			cri.andStudentNumberEqualTo(key);
 			studentInfoMapper.updateByExampleSelective(studentInfo, example);

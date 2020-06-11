@@ -11,6 +11,7 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.BehaviorInfoMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.BehaviorInfoDto;
+import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.model.*;
@@ -96,6 +97,29 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			info.setUpdateBy(operatorId);
 			info.setSchoolId(req.getSchoolId());
 			behaviorInfoList.add(info);
+			//发送家长选的是
+			if(1==req.getIsSend()){
+				StudentInfoExample studentInfoExample = new StudentInfoExample();
+				StudentInfoExample.Criteria criteria = studentInfoExample.createCriteria();
+				criteria.andIdEqualTo(dto.getId());
+				criteria.andSchoolIdEqualTo(req.getSchoolId());
+				criteria.andIsDeleteEqualTo(0);
+				List<StudentInfo> infoList = studentInfoMapper.selectByExample(studentInfoExample);
+				if(!CollectionUtils.isEmpty(infoList)){
+					SendMessageReq sendMessageReq =new SendMessageReq();
+					sendMessageReq.setType(3);//操行
+					String msg = infoList.get(0).getName()+"家长您好，您小孩有一条操行记录请查收:"+req.getDetailName()+","+req.getTeacherComment();
+					MessageReceiver receiver = new MessageReceiver();
+					receiver.setId(dto.getId());//学生id
+					receiver.setName(dto.getName());//学生姓名
+					receiver.setMobile(infoList.get(0).getTelNumber());
+					receiver.setStudentNo(dto.getStudentNumber());
+					receiver.setClassesId(dto.getClassId());
+					receiver.setClassesName(dto.getClassName());
+					sendMessageReq.setMsg(msg);
+
+				}
+			}
 
 		}
 		behaviorInfoMapper.insertAll(behaviorInfoList);
