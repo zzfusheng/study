@@ -737,10 +737,10 @@
 from
   student_info
     where  school_id = #{record.schoolId,jdbcType=BIGINT}
-  <if test="record.classId != null" >
+  <if test="record.classId != null and record.classId != ' '" >
    and  class_id = #{record.classId,jdbcType=BIGINT}
   </if>
-  <if test="record.gradeId != null" >
+  <if test="record.gradeId != null and record.gradeId != ' '" >
     and  grade_id = #{record.gradeId,jdbcType=BIGINT}
   </if>
   <if test="record.studentQuery != null  and record.studentQuery != ' '" >
