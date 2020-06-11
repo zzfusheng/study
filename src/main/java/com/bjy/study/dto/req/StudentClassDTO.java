@@ -7,6 +7,25 @@ public class StudentClassDTO implements Serializable {
     private Long fromClassId;
     private Long toClassId;
 
+    public Long getToGradeId() {
+        return toGradeId;
+    }
+
+    public void setToGradeId(Long toGradeId) {
+        this.toGradeId = toGradeId;
+    }
+
+    public Long getFromGradeId() {
+        return fromGradeId;
+    }
+
+    public void setFromGradeId(Long fromGradeId) {
+        this.fromGradeId = fromGradeId;
+    }
+
+    private Long toGradeId;
+    private  Long fromGradeId;
+
     public String getRemark() {
         return remark;
     }

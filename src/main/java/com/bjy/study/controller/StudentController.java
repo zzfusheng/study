@@ -172,7 +172,7 @@ public class StudentController {
     }
 
 
-    @RequestMapping(value = "/changeStudentClass")
+    @RequestMapping(value = "/changeStudentClass.json")
     @ResponseBody
     public ApiResult changeStudentClass(@RequestBody StudentClassDTO req) {
 

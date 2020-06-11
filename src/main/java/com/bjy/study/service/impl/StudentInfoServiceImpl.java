@@ -438,11 +438,19 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		Long[] studentIds = req.getStudentsId();
 		Long fromClassId = req.getFromClassId();
 		Long toClassId = req.getToClassId();
+		Long toGradeId= req.getToGradeId();
+		Long fromGradeId = req.getFromGradeId();
 		if(null==fromClassId){
 			return ApiResultUtils.ERROR(1003003, "没有需要转出的班级",null);
 		}
 		if(null==toClassId){
 			return ApiResultUtils.ERROR(1003003, "没有需要转入的班级",null);
+		}
+		if(null==toGradeId){
+			return ApiResultUtils.ERROR(1003003, "没有需要转入的年级",null);
+		}
+		if(null==fromGradeId){
+			return ApiResultUtils.ERROR(1003003, "没有需要转处的年级",null);
 		}
 		if(null==studentIds&&studentIds.length==0){
 			return ApiResultUtils.ERROR(1003003, "没有需要转入的学生",null);
@@ -457,21 +465,20 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			ChangeClassInfo changeClassInfo = new ChangeClassInfo();
 			info.setId(studentIds[i]);
 			info.setClassId(toClassId);
+			info.setGradeId(toGradeId);
 			info.setUpdateBy(operateId);
-			studentInfos.add(info);
+			studentInfoMapper.updateByPrimaryKeySelective(info);
 
 			changeClassInfo.setRemark(req.getRemark());
 			changeClassInfo.setFromClass(req.getFromClassId());
 			changeClassInfo.setToClass(req.getToClassId());
+			changeClassInfo.setToGrade(toGradeId);
+			changeClassInfo.setFromGrade(fromGradeId);
 			changeClassInfo.setCreationBy(operateId);
 			changeClassInfo.setUpdateBy(operateId);
 			changeClassInfo.setSchoolId(schoolId);
 			changeClassInfo.setStudentId(studentIds[i]);
 			changeClassInfoList.add(changeClassInfo);
-		}
-		int i =studentInfoMapper.updateClassBatch(studentInfos);
-		if(i<=0){
-			return ApiResultUtils.ERROR(1003003, "调班失败",null);
 		}
 
 	changeClassInfoService.insertInfo(changeClassInfoList);

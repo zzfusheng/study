@@ -795,10 +795,17 @@ and
     <foreach collection="list" item="item" index="index" open="" close="" separator=";">
       update student_info
       <set>
-        class_id=#{item.classId},
-        update_by=#{item.updateBy}
+        <if test="item.classId != null" >
+          class_id=#{item.classId},
+        </if>
+        <if test="item.gradeId != null" >
+          grade_id=#{item.gradeId},
+        </if>
+        <if test="item.updateBy != null" >
+          update_by=#{item.updateBy},
+        </if>
       </set>
-      where id = #{item.id}
+      where id =#{item.id}
     </foreach>
   </update>
 
