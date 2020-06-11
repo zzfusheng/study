@@ -88,7 +88,7 @@ public class TeacherServiceImpl implements TeacherService {
 		Teacher teacher;
 		for(String key : successFiles.keySet()){
 			teacher = new Teacher();
-			teacher.setPhoto(successFiles.get(successFiles.get(key)));
+			teacher.setPhoto(successFiles.get(key));
 			cri.andUserCodeEqualTo(key);
 			teacherMapper.updateByExampleSelective(teacher, example);
 		}
