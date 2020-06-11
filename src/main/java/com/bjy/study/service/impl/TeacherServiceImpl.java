@@ -82,15 +82,8 @@ public class TeacherServiceImpl implements TeacherService {
 	@Transactional(rollbackFor = Exception.class)
 	public void updatePhotos(Map<String, String> successFiles) {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		TeacherExample example = new TeacherExample();
-		TeacherExample.Criteria cri = example.createCriteria();
-		cri.andSchoolIdEqualTo(schoolId);
-		Teacher teacher;
 		for(String key : successFiles.keySet()){
-			teacher = new Teacher();
-			teacher.setPhoto(successFiles.get(key));
-			cri.andUserCodeEqualTo(key);
-			teacherMapper.updateByExampleSelective(teacher, example);
+			teacherMapper.updatPhoto(key, successFiles.get(key),schoolId);
 		}
 	}
 

@@ -521,4 +521,12 @@
     where deptment_id = #{deptmentId,jdbcType=BIGINT}
     	AND school_id= #{schoolId,jdbcType=BIGINT}
     </update>
+    
+    <update id="updatPhoto">
+    	 update teacher
+    set 
+      photo = #{photo}
+    where user_code = #{userCode}
+    	AND school_id= #{schoolId,jdbcType=BIGINT}
+    </update>
 </mapper>

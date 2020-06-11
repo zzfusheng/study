@@ -105,4 +105,11 @@ public interface TeacherMapper {
 	 * @param list
 	 */
 	void insertBatch(@Param("list")List<Teacher> list);
+
+	/**
+	 * 更新头像
+	 * @param key
+	 * @param string
+	 */
+	void updatPhoto(@Param("userCode")String key, @Param("photo")String url,@Param("schoolId")Long schoolId);
 }
