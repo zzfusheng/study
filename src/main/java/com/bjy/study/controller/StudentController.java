@@ -272,4 +272,16 @@ public class StudentController {
 
         return ApiResultUtils.SUCCESS(resultUrl,null);
     }
+
+    @RequestMapping("test.json")
+    @ResponseBody
+    public ApiResult test(){
+Map<String,String>  map = new HashMap<>();
+map.put("1","student/photo/1/22ae9c6b-b0b2-4065-a931-d8cb000ed668.jpeg");
+map.put("2","student/photo/1/01ca3485-2bd1-40bf-ab59-f7bb3dccb99c.jpg");
+map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
+        studentInfoService.updatePhotos(map);
+
+        return  ApiResultUtils.SUCCESS();
+    }
 }

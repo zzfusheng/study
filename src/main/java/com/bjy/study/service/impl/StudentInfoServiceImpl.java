@@ -503,11 +503,12 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	@Transactional(rollbackFor = Exception.class)
 	public void updatePhotos(Map<String, String> successFiles) {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		StudentInfoExample example = new StudentInfoExample();
-		StudentInfoExample.Criteria cri = example.createCriteria();
-		cri.andSchoolIdEqualTo(schoolId);
+
 		StudentInfo studentInfo;
 		for(String key : successFiles.keySet()){
+			StudentInfoExample example = new StudentInfoExample();
+			StudentInfoExample.Criteria cri = example.createCriteria();
+			cri.andSchoolIdEqualTo(schoolId);
 			studentInfo = new StudentInfo();
 			System.out.println("key："+key);
 			System.out.println("图片路径："+successFiles.get(key));
