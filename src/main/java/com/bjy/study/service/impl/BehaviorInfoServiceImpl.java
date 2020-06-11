@@ -16,6 +16,7 @@ import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.BehaviorInfoService;
+import com.bjy.study.service.MessageService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -41,8 +42,10 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	private BehaviorInfoMapper behaviorInfoMapper;
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
-	
-	
+	@Autowired
+	private MessageService messageService;
+
+
 
 	
     
@@ -75,6 +78,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			return  ApiResultUtils.ERROR(1003001,"教师评语不能为空",null);
 		}
         List<BehaviorInfo> behaviorInfoList = new ArrayList<>();
+		List<SendMessageReq> sendList=new ArrayList<>();
         for(StudentInfoDto dto:req.getInfoDtoList()){
 			BehaviorInfo info =new BehaviorInfo();
 			info.setStudentId(dto.getId());
@@ -109,6 +113,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 					SendMessageReq sendMessageReq =new SendMessageReq();
 					sendMessageReq.setType(3);//操行
 					String msg = infoList.get(0).getName()+"家长您好，您小孩有一条操行记录请查收:"+req.getDetailName()+","+req.getTeacherComment();
+					List<MessageReceiver> receiverList=new ArrayList<>();
 					MessageReceiver receiver = new MessageReceiver();
 					receiver.setId(dto.getId());//学生id
 					receiver.setName(dto.getName());//学生姓名
@@ -116,26 +121,23 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 					receiver.setStudentNo(dto.getStudentNumber());
 					receiver.setClassesId(dto.getClassId());
 					receiver.setClassesName(dto.getClassName());
+					receiver.setGreadeId(dto.getGradeId());
+					receiver.setGreadeName(dto.getGradeName());
+					receiverList.add(receiver);
 					sendMessageReq.setMsg(msg);
+					sendMessageReq.setReceiver(receiverList);
+					sendList.add(sendMessageReq);
 
 				}
 			}
 
 		}
-		behaviorInfoMapper.insertAll(behaviorInfoList);
-       List<BehaviorInfo> sendList = behaviorInfoList.stream().filter(it->1==it.getIsSend()).collect(Collectors.toList());
-       List<Long> studentIds = sendList.stream().map(it->it.getStudentId()).collect(Collectors.toList());
-		StudentInfoExample studentInfoExample = new StudentInfoExample();
-		StudentInfoExample.Criteria criteria = studentInfoExample.createCriteria();
-		criteria.andIdIn(studentIds);
-		criteria.andSchoolIdEqualTo(req.getSchoolId());
-		criteria.andIsDeleteEqualTo(0);
-		List<StudentInfo> infoList = studentInfoMapper.selectByExample(studentInfoExample);
-		Map<Long,String> studentMap =  infoList.stream().collect(Collectors.toMap(it->it.getId(),it->it.getTelNumber()));
-		for(BehaviorInfo behaviorInfo :sendList){
-			SendMessageReq sendMessageReq = new SendMessageReq();
-//			sendMessageReq.setMsg();
+        if(!CollectionUtils.isEmpty(behaviorInfoList)){
+			behaviorInfoMapper.insertAll(behaviorInfoList);
+		}
 
+        if(!CollectionUtils.isEmpty(sendList)){
+			messageService.sendList(sendList);
 		}
 
         return ApiResultUtils.SUCCESS();

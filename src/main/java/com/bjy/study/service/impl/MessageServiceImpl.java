@@ -14,6 +14,7 @@ import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
@@ -173,6 +174,19 @@ public class MessageServiceImpl implements MessageService {
 			return messageStudentService.list(req);
 		}
 		return null;
+	}
+
+	/**
+	 * 操行、考试发送
+	 * @param sendList
+	 */
+	@Override
+	@Async
+	public void sendList(List<SendMessageReq> sendList) {
+		for(SendMessageReq req:sendList){
+			send(req);
+		}
+
 	}
 
 

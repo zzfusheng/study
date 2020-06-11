@@ -9,6 +9,7 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.DateUtil;
 import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.*;
+import com.bjy.study.dto.req.ChangeStudentDto;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
@@ -448,51 +449,56 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	public ApiResult changeStudentClass(StudentClassDTO req) {
 		Long operateId = LoginUtils.getCurrentUser().getId();
 		Long schoolId =  LoginUtils.getCurrentUser().getSchoolId();
-		Long[] studentIds = req.getStudentsId();
-		Long fromClassId = req.getFromClassId();
-		Long toClassId = req.getToClassId();
-		Long toGradeId= req.getToGradeId();
-		Long fromGradeId = req.getFromGradeId();
-		if(null==fromClassId){
-			return ApiResultUtils.ERROR(1003003, "没有需要转出的班级",null);
-		}
-		if(null==toClassId){
-			return ApiResultUtils.ERROR(1003003, "没有需要转入的班级",null);
-		}
-		if(null==toGradeId){
-			return ApiResultUtils.ERROR(1003003, "没有需要转入的年级",null);
-		}
-		if(null==fromGradeId){
-			return ApiResultUtils.ERROR(1003003, "没有需要转处的年级",null);
-		}
-		if(null==studentIds&&studentIds.length==0){
+		List<ChangeStudentDto> studentDtoList = req.getChangeList();
+		if(CollectionUtils.isEmpty(studentDtoList)){
 			return ApiResultUtils.ERROR(1003003, "没有需要转入的学生",null);
 		}
-		if(fromClassId.longValue()==toClassId.longValue()){
-			return ApiResultUtils.ERROR(1003003, "转入班级和转出班级相同",null);
-		}
-		List<StudentInfo> studentInfos = new ArrayList<>();
 		List<ChangeClassInfo>  changeClassInfoList = new ArrayList<>();
-		for (int i = 0; i < studentIds.length; i++) {
+		for(ChangeStudentDto dto:req.getChangeList()){
+			Long studentId = dto.getStudentId();
+			Long fromClassId = dto.getFromClassId();
+			Long toClassId = req.getToClassId();
+			Long toGradeId= req.getToGradeId();
+			Long fromGradeId = dto.getFromGradeId();
+			if(null==fromClassId){
+				return ApiResultUtils.ERROR(1003003, "没有需要转出的班级",null);
+			}
+			if(null==toClassId){
+				return ApiResultUtils.ERROR(1003003, "没有需要转入的班级",null);
+			}
+			if(null==toGradeId){
+				return ApiResultUtils.ERROR(1003003, "没有需要转入的年级",null);
+			}
+			if(null==fromGradeId){
+				return ApiResultUtils.ERROR(1003003, "没有需要转处的年级",null);
+			}
+			if(null==studentId){
+				return ApiResultUtils.ERROR(1003003, "没有需要转入的学生",null);
+			}
+			if(fromClassId.longValue()==toClassId.longValue()){
+				return ApiResultUtils.ERROR(1003003, "转入班级和转出班级相同",null);
+			}
 			StudentInfo info = new StudentInfo();
 			ChangeClassInfo changeClassInfo = new ChangeClassInfo();
-			info.setId(studentIds[i]);
+			info.setId(studentId);
 			info.setClassId(toClassId);
 			info.setGradeId(toGradeId);
 			info.setUpdateBy(operateId);
 			studentInfoMapper.updateByPrimaryKeySelective(info);
 
 			changeClassInfo.setRemark(req.getRemark());
-			changeClassInfo.setFromClass(req.getFromClassId());
+			changeClassInfo.setFromClass(dto.getFromClassId());
 			changeClassInfo.setToClass(req.getToClassId());
 			changeClassInfo.setToGrade(toGradeId);
 			changeClassInfo.setFromGrade(fromGradeId);
 			changeClassInfo.setCreationBy(operateId);
 			changeClassInfo.setUpdateBy(operateId);
 			changeClassInfo.setSchoolId(schoolId);
-			changeClassInfo.setStudentId(studentIds[i]);
+			changeClassInfo.setStudentId(studentId);
 			changeClassInfoList.add(changeClassInfo);
 		}
+
+
 
 	changeClassInfoService.insertInfo(changeClassInfoList);
 

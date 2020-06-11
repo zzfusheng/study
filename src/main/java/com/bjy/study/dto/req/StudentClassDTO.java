@@ -1,10 +1,18 @@
 package com.bjy.study.dto.req;
 
 import java.io.Serializable;
+import java.util.List;
 
 public class StudentClassDTO implements Serializable {
-    private Long[] studentsId;
-    private Long fromClassId;
+    public List<ChangeStudentDto> getChangeList() {
+        return changeList;
+    }
+
+    public void setChangeList(List<ChangeStudentDto> changeList) {
+        this.changeList = changeList;
+    }
+
+    private List<ChangeStudentDto> changeList;
     private Long toClassId;
 
     public Long getToGradeId() {
@@ -15,16 +23,7 @@ public class StudentClassDTO implements Serializable {
         this.toGradeId = toGradeId;
     }
 
-    public Long getFromGradeId() {
-        return fromGradeId;
-    }
-
-    public void setFromGradeId(Long fromGradeId) {
-        this.fromGradeId = fromGradeId;
-    }
-
     private Long toGradeId;
-    private  Long fromGradeId;
 
     public String getRemark() {
         return remark;
@@ -36,21 +35,7 @@ public class StudentClassDTO implements Serializable {
 
     private String remark;
 
-    public Long[] getStudentsId() {
-        return studentsId;
-    }
 
-    public void setStudentsId(Long[] studentsId) {
-        this.studentsId = studentsId;
-    }
-
-    public Long getFromClassId() {
-        return fromClassId;
-    }
-
-    public void setFromClassId(Long fromClassId) {
-        this.fromClassId = fromClassId;
-    }
 
     public Long getToClassId() {
         return toClassId;
