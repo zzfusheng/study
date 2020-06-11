@@ -335,6 +335,21 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         return ApiResultUtils.SUCCESS();
     }
 
+    private boolean validateNumber(String str) {
+
+        if(StringUtils.isBlank(str)) {
+
+            return false;
+
+        }
+
+        // 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
+
+        return str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+
+    }
+
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ApiResult proc(MultipartFile file,String examIdTemp, Long operatorId,String classIdTemp
@@ -403,8 +418,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             }
 
             //处理数字有小数点
-            DecimalFormat df =new DecimalFormat("0");
-            String studentNumer = df.format(objects.get(2));
+            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf("."));
 
             ClassesExample classesExample = new ClassesExample();
 
@@ -462,7 +476,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore( df.format(objects.get(4+i)));
+                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString():objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")));
                 i=i+1;
                 sucessList.add(studentScore);
             }

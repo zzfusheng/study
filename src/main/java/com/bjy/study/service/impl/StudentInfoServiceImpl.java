@@ -261,6 +261,20 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		return ApiResultUtils.SUCCESS(dataList, null);
 	}
 
+	private boolean validateNumber(String str) {
+
+		if(StringUtils.isBlank(str)) {
+
+			return false;
+
+		}
+
+		// 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
+
+		return str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+
+	}
+
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public ApiResult proc(MultipartFile file, Long operatorId,Integer procType) {
@@ -299,8 +313,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 			}
 			//处理数字有小数点
-			DecimalFormat df =new DecimalFormat("0");
-			String studentNumer = df.format(objects.get(3));
+			String studentNumer=validateNumber(objects.get(3).toString())?objects.get(3).toString():objects.get(3).toString().substring(0,objects.get(3).toString().indexOf("."));
 			int i =studentInfoMapper.selectByNumber(studentNumer,schoolId);
 			if(i!=0){
 				//增量
@@ -387,9 +400,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			StudentInfo studentInfo = new StudentInfo();
 			studentInfo.setName(objects.get(0).toString());
 			studentInfo.setSex(objects.get(1).toString());
-			studentInfo.setStudentNo(df.format(objects.get(2)));
+			studentInfo.setStudentNo(validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")));
 			studentInfo.setStudentNumber(studentNumer);
-			studentInfo.setEducationStationNo(df.format(objects.get(4)));
+			studentInfo.setEducationStationNo(validateNumber(objects.get(4).toString())?objects.get(4).toString():objects.get(4).toString().substring(0,objects.get(4).toString().indexOf(".")));
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
 				Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
@@ -407,9 +420,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setCountyId(countyList.get(0).getId());
 			studentInfo.setAddressNow(objects.get(15).toString());
 			studentInfo.setHousehold(objects.get(16).toString());
-			studentInfo.setPostCode(df.format(objects.get(17)));
-			studentInfo.setTelNumber(df.format(objects.get(18)));
-			studentInfo.setExamNumber(df.format(objects.get(19)));
+			studentInfo.setPostCode(validateNumber(objects.get(17).toString())?objects.get(17).toString():objects.get(17).toString().substring(0,objects.get(17).toString().indexOf(".")));
+			studentInfo.setTelNumber(validateNumber(objects.get(18).toString())?objects.get(18).toString():objects.get(18).toString().substring(0,objects.get(18).toString().indexOf(".")));
+			studentInfo.setExamNumber(validateNumber(objects.get(19).toString())?objects.get(19).toString():objects.get(19).toString().substring(0,objects.get(19).toString().indexOf(".")));
 			studentInfo.setPinyin(objects.get(20).toString());
 			studentInfo.setSchoolId(schoolId);
 			studentInfo.setCreationBy(operatorId);

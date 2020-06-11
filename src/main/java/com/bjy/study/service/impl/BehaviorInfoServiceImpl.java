@@ -2,16 +2,18 @@ package com.bjy.study.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.BehaviorInfoMapper;
+import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.BehaviorInfoDto;
+import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.StudentInfoDto;
-import com.bjy.study.model.BehaviorInfo;
-import com.bjy.study.model.BehaviorInfoExample;
-import com.bjy.study.model.BehaviorInfoListQueryReq;
+import com.bjy.study.model.*;
 import com.bjy.study.service.BehaviorInfoService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
@@ -36,6 +38,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	
 	@Autowired
 	private BehaviorInfoMapper behaviorInfoMapper;
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
+	
 	
 
 	
@@ -94,6 +99,21 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 
 		}
 		behaviorInfoMapper.insertAll(behaviorInfoList);
+       List<BehaviorInfo> sendList = behaviorInfoList.stream().filter(it->1==it.getIsSend()).collect(Collectors.toList());
+       List<Long> studentIds = sendList.stream().map(it->it.getStudentId()).collect(Collectors.toList());
+		StudentInfoExample studentInfoExample = new StudentInfoExample();
+		StudentInfoExample.Criteria criteria = studentInfoExample.createCriteria();
+		criteria.andIdIn(studentIds);
+		criteria.andSchoolIdEqualTo(req.getSchoolId());
+		criteria.andIsDeleteEqualTo(0);
+		List<StudentInfo> infoList = studentInfoMapper.selectByExample(studentInfoExample);
+		Map<Long,String> studentMap =  infoList.stream().collect(Collectors.toMap(it->it.getId(),it->it.getTelNumber()));
+		for(BehaviorInfo behaviorInfo :sendList){
+			SendMessageReq sendMessageReq = new SendMessageReq();
+//			sendMessageReq.setMsg();
+
+		}
+
         return ApiResultUtils.SUCCESS();
 	}
 
