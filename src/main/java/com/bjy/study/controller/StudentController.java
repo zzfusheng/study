@@ -209,7 +209,7 @@ public class StudentController {
                     //重新生成文件名
                     String filePutName = UUID.randomUUID()+suffixName;
                     if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
-                        log.info("新的路径","student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
+                        System.out.println("新的路径:"+"student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
                         successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), "student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
                     }else{
                         failFiles.put(fileName, "图片上传失败");
