@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.bjy.study.service.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,10 +24,6 @@ import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.model.MessageSystem;
-import com.bjy.study.service.MessageService;
-import com.bjy.study.service.MessageStudentService;
-import com.bjy.study.service.MessageSystemService;
-import com.bjy.study.service.MessageTeacherService;
 import com.bjy.study.util.HttpClientUtil;
 import com.bjy.study.util.LoginUtils;
 
@@ -39,6 +36,8 @@ public class MessageServiceImpl implements MessageService {
 	
 	@Autowired
 	private MessageTeacherService messageTeacherService;
+	@Autowired
+	private MessageBehaviorService messageBehaviorService;
 	
 	@Autowired
 	private MessageSystemService messageSystemService;
@@ -75,6 +74,9 @@ public class MessageServiceImpl implements MessageService {
 			}
 			if(req.getType() == 2){//2 学生短信
 				messageStudentService.log(req);
+			}
+			if(req.getType() == 3){//操行
+				messageBehaviorService.log(req);
 			}
 			return true;
 		}else{
@@ -173,6 +175,9 @@ public class MessageServiceImpl implements MessageService {
 		if(req.getType() ==2){// 学生短信
 			return messageStudentService.list(req);
 		}
+		if(req.getType()==3){//操行
+			return  messageBehaviorService.list(req);
+		}
 		return null;
 	}
 
@@ -181,7 +186,6 @@ public class MessageServiceImpl implements MessageService {
 	 * @param sendList
 	 */
 	@Override
-	@Async
 	public void sendList(List<SendMessageReq> sendList) {
 		for(SendMessageReq req:sendList){
 			send(req);

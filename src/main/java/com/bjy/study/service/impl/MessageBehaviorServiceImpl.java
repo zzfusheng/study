@@ -1,0 +1,69 @@
+package com.bjy.study.service.impl;
+
+import com.bjy.study.common.PageDto;
+import com.bjy.study.dao.MessageBehaviorMapper;
+import com.bjy.study.dto.BaseLoginUser;
+import com.bjy.study.dto.req.MessageReceiver;
+import com.bjy.study.dto.req.MessageReq;
+import com.bjy.study.dto.req.SendMessageReq;
+import com.bjy.study.model.MessageBehavior;
+import com.bjy.study.model.MessageBehaviorExample;
+import com.bjy.study.model.MessageStudent;
+import com.bjy.study.model.MessageStudentExample;
+import com.bjy.study.service.MessageBehaviorService;
+import com.bjy.study.util.LoginUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class MessageBehaviorServiceImpl implements MessageBehaviorService {
+    @Autowired
+    MessageBehaviorMapper messageBehaviorMapper;
+    @Override
+    @Async
+    public void log(SendMessageReq req) {
+        List<MessageStudent> batchList = new ArrayList<>();
+        BaseLoginUser loginUser = LoginUtils.getCurrentUser();
+        for(MessageReceiver temp :req.getReceiver()){
+            MessageStudent ms = new MessageStudent();
+            ms.setClassesId(temp.getClassesId());
+            ms.setClassesName(temp.getClassesName());
+            ms.setGradeId(temp.getGreadeId());
+            ms.setGradeName(temp.getGreadeName());
+            ms.setMsg(req.getMsg());
+            ms.setPhone(temp.getMobile());
+            ms.setSchoolId(loginUser.getSchoolId());
+            ms.setSendTime(new Date());
+            ms.setStudentId(temp.getId());
+            ms.setStudentName(temp.getName());
+            ms.setStudentNo(temp.getStudentNo());
+            ms.setUserId(loginUser.getId());
+            ms.setUserName(loginUser.getName());
+            batchList.add(ms);
+        }
+        if(batchList.size() > 0)messageBehaviorMapper.insertAll(batchList);
+    }
+
+    @Override
+    public List<MessageBehavior> list(MessageReq req) {
+        MessageBehaviorExample example = new MessageBehaviorExample();
+        MessageBehaviorExample.Criteria cri = example.createCriteria();
+        cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+        if(req.getGradeId() != null) cri.andGradeIdEqualTo(req.getGradeId());
+        if(req.getClassId() != null) cri.andClassesIdEqualTo(req.getClassId());
+        if(StringUtils.isNotEmpty(req.getStudentName())) {
+            cri.andUserNameLikeOr(req.getStudentName());
+        }
+        int count = messageBehaviorMapper.countByExample(example);
+        if(req.getPageDto() == null) req.setPageDto( new PageDto());
+        req.getPageDto().setCount(count);
+        example.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
+        example.setLimitEnd(req.getPageDto().getPageSize());
+        example.setOrderByClause(" send_time desc ");
+        return messageBehaviorMapper.selectByExample(example);
+    }
+}
