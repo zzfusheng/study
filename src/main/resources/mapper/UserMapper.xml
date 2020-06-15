@@ -114,7 +114,7 @@
         name = #{name},
       </if>
       <if test="phone != null" >
-        phone = #{phone},
+        account = #{phone},
       </if>
     </set>
     	WHERE
