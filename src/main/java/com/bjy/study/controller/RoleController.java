@@ -82,9 +82,9 @@ public class RoleController {
 	}
 	
 	@PostMapping("/roleUserCount")
-	public ApiResult roleUserCount(Long roleId){
+	public ApiResult roleUserCount(@RequestBody Role req){
 		try {
-			return ApiResultUtils.SUCCESS(roleService.roleUserCount(roleId),null);
+			return ApiResultUtils.SUCCESS(roleService.roleUserCount(req.getId()),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -93,9 +93,9 @@ public class RoleController {
 	}
 	
 	@PostMapping("/delete")
-	public ApiResult delete(Long roleId){
+	public ApiResult delete(@RequestBody Role req){
 		try {
-			roleService.delete(roleId);
+			roleService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块

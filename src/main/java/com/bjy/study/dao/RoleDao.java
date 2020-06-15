@@ -42,7 +42,7 @@ public interface RoleDao {
 	public void update(Role role);
 	
 	
-	public void deleteRoleMenu(Long schoolId,Long roleId);
+	public void deleteRoleMenu(@Param("schoolId")Long schoolId,@Param("roleId")Long roleId);
 	
 	/**
 	 * 批量插入菜单角色关系
@@ -74,5 +74,7 @@ public interface RoleDao {
 	 * @return
 	 */
 	public List<Role> queryListByIds(@Param("list")List<Long> roleIdList, @Param("schoolId")Long schoolId);
+	
+	public void deleteRole(@Param("schoolId")Long schoolId,@Param("roleId")Long roleId);
 	
 }

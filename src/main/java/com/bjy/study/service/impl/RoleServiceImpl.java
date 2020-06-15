@@ -12,12 +12,14 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.MenuMapper;
 import com.bjy.study.dao.RoleDao;
+import com.bjy.study.dao.RoleMenuMapper;
 import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.dto.req.RoleReq;
 import com.bjy.study.dto.req.UpdateRoleMenuReq;
 import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
 import com.bjy.study.model.RoleMenu;
+import com.bjy.study.model.RoleMenuExample;
 import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.RoleService;
@@ -36,6 +38,9 @@ public class RoleServiceImpl implements RoleService {
 	
 	@Autowired
 	private UserClassesMapper userClassesMapper;
+	
+	@Autowired
+	private RoleMenuMapper roleMenuMapper;
 	
 	@Override
 	public ApiResult queryList(RoleReq req) {
@@ -66,7 +71,12 @@ public class RoleServiceImpl implements RoleService {
 
 	@Override
 	public ApiResult queryRoleMenu(RoleReq req) {
-		List<RoleMenu> roleMenu = roleDao.qryRoleMenu(req.getRoleId(),LoginUtils.getCurrentUser().getSchoolId());
+		RoleMenuExample example = new RoleMenuExample();
+		RoleMenuExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		cri.andRoleIdEqualTo(req.getRoleId());
+		List<RoleMenu> roleMenu =  roleMenuMapper.selectByExample(example);
+//		List<RoleMenu> roleMenu = roleDao.qryRoleMenu(req.getRoleId(),LoginUtils.getCurrentUser().getSchoolId());
 		List<Menu> menuList = menuService.queryList();
 		Map<String,Object> data = new HashMap<>();
 		data.put("menuList", menuList);
@@ -86,6 +96,7 @@ public class RoleServiceImpl implements RoleService {
 				temp.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 			}
 		}
+		roleMenuMapper.insertBatch(req.getList());
 		return ApiResultUtils.SUCCESS();
 	}
 
@@ -105,6 +116,8 @@ public class RoleServiceImpl implements RoleService {
 		userClassesMapper.deleteByExample(example);
 		//删除角色
 		roleDao.deleteRoleMenu(LoginUtils.getCurrentUser().getSchoolId(), roleId);
+		//删除角色
+		roleDao.deleteRole(LoginUtils.getCurrentUser().getSchoolId(), roleId);
 	}
 
 	@Override

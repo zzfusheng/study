@@ -83,6 +83,7 @@ public class TeacherServiceImpl implements TeacherService {
 	public void updatePhotos(Map<String, String> successFiles) {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		for(String key : successFiles.keySet()){
+			System.out.println("更新：" + key + "::::" + successFiles.get(key) + "::::" + schoolId);
 			teacherMapper.updatPhoto(key, successFiles.get(key),schoolId);
 		}
 	}

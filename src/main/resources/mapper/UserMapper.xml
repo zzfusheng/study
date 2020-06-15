@@ -34,12 +34,12 @@
     </resultMap>
     
     <select id="queryByAccount" resultMap="BaseResultMap">
-    	select * from user where account=#{account} and is_del=0
+    	select * from `user` where account=#{account} and is_del=0
     </select>
     
     <insert id="insert" parameterType="com.bjy.study.model.User" useGeneratedKeys="true"
             keyProperty="id">
-    	insert user (id,school_id,account,password,name,gender,role_id,role_name,create_time) 
+    	insert `user` (id,school_id,account,password,name,gender,role_id,role_name,create_time) 
     	values(#{id},#{schoolId},#{account},#{password},#{name},#{gender},#{roleId},#{roleName},#{createTime})
     </insert>
     
@@ -53,7 +53,7 @@
 				u.role_name,
 				t.class_name
 		FROM
-			USER u
+			`user` u
 		LEFT JOIN (
 			SELECT
 				uc.user_id,
@@ -86,7 +86,7 @@
     </select>
     
     <update id="updatePwd">
-    	update user 
+    	update `user` 
     		SET
     			password = #{newPwd}
     	where 
@@ -97,7 +97,7 @@
     
     <update id="delete">
     	UPDATE 
-    		user
+    		`user`
     	SET
     		is_del = 1
     	WHERE

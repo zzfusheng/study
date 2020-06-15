@@ -74,11 +74,20 @@
     
     <!-- 角色菜单权限 delete -->
     <delete id="deleteRoleMenu">
-    	delete role_menu
+    	delete from role_menu
     	where 
-	    	school_id=#{schoolId}
+	    	school_id = #{schoolId}
 	    and 
 	    	role_id = #{roleId}
+    </delete>
+    
+     <!-- 角色菜单权限 delete -->
+    <delete id="deleteRole">
+    	delete from role
+    	where 
+	    	school_id = #{schoolId}
+	    and 
+	    	id = #{roleId}
     </delete>
     
     
@@ -105,7 +114,7 @@
     	WHERE school_id=#{schoolId} and role_Id=#{roleId}
     </select>
    	
-   	<select id="roleUserCount">
+   	<select id="roleUserCount" resultType="java.lang.Integer">
    		SELECT COUNT(1) TOTAL_NUM FROM user_classes
    		WHERE school_id = #{schoolId} AND  role_id = #{roleId}
    	</select>
