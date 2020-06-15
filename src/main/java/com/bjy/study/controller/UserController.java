@@ -102,6 +102,20 @@ public class UserController {
 			return ApiResultUtils.ERROR(-1, msg,null);
 		}
 	}
+	
+	@PostMapping("/update")
+	public ApiResult update(@RequestBody UserRegistReq req){
+		try {
+			return userService.update(req);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			String msg = "注册失败";
+			if(!StringUtils.isEmpty(e.getMessage())) msg = e.getMessage();
+			return ApiResultUtils.ERROR(-1, msg,null);
+		}
+	}
+	
 	@RequestMapping(value ="/imgCode")
 	public void imgCode(HttpServletRequest request, HttpServletResponse response){
 		response.setContentType("image/jpeg");//设置相应类型,告诉浏览器输出的内容为图片

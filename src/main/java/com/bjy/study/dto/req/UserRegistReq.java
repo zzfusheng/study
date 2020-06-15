@@ -9,6 +9,8 @@ import lombok.Data;
 @Data
 public class UserRegistReq {
 
+	private Long id;//用户标识
+	
 	private String phone;
 	
 	private String name;

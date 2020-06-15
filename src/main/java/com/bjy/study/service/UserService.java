@@ -56,4 +56,7 @@ public interface UserService {
 	 * @return
 	 */
 	public ApiResult openAccount(OpenAccountReq req)  throws Exception;
+
+
+	public ApiResult update(UserRegistReq req);
 }

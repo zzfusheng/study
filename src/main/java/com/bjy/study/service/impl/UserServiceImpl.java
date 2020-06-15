@@ -292,6 +292,27 @@ public class UserServiceImpl implements UserService {
 		//TODO 发送系统管理员账号信息
 		
 		return ApiResultUtils.SUCCESS();
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
+	public ApiResult update(UserRegistReq req) {
+		userDao.updateUser(req.getName(),req.getPhone(),req.getId(),LoginUtils.getCurrentUser().getSchoolId());
+		//删除
+		userClassessService.delete(req.getId(), LoginUtils.getCurrentUser().getSchoolId());
+		// 设置用户与角色班级关系 
+		List<UserClasses> list = new ArrayList<>();
+		for(UserRegistRoleDto temp : req.getUserRoleList()){
+			UserClasses dto = new UserClasses();
+			dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+			dto.setUserId(req.getId());
+			dto.setRoleId(temp.getRoleId());
+			dto.setClassId(temp.getClassesId());
+			list.add(dto);
+		}
+		userClassessService.insertBatch(list);
+		
+		return ApiResultUtils.SUCCESS();
 	} 
 
 }
