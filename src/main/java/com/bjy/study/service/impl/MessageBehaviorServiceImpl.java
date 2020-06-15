@@ -15,11 +15,13 @@ import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+@Service
 public class MessageBehaviorServiceImpl implements MessageBehaviorService {
     @Autowired
     MessageBehaviorMapper messageBehaviorMapper;
