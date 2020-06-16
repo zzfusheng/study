@@ -4,8 +4,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,6 +25,7 @@ import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.req.UserRegistRoleDto;
+import com.bjy.study.dto.rsp.UserClassesRsp;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeClassMap;
@@ -121,12 +124,23 @@ public class UserServiceImpl implements UserService {
 		List<UserClassMap> qryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId());
 		for(UserClassMap temp : qryList){
 			if(result.containsKey(temp.getId())){
-				result.get(temp.getId()).setClassName(result.get(temp.getId()).getClassName()+","+temp.getClassName());
+				result.get(temp.getId()).getClassNameList().add(temp.getClassName());
+				result.get(temp.getId()).getRoleNameList().add(temp.getRoleName());
 			}else{
 				UserRoleClassRsp rsp = new UserRoleClassRsp();
 				BeanUtils.copyProperties(temp, rsp);
+				Set<String> classNameList = new HashSet<String>();
+				classNameList.add(rsp.getClassName());
+				rsp.setClassNameList(classNameList);
+				Set<String> roleNameList = new HashSet<String>();
+				roleNameList.add(rsp.getRoleName());
+				rsp.setRoleNameList(roleNameList);
 				result.put(rsp.getId(), rsp);
 			}
+		}
+		for(UserRoleClassRsp temp : result.values()){
+			temp.setRoleName(String.join(",", temp.getRoleNameList()));
+			temp.setClassName(String.join(",", temp.getClassNameList()));
 		}
 		return result.values();
 	}
@@ -313,6 +327,22 @@ public class UserServiceImpl implements UserService {
 		userClassessService.insertBatch(list);
 		
 		return ApiResultUtils.SUCCESS();
+	}
+
+	@Override
+	public ApiResult qryUserById(String account) {
+		User user = userDao.queryByAccount(account);
+		if(user == null){
+			return ApiResultUtils.SUCCESS();
+		}
+		UserClasses userCLasses = new UserClasses();
+		userCLasses.setUserId(user.getId());
+		userCLasses.setSchoolId(user.getSchoolId());
+		List<UserRegistRoleDto> result = userClassessService.queryListByUser(userCLasses);
+		UserClassesRsp rsp = new UserClassesRsp();
+		rsp.setUser(user);
+		rsp.setDetail(result);
+		return ApiResultUtils.SUCCESS(rsp, null);
 	} 
 
 }

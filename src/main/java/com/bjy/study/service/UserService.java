@@ -59,4 +59,7 @@ public interface UserService {
 
 
 	public ApiResult update(UserRegistReq req);
+
+
+	public ApiResult qryUserById(String account);
 }

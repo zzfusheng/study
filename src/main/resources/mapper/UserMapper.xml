@@ -44,32 +44,37 @@
     </insert>
     
     <select id="queryUsers" resultMap="USER_CLASS_MAP">
-    	SELECT
-				u.id,
-				u.NAME,
-				u.account,
-				u.`password`,
-				u.gender,
-				u.role_name,
-				t.class_name
-		FROM
-			`user` u
-		LEFT JOIN (
+    	SELECT 
+    			t2.id as id,
+    			`name`,
+				account,
+				r.role_name as role_name,
+				class_name FROM(
 			SELECT
-				uc.user_id,
-				class_code,
-				class_name
+				t1.id,
+				`name`,
+				account,
+				t1.role_id,
+				t1.class_id,
+				cl.class_name
 			FROM
-				user_classes uc,
-				classes cl
-			WHERE
-				uc.school_id = ${schoolId}
-			AND cl.school_id =  ${schoolId}
-			AND uc.class_id = cl.id
-		) t ON u.id = t.user_id
-		WHERE
-			 u.is_del=0 and
-			u.school_id =  ${schoolId}
+				(
+					SELECT
+						u.id,
+						u.`name`,
+						u.account,
+						uc.role_id,
+						uc.class_id
+					FROM
+						`user` u
+					LEFT JOIN user_classes uc ON u.id = uc.user_id
+					WHERE
+						u.is_del = 0
+					AND u.school_id =  ${schoolId}
+					AND uc.school_id =  ${schoolId}
+				) t1
+			LEFT JOIN classes cl ON t1.class_id = cl.id) t2
+			LEFT JOIN role r on r.id = t2.role_id
     </select>
     
     <select id="queryClassIdsByUserId" resultMap="GradeClassMap">

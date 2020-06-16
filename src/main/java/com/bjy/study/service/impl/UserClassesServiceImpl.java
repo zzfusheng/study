@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.bjy.study.dao.UserClassesMapper;
+import com.bjy.study.dto.req.UserRegistRoleDto;
 import com.bjy.study.model.UserClasses;
 import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.UserClassesService;
@@ -24,6 +25,12 @@ public class UserClassesServiceImpl implements UserClassesService {
 		cri.andIsGraduEqualTo(0);
 		if(userClasses.getUserId() != null)cri.andUserIdEqualTo(userClasses.getUserId());
 		List<UserClasses> list = userClassesMapper.selectByExample(example);
+		return list;
+	}
+	
+	@Override
+	public List<UserRegistRoleDto> queryListByUser(UserClasses userClasses) {
+		List<UserRegistRoleDto> list = userClassesMapper.selectUserClassesDetails(userClasses.getSchoolId(),userClasses.getUserId());
 		return list;
 	}
 

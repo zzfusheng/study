@@ -1,5 +1,6 @@
 package com.bjy.study.dao;
 
+import com.bjy.study.dto.req.UserRegistRoleDto;
 import com.bjy.study.model.UserClasses;
 import com.bjy.study.model.UserClassesExample;
 import java.util.List;
@@ -95,4 +96,6 @@ public interface UserClassesMapper {
     int updateByPrimaryKey(UserClasses record);
 
 	int insertBatch(@Param("list") List<UserClasses> list);
+
+	List<UserRegistRoleDto> selectUserClassesDetails(@Param("schoolId")Long schoolId,@Param("userId") Long userId);
 }

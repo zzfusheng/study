@@ -308,4 +308,38 @@
       )
      </foreach>
     </insert>
+    
+    <resultMap id="user_classes_map" type="com.bjy.study.dto.req.UserRegistRoleDto" >
+    <result column="role_id" property="roleId" jdbcType="BIGINT" />
+    <result column="role_name" property="roleName" jdbcType="VARCHAR" />
+    <result column="grade_id" property="gradeId" jdbcType="BIGINT" />
+    <result column="grade_name" property="gradeName" jdbcType="VARCHAR" />
+    <result column="class_id" property="classesId" jdbcType="BIGINT" />
+    <result column="class_name" property="classesName" jdbcType="VARCHAR" />
+  </resultMap>
+    <select id="selectUserClassesDetails"  resultMap="user_classes_map">
+    	SELECT
+			uc.role_id as role_id,
+			r.role_name as role_name,
+			uc.class_id as class_id,
+			c.class_name as class_name,
+			c.grade_id as grade_id,
+			g.grade_name as grade_name
+		FROM
+			user_classes uc,
+			role r,
+			grade g,
+			classes c
+		WHERE
+		 uc.role_id = r.id 
+		and 
+			uc.class_id = c.id
+		AND
+			c.grade_id = g.id
+		AND
+			uc.is_gradu = 0
+		AND uc.school_id = #{schoolId}
+		AND uc.user_id = #{userId}
+		
+    </select>
 </mapper>
