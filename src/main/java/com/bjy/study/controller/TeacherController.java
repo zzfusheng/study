@@ -45,7 +45,17 @@ public class TeacherController {
 	
 	@Value("${picture.file.path}")
 	private String url;
-	
+	@Value("${picture.endpoint}")
+	private String endpoint;
+	@Value("${picture.bucketName}")
+	private String bucketName;
+	@Value("${picture.picLocation}")
+	private String picLocation;
+	@Value("${picture.accessKeyId}")
+	private String accessKeyId;
+	@Value("${picture.accessKeySecret}")
+	private String accessKeySecret;
+
 	@Autowired
 	private TeacherService teacherService;
 	
@@ -185,11 +195,11 @@ public class TeacherController {
 	                    input.setStream(file.getInputStream());
 	                    String scene = "TEACHER_PHOTO_UPLOAD";
 	                    Map config = new HashMap<>();
-	                    config.put("endpoint", "https://oss-cn-beijing.aliyuncs.com");
-	                    config.put("bucketName", "bjy-ai-test");
-	                    config.put("picLocation", "test/");
-	                    config.put("accessKeyId", "LTAI4GAswUwtNFzZ1CtsrYik");
-	                    config.put("accessKeySecret", "qoB5cjkALup9s4tfS0saYqTilZDm4t");
+	                    config.put("endpoint", endpoint);
+	                    config.put("bucketName", bucketName);
+	                    config.put("picLocation",picLocation);
+	                    config.put("accessKeyId", accessKeyId);
+	                    config.put("accessKeySecret", accessKeySecret);
 	                    FileVO fv = ossPlugin.upload(input,scene,config);
 						successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), fv.getUrl());
 					} catch (Exception e) {
@@ -243,11 +253,11 @@ public class TeacherController {
                     input.setStream(file.getInputStream());
                     String scene = "TEACHER_PHOTO_UPLOAD";
                     Map config = new HashMap<>();
-                    config.put("endpoint", "https://oss-cn-beijing.aliyuncs.com");
-                    config.put("bucketName", "bjy-ai-test");
-                    config.put("picLocation", "test/");
-                    config.put("accessKeyId", "LTAI4GAswUwtNFzZ1CtsrYik");
-                    config.put("accessKeySecret", "qoB5cjkALup9s4tfS0saYqTilZDm4t");
+					config.put("endpoint", endpoint);
+					config.put("bucketName", bucketName);
+					config.put("picLocation",picLocation);
+					config.put("accessKeyId", accessKeyId);
+					config.put("accessKeySecret", accessKeySecret);
 					FileVO fv = ossPlugin.upload(input,scene,config);
 					return ApiResultUtils.SUCCESS(fv,null);
 				} catch (Exception e) {
