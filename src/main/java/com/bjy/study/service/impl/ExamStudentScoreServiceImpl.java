@@ -17,6 +17,7 @@ import com.bjy.study.common.FileDownLoad;
 import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.*;
+import com.bjy.study.dto.rsp.ProcDto;
 import com.bjy.study.dto.rsp.StudentExamResp;
 import com.bjy.study.dto.rsp.StudentScoreDto;
 import com.bjy.study.model.*;
@@ -506,8 +507,11 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             examStudentScoreMapper.insertAll(sucessList);
 
         }
-
-        return null;
+        ProcDto dto = new ProcDto();
+        dto.setFailNumber(failList.size());
+        dto.setFailList(failList);
+        dto.setSuccessNumber(sucessList.size());
+        return ApiResultUtils.SUCCESS(dto,null);
     }
 
     @Override
@@ -698,21 +702,22 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 failList.add(objects);
                 continue;
             }
-            ExamStudentScore studentScore = new ExamStudentScore();
-            studentScore.setStudentId(infoList.get(0).getId());
-            studentScore.setStudentName(objects.get(1).toString());
-            studentScore.setStudentNumber(studentNumer);
-            studentScore.setExamName(objects.get(0).toString());
-            studentScore.setExamId(examId);
-            studentScore.setSchoolId(schoolId);
-            studentScore.setGradeId(gradeList.get(0).getId());
-            studentScore.setGradeName(objects.get(3).toString());
-            studentScore.setClassId(classesList.get(0).getId());
-            studentScore.setClassName(objects.get(4).toString());
-            studentScore.setCreationBy(operatorId);
-            studentScore.setUpdateBy(operatorId);
+
             int i =1;
             for(ExamSubject subject:subjectList){
+                ExamStudentScore studentScore = new ExamStudentScore();
+                studentScore.setStudentId(infoList.get(0).getId());
+                studentScore.setStudentName(objects.get(1).toString());
+                studentScore.setStudentNumber(studentNumer);
+                studentScore.setExamName(objects.get(0).toString());
+                studentScore.setExamId(examId);
+                studentScore.setSchoolId(schoolId);
+                studentScore.setGradeId(gradeList.get(0).getId());
+                studentScore.setGradeName(objects.get(3).toString());
+                studentScore.setClassId(classesList.get(0).getId());
+                studentScore.setClassName(objects.get(4).toString());
+                studentScore.setCreationBy(operatorId);
+                studentScore.setUpdateBy(operatorId);
                 studentScore.setSubjectId(subject.getSubjectId());
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
@@ -736,8 +741,11 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             examStudentScoreMapper.insertAll(sucessList);
 
         }
-
-        return ApiResultUtils.SUCCESS();
+        ProcDto dto = new ProcDto();
+        dto.setFailNumber(failList.size());
+        dto.setFailList(failList);
+        dto.setSuccessNumber(sucessList.size());
+        return ApiResultUtils.SUCCESS(dto,null);
     }
 
 
