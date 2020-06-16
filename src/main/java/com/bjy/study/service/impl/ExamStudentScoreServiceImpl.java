@@ -348,8 +348,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
 
         // 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
-
-        return str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+       // String reg = "^[0-9]+(.[0-9]+)?$";
+        return  str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+        //return str.matches(reg);
 
     }
 
@@ -422,7 +423,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             }
 
             //处理数字有小数点
-            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf("."));
+            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
 
             ClassesExample classesExample = new ClassesExample();
 
@@ -461,26 +462,27 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 failList.add(objects);
                 continue;
             }
-            ExamStudentScore studentScore = new ExamStudentScore();
-            studentScore.setStudentId(infoList.get(0).getId());
-            studentScore.setStudentName(objects.get(1).toString());
-            studentScore.setStudentNumber(studentNumer);
-            studentScore.setExamName(objects.get(0).toString());
-            studentScore.setExamId(examId);
-            studentScore.setSchoolId(schoolId);
-            studentScore.setGradeId(gradeList.get(0).getId());
-            studentScore.setGradeName(objects.get(3).toString());
-            studentScore.setClassId(classesList.get(0).getId());
-            studentScore.setClassName(objects.get(4).toString());
-            studentScore.setCreationBy(operatorId);
-            studentScore.setUpdateBy(operatorId);
+
             int i =1;
             for(ExamSubject subject:subjectList){
+                ExamStudentScore studentScore = new ExamStudentScore();
+                studentScore.setStudentId(infoList.get(0).getId());
+                studentScore.setStudentName(objects.get(1).toString());
+                studentScore.setStudentNumber(studentNumer);
+                studentScore.setExamName(objects.get(0).toString());
+                studentScore.setExamId(examId);
+                studentScore.setSchoolId(schoolId);
+                studentScore.setGradeId(gradeList.get(0).getId());
+                studentScore.setGradeName(objects.get(3).toString());
+                studentScore.setClassId(classesList.get(0).getId());
+                studentScore.setClassName(objects.get(4).toString());
+                studentScore.setCreationBy(operatorId);
+                studentScore.setUpdateBy(operatorId);
                 studentScore.setSubjectId(subject.getSubjectId());
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString():objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")));
+                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")):objects.get(4+i).toString());
                 i=i+1;
                 sucessList.add(studentScore);
             }
@@ -657,7 +659,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             }
 
             //处理数字有小数点
-            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf("."));
+            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
 
             ClassesExample classesExample = new ClassesExample();
 
@@ -715,7 +717,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString():objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")));
+                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")):objects.get(4+i).toString());
                 i=i+1;
                 sucessList.add(studentScore);
             }
