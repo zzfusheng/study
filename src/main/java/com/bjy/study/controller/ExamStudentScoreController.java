@@ -6,6 +6,7 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.ExcelExport;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.dto.req.MessageExamReq;
+import com.bjy.study.dto.req.SendExamMessageReq;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.service.MessageService;
@@ -26,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.File;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -168,7 +170,7 @@ public class ExamStudentScoreController {
      */
     @RequestMapping("/sendMessage.json")
     @ResponseBody
-    public ApiResult sendMessage(@RequestBody MessageExamReq req) {
+    public ApiResult sendMessage(@RequestBody List<SendExamMessageReq> req) {
         //,HttpServletRequest request
 
         Long operatorId = LoginUtils.getCurrentUser().getId();
@@ -176,5 +178,19 @@ public class ExamStudentScoreController {
 
         return examStudentScoreService.sendExamMessage(req,operatorId);
     }
-    
+
+
+    @ResponseBody
+    @RequestMapping("messageList.json")
+    public ApiResult messageList(@RequestBody ExamStudentScoreListQueryReq req)
+    {
+        try {
+            return examStudentScoreService.messageList(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
 }
