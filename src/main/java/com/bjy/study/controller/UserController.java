@@ -26,6 +26,7 @@ import com.bjy.study.dto.req.MessageLogin;
 import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
 import com.bjy.study.dto.req.UserDeleteReq;
+import com.bjy.study.dto.req.UserQryReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.Menu;
@@ -307,9 +308,9 @@ public class UserController {
 	
 	
 	@PostMapping("/queryUsers")
-	public ApiResult queryUsers(){
+	public ApiResult queryUsers(@RequestBody UserQryReq req){
 		try {
-			return ApiResultUtils.SUCCESS(userService.queryUsers(),null);
+			return ApiResultUtils.SUCCESS(userService.queryUsers(req),null);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();

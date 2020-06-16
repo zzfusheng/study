@@ -6,6 +6,7 @@ import java.util.List;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
+import com.bjy.study.dto.req.UserQryReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
 import com.bjy.study.model.GradeClassMap;
@@ -34,7 +35,7 @@ public interface UserService {
 	/**
 	 * 系统设置 用户管理
 	 */
-	public Collection<UserRoleClassRsp> queryUsers();
+	public Collection<UserRoleClassRsp> queryUsers(UserQryReq req);
 	
 	/**
 	 * 查询用户所管理的班级

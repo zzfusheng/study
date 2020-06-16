@@ -23,6 +23,7 @@ import com.bjy.study.dao.RoleMenuMapper;
 import com.bjy.study.dao.UserDao;
 import com.bjy.study.dto.req.OpenAccountReq;
 import com.bjy.study.dto.req.PwdUpdateReq;
+import com.bjy.study.dto.req.UserQryReq;
 import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.req.UserRegistRoleDto;
 import com.bjy.study.dto.rsp.UserClassesRsp;
@@ -119,9 +120,9 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public Collection<UserRoleClassRsp> queryUsers() {
+	public Collection<UserRoleClassRsp> queryUsers(UserQryReq req) {
 		Map<Long,UserRoleClassRsp> result = new HashMap<>();
-		List<UserClassMap> qryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId());
+		List<UserClassMap> qryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId(),req.getName());
 		for(UserClassMap temp : qryList){
 			if(result.containsKey(temp.getId())){
 				result.get(temp.getId()).getClassNameList().add(temp.getClassName());

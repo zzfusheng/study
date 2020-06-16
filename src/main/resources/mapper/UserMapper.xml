@@ -72,6 +72,9 @@
 						u.is_del = 0
 					AND u.school_id =  ${schoolId}
 					AND uc.school_id =  ${schoolId}
+					<if test="name != null">
+						AND (u.`name` like concat(concat('%',#{name}),'%') or  u.account like  concat(concat('%',#{name}),'%'))
+					</if>
 				) t1
 			LEFT JOIN classes cl ON t1.class_id = cl.id) t2
 			LEFT JOIN role r on r.id = t2.role_id

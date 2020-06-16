@@ -18,9 +18,10 @@ public interface UserDao {
 	/**
 	 * 根据学校查询所有用户
 	 * @param schoolId
+	 * @param name 
 	 * @return
 	 */
-	List<UserClassMap> queryUsers(@Param("schoolId")Long schoolId);
+	List<UserClassMap> queryUsers(@Param("schoolId")Long schoolId, @Param("name")String name);
 	
 	/**
 	 * 查询登录用户的数据权限

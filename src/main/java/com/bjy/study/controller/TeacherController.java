@@ -226,10 +226,6 @@ public class TeacherController {
 	@ResponseBody
 	@PostMapping(value = {"imgUpload.json","imgUpload.m"})
     public ApiResult imgUpload(MultipartFile file, HttpServletRequest request){
-		String id = request.getParameter("id");
-		if(StringUtils.isEmpty(id)){
-			ApiResultUtils.ERROR(-1, "标识不能为空。", null);
-		}
 		if(file == null ){
 			ApiResultUtils.ERROR(-4, "文件不能为空。", null);
 		}
