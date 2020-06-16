@@ -24,6 +24,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.FileDTO;
+import com.bjy.study.common.FileVO;
 import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.dto.rsp.TeacherImageResult;
 import com.bjy.study.model.Teacher;
@@ -34,6 +36,7 @@ import com.bjy.study.util.ExcelException;
 import com.bjy.study.util.ExcelUtil;
 import com.bjy.study.util.FileUtils;
 import com.bjy.study.util.LoginUtils;
+import com.bjy.study.util.OSSPlugin;
 
 @RestController
 @RequestMapping("/teacher")
@@ -45,6 +48,9 @@ public class TeacherController {
 	
 	@Autowired
 	private TeacherService teacherService;
+	
+	@Autowired
+	private OSSPlugin ossPlugin;
 
 	@RequestMapping("/list")
 	public ApiResult queryList(@RequestBody TeacherQueryReq req){
@@ -165,20 +171,34 @@ public class TeacherController {
         	  //获取文件名
             String fileName = file.getOriginalFilename();
             //获取文件后缀名
-            String suffixName = fileName.substring(fileName.lastIndexOf("."));
+            String suffixName = fileName.substring(fileName.lastIndexOf(".")+1);
             if (file.getSize() / 1000 > 10000){//大小
             	failFiles.put(fileName, "图片大小超过10M");
             }else{
                 //判断上传文件格式
                 String fileType = file.getContentType();
                 if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
-                    //重新生成文件名
-                    String filePutName = UUID.randomUUID()+suffixName;
-                    if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
-                    	successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
-                    }else{
-                    	failFiles.put(fileName, "图片上传失败");
-                    }
+                	try {
+	                	FileDTO input = new FileDTO();
+	                    input.setName(fileName);
+	                    input.setExt(suffixName);
+	                    input.setStream(file.getInputStream());
+	                    String scene = "TEACHER_PHOTO_UPLOAD";
+	                    Map config = new HashMap<>();
+	                    config.put("endpoint", "https://oss-cn-beijing.aliyuncs.com");
+	                    config.put("bucketName", "bjy-ai-test");
+	                    config.put("picLocation", "test/");
+	                    config.put("accessKeyId", "LTAI4GAswUwtNFzZ1CtsrYik");
+	                    config.put("accessKeySecret", "qoB5cjkALup9s4tfS0saYqTilZDm4t");
+	                    FileVO fv = ossPlugin.upload(input,scene,config);
+						successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), fv.getUrl());
+					} catch (Exception e) {
+						// TODO 自动生成的 catch 块
+						e.printStackTrace();
+						failFiles.put(fileName, "图片上传失败");
+					}
+                	
+                	
                 }else{//图片格式不正确
                 	failFiles.put(fileName, "图片格式不正确");
                 }
@@ -202,29 +222,41 @@ public class TeacherController {
 		if(StringUtils.isEmpty(id)){
 			ApiResultUtils.ERROR(-1, "标识不能为空。", null);
 		}
+		if(file == null ){
+			ApiResultUtils.ERROR(-4, "文件不能为空。", null);
+		}
 		String resultUrl = "";
 		  //获取文件名
         String fileName = file.getOriginalFilename();
         //获取文件后缀名
-        String suffixName = fileName.substring(fileName.lastIndexOf("."));
+        String suffixName = fileName.substring(fileName.lastIndexOf(".")+1);
         if (file.getSize() / 1000 > 10000){//大小
-        	ApiResultUtils.ERROR(-1, "图片大小超过10M", null);
+        	return ApiResultUtils.ERROR(-1, "图片大小超过10M", null);
         }else{
             //判断上传文件格式
             String fileType = file.getContentType();
             if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
-                //重新生成文件名
-                String filePutName = UUID.randomUUID()+suffixName;
-                if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
-                	resultUrl = "photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
-                }else{
-                	ApiResultUtils.ERROR(-2, "图片上传失败", null);
-                }
+                try {
+                	FileDTO input = new FileDTO();
+                    input.setName(fileName);
+                    input.setExt(suffixName);
+                    input.setStream(file.getInputStream());
+                    String scene = "TEACHER_PHOTO_UPLOAD";
+                    Map config = new HashMap<>();
+                    config.put("endpoint", "https://oss-cn-beijing.aliyuncs.com");
+                    config.put("bucketName", "bjy-ai-test");
+                    config.put("picLocation", "test/");
+                    config.put("accessKeyId", "LTAI4GAswUwtNFzZ1CtsrYik");
+                    config.put("accessKeySecret", "qoB5cjkALup9s4tfS0saYqTilZDm4t");
+					FileVO fv = ossPlugin.upload(input,scene,config);
+					return ApiResultUtils.SUCCESS(fv,null);
+				} catch (Exception e) {
+					e.printStackTrace();
+					return ApiResultUtils.ERROR(-5, "图片上传失败", null);
+				}
             }else{//图片格式不正确
-            	ApiResultUtils.ERROR(-3, "图片格式不正确", null);
+            	return ApiResultUtils.ERROR(-3, "图片格式不正确", null);
             }
         }
-        
-		return ApiResultUtils.SUCCESS(resultUrl,null);
 	}
 }
