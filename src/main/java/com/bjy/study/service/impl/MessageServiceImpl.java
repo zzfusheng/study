@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import com.bjy.study.dto.req.*;
 import com.bjy.study.service.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.ClientProtocolException;
@@ -20,9 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
 import com.alibaba.fastjson.JSONObject;
-import com.bjy.study.dto.req.MessageReceiver;
-import com.bjy.study.dto.req.MessageReq;
-import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.model.MessageSystem;
 import com.bjy.study.util.HttpClientUtil;
 import com.bjy.study.util.LoginUtils;
@@ -41,6 +39,8 @@ public class MessageServiceImpl implements MessageService {
 	
 	@Autowired
 	private MessageSystemService messageSystemService;
+	@Autowired
+	private MessageExamService messageExamService;
 	
 	private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
@@ -178,6 +178,9 @@ public class MessageServiceImpl implements MessageService {
 		if(req.getType()==3){//操行
 			return  messageBehaviorService.list(req);
 		}
+		if(req.getType()==4){//成绩
+			return  messageExamService.list(req);
+		}
 		return null;
 	}
 
@@ -192,6 +195,29 @@ public class MessageServiceImpl implements MessageService {
 		}
 
 	}
+
+	@Override
+	public boolean sendExamMessageList(List<SendExamMessageReq> sendList) {
+		for(SendExamMessageReq req:sendList){
+			if(req.getType() == 0){
+				return false;
+			}
+			List<String> mobilesList = new ArrayList<>();
+			for(MessageReceiver receiver : req.getReceiver()){
+				mobilesList.add(receiver.getMobile());
+			}
+			if(send(req.getMsg(), mobilesList)){
+				//成功
+				messageExamService.log(req);
+				return true;
+			}else{
+				return false;
+			}
+
+		}
+		return  true;
+	}
+
 
 
 }

@@ -16,11 +16,12 @@ import com.bjy.study.common.ExcelExport;
 import com.bjy.study.common.FileDownLoad;
 import com.bjy.study.common.POIUtil;
 import com.bjy.study.dao.*;
-import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
+import com.bjy.study.dto.req.*;
 import com.bjy.study.dto.rsp.StudentExamResp;
 import com.bjy.study.dto.rsp.StudentScoreDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ExamStudentScoreService;
+import com.bjy.study.service.MessageService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -60,9 +61,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
     private ClassesMapper classesMapper;
     @Autowired
     private GradeMapper gradeMapper;
+    @Autowired
+    private MessageService messageService;
+    @Autowired
+    private ExamMapper examMapper;
 
-    
-    
+
     
     @Resource
     private RedisTemplate<String, Object> redisTemplate;
@@ -502,6 +506,98 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
 
         return null;
+    }
+
+    @Override
+    public ApiResult sendExamMessage(MessageExamReq req, Long operatorId) {
+	   Long schoolId= LoginUtils.getCurrentUser().getSchoolId();
+        if(null==schoolId){
+            return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
+        }
+	    if(null==req.getExamId()){
+            return ApiResultUtils.ERROR(1003003, "考试不能为空",null);
+        }
+        ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+        ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
+        criteria.andExamIdEqualTo(req.getExamId());
+        criteria.andIsDeleteEqualTo(0);
+        List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+        if(CollectionUtils.isEmpty(subjectList)){
+            return ApiResultUtils.ERROR(1003003, "考试学科为空",null);
+        }
+        ExamExample examExample = new ExamExample();
+        ExamExample.Criteria criteria2 = examExample.createCriteria();
+        criteria2.andIdEqualTo(req.getExamId());
+        criteria2.andIsDeleteEqualTo(0);
+        criteria2.andSchoolIdEqualTo(schoolId);
+        List<Exam> examList = examMapper.selectByExample(examExample);
+        if(CollectionUtils.isEmpty(examList)){
+            return ApiResultUtils.ERROR(1003003, "考试列表为空",null);
+        }
+        StudentInfoExample infoExample = new StudentInfoExample();
+        StudentInfoExample.Criteria criteria1 = infoExample.createCriteria();
+        criteria1.andSchoolIdEqualTo(schoolId);
+        if(null!=req.getClassId()){
+            criteria1.andClassIdEqualTo(req.getClassId());
+
+        }
+        if(null!=req.getGradeId()){
+
+            criteria1.andGradeIdEqualTo(req.getGradeId());
+        }
+        criteria1.andIsDeleteEqualTo(0);
+        List<StudentInfo> infoList= studentInfoMapper.selectByExample(infoExample);
+        if(CollectionUtils.isEmpty(infoList)){
+            return ApiResultUtils.ERROR(1003003, "学生为空",null);
+        }
+        Map<Long,String> telMap =  infoList.stream().collect(Collectors.toMap(e->e.getId(),e->e.getTelNumber()));
+
+
+        ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+        ExamStudentScoreExample.Criteria criteria4 = examStudentScoreExample.createCriteria();
+            criteria4.andExamIdEqualTo(req.getExamId());
+            criteria4.andSchoolIdEqualTo(schoolId);
+            criteria4.andIsDeleteEqualTo(0);
+            List<ExamStudentScore> studentScoreList = examStudentScoreMapper.selectByExample(examStudentScoreExample);
+        List<SendExamMessageReq> sendList=new ArrayList<>();
+            if(!CollectionUtils.isEmpty(studentScoreList)){
+                Map<Long,List<ExamStudentScore>> scoreMap= studentScoreList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+                for(Iterator ite = scoreMap.entrySet().iterator(); ite.hasNext();){
+                    Map.Entry entry = (Map.Entry) ite.next();
+                    List<ExamStudentScore> scoreList= (List<ExamStudentScore>) entry.getValue();
+                    ExamStudentScore score = scoreList.get(0);
+                    SendExamMessageReq sendMessageReq =new SendExamMessageReq();
+                    sendMessageReq.setType(4);//考试
+                    StringBuffer buffer = new StringBuffer(score.getStudentName()+"家长您好，您小孩在");
+                    buffer.append(examList.get(0).getExamYear()+examList.get(0).getTerm()+score.getExamName()+"考试中的成绩为");
+                    for(ExamStudentScore examStudentScore:scoreList){
+                        buffer.append(examStudentScore.getSubjectName()+examStudentScore.getStudentScore());
+                    }
+                    String msg = buffer.toString();
+                    List<MessageReceiver> receiverList=new ArrayList<>();
+                    MessageReceiver receiver = new MessageReceiver();
+                    receiver.setId(score.getStudentId());//学生id
+                    receiver.setName(score.getStudentName());//学生姓名
+                    receiver.setMobile(telMap.get(score.getStudentId()));
+                    receiver.setStudentNo(score.getStudentNumber());
+                    receiver.setClassesId(score.getClassId());
+                    receiver.setClassesName(score.getClassName());
+                    receiver.setGreadeId(score.getGradeId());
+                    receiver.setGreadeName(score.getGradeName());
+                    receiverList.add(receiver);
+                    sendMessageReq.setMsg(msg);
+                    sendMessageReq.setReceiver(receiverList);
+                    sendMessageReq.setExamId(req.getExamId());
+                    sendMessageReq.setExamName(req.getExamName());
+                    sendList.add(sendMessageReq);
+                }
+
+                if(CollectionUtils.isEmpty(sendList)){
+                    messageService.sendExamMessageList(sendList);
+                }
+
+            }
+        return ApiResultUtils.SUCCESS();
     }
 
 

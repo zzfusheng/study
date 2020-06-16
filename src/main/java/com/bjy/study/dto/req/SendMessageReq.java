@@ -9,7 +9,7 @@ import lombok.Data;
 @Data
 public class SendMessageReq {
 
-	private int type;// 1 教师短信  2 学生短信 3 操行短信
+	private int type;// 1 教师短信  2 学生短信 3 操行短信 4 成绩短信
 	
 	private List<MessageReceiver> receiver;
 	

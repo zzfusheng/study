@@ -28,4 +28,6 @@ public class MessageReq {
 	private Long classId;
 	
 	private String studentName;
+
+	private Long ExamId;
 }

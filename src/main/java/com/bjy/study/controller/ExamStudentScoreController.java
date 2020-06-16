@@ -5,8 +5,10 @@ import com.alibaba.fastjson.JSON;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.ExcelExport;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
+import com.bjy.study.dto.req.MessageExamReq;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.service.ExamStudentScoreService;
+import com.bjy.study.service.MessageService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -37,7 +39,7 @@ import java.util.UUID;
 public class ExamStudentScoreController {
 	@Autowired
 	private ExamStudentScoreService examStudentScoreService;
-	
+
     @ResponseBody
     @RequestMapping("add.json")
 	public ApiResult add(@RequestBody ExamStudentScore req)
@@ -138,6 +140,23 @@ public class ExamStudentScoreController {
 //        String procType = "1";
 
         return examStudentScoreService.proc(file, examId,operatorId,classId,gradeId,procType);
+    }
+
+
+
+    /**
+     * 成绩短信发送
+     *
+     */
+    @RequestMapping("/sendMessage.json")
+    @ResponseBody
+    public ApiResult sendMessage(@RequestBody MessageExamReq req) {
+        //,HttpServletRequest request
+
+        Long operatorId = LoginUtils.getCurrentUser().getId();
+
+
+        return examStudentScoreService.sendExamMessage(req,operatorId);
     }
     
 }
