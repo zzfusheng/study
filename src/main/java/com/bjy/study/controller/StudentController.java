@@ -40,8 +40,6 @@ public class StudentController {
 
     @Autowired
     StudentInfoService studentInfoService;
-    @Value("${picture.studentFile.path}")
-    private String url;
     @Value("${picture.endpoint}")
     private String endpoint;
     @Value("${picture.bucketName}")

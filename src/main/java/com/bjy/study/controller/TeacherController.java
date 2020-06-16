@@ -43,8 +43,6 @@ import com.bjy.study.util.OSSPlugin;
 @PropertySource(value = {"classpath:application.properties"})
 public class TeacherController {
 	
-	@Value("${picture.file.path}")
-	private String url;
 	@Value("${picture.endpoint}")
 	private String endpoint;
 	@Value("${picture.bucketName}")
