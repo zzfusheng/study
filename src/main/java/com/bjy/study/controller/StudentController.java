@@ -2,6 +2,8 @@ package com.bjy.study.controller;
 
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.common.FileDTO;
+import com.bjy.study.common.FileVO;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
@@ -12,6 +14,7 @@ import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.FileUtils;
 import com.bjy.study.util.LoginUtils;
+import com.bjy.study.util.OSSPlugin;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +42,19 @@ public class StudentController {
     StudentInfoService studentInfoService;
     @Value("${picture.studentFile.path}")
     private String url;
+    @Value("${picture.endpoint}")
+    private String endpoint;
+    @Value("${picture.bucketName}")
+    private String bucketName;
+    @Value("${picture.picLocation}")
+    private String picLocation;
+    @Value("${picture.accessKeyId}")
+    private String accessKeyId;
+    @Value("${picture.accessKeySecret}")
+    private String accessKeySecret;
+
+    @Autowired
+    private OSSPlugin ossPlugin;
     @ResponseBody
     @RequestMapping("add.json")
     public ApiResult add(@RequestBody StudentInfoDto req)
@@ -206,12 +222,23 @@ public class StudentController {
                 //判断上传文件格式
                 String fileType = file.getContentType();
                 if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
-                    //重新生成文件名
-                    String filePutName = UUID.randomUUID()+suffixName;
-                    if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
-                        System.out.println("新的路径:"+"student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
-                        successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), "student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName);
-                    }else{
+                    try {
+                        FileDTO input = new FileDTO();
+                        input.setName(fileName);
+                        input.setExt(suffixName);
+                        input.setStream(file.getInputStream());
+                        String scene = "STUDENT_PHOTO_UPLOAD";
+                        Map config = new HashMap<>();
+                        config.put("endpoint", endpoint);
+                        config.put("bucketName", bucketName);
+                        config.put("picLocation",picLocation);
+                        config.put("accessKeyId", accessKeyId);
+                        config.put("accessKeySecret", accessKeySecret);
+                        FileVO fv = ossPlugin.upload(input,scene,config);
+                        successFiles.put(fileName.substring(0,fileName.lastIndexOf(".")), fv.getUrl());
+                    } catch (Exception e) {
+                        // TODO 自动生成的 catch 块
+                        e.printStackTrace();
                         failFiles.put(fileName, "图片上传失败");
                     }
                 }else{//图片格式不正确
@@ -238,6 +265,9 @@ public class StudentController {
     @ResponseBody
     @RequestMapping(value = {"/imgUpload.json","imgUpload.m"})
     public ApiResult imgUpload(@RequestParam("file") MultipartFile file,@RequestParam("id") Long id){
+        if(file == null ){
+            ApiResultUtils.ERROR(-4, "文件不能为空。", null);
+        }
         String resultUrl = "";
         //获取文件名
         String fileName = file.getOriginalFilename();
@@ -249,21 +279,23 @@ public class StudentController {
             //判断上传文件格式
             String fileType = file.getContentType();
             if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
-                //重新生成文件名
-                String filePutName = UUID.randomUUID()+suffixName;
-                if (FileUtils.upload(file, url+"/"+LoginUtils.getCurrentUser().getSchoolId(), filePutName)) {
-                    resultUrl = "student/photo/"+LoginUtils.getCurrentUser().getSchoolId()+"/"+filePutName;
-                    StudentInfo req = new StudentInfo();
-                    req.setId(id);
-                    req.setPic(resultUrl);
-                    try {
-                        studentInfoService.updatePhoto(req);
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        ApiResultUtils.ERROR(-4, "头像数据更新失败", null);
-                    }
-                }else{
-                    ApiResultUtils.ERROR(-2, "图片上传失败", null);
+                try {
+                    FileDTO input = new FileDTO();
+                    input.setName(fileName);
+                    input.setExt(suffixName);
+                    input.setStream(file.getInputStream());
+                    String scene = "STUDENT_PHOTO_UPLOAD";
+                    Map config = new HashMap<>();
+                    config.put("endpoint", endpoint);
+                    config.put("bucketName", bucketName);
+                    config.put("picLocation",picLocation);
+                    config.put("accessKeyId", accessKeyId);
+                    config.put("accessKeySecret", accessKeySecret);
+                    FileVO fv = ossPlugin.upload(input,scene,config);
+                    return ApiResultUtils.SUCCESS(fv,null);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    return ApiResultUtils.ERROR(-5, "图片上传失败", null);
                 }
             }else{//图片格式不正确
                 ApiResultUtils.ERROR(-3, "图片格式不正确", null);
