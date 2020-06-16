@@ -314,7 +314,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 			}
 			//处理数字有小数点
-			String studentNumer=validateNumber(objects.get(3).toString())?objects.get(3).toString():objects.get(3).toString().substring(0,objects.get(3).toString().indexOf("."));
+			String studentNumer=validateNumber(objects.get(3).toString())?objects.get(3).toString().substring(0,objects.get(3).toString().indexOf(".")):objects.get(3).toString();
 			int i =studentInfoMapper.selectByNumber(studentNumer,schoolId);
 			if(i!=0){
 				//增量
@@ -401,9 +401,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			StudentInfo studentInfo = new StudentInfo();
 			studentInfo.setName(objects.get(0).toString());
 			studentInfo.setSex(objects.get(1).toString());
-			studentInfo.setStudentNo(validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")));
+			studentInfo.setStudentNo(validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString());
 			studentInfo.setStudentNumber(studentNumer);
-			studentInfo.setEducationStationNo(validateNumber(objects.get(4).toString())?objects.get(4).toString():objects.get(4).toString().substring(0,objects.get(4).toString().indexOf(".")));
+			studentInfo.setEducationStationNo(validateNumber(objects.get(4).toString())?objects.get(4).toString().substring(0,objects.get(4).toString().indexOf(".")):objects.get(4).toString());
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
 				Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
@@ -421,9 +421,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setCountyId(countyList.get(0).getId());
 			studentInfo.setAddressNow(objects.get(15).toString());
 			studentInfo.setHousehold(objects.get(16).toString());
-			studentInfo.setPostCode(validateNumber(objects.get(17).toString())?objects.get(17).toString():objects.get(17).toString().substring(0,objects.get(17).toString().indexOf(".")));
-			studentInfo.setTelNumber(validateNumber(objects.get(18).toString())?objects.get(18).toString():objects.get(18).toString().substring(0,objects.get(18).toString().indexOf(".")));
-			studentInfo.setExamNumber(validateNumber(objects.get(19).toString())?objects.get(19).toString():objects.get(19).toString().substring(0,objects.get(19).toString().indexOf(".")));
+			studentInfo.setPostCode(validateNumber(objects.get(17).toString())?objects.get(17).toString().substring(0,objects.get(17).toString().indexOf(".")):objects.get(17).toString());
+			studentInfo.setTelNumber(validateNumber(objects.get(18).toString())?objects.get(18).toString().substring(0,objects.get(18).toString().indexOf(".")):objects.get(18).toString());
+			studentInfo.setExamNumber(validateNumber(objects.get(19).toString())?objects.get(19).toString().substring(0,objects.get(19).toString().indexOf(".")):objects.get(19).toString());
 			studentInfo.setPinyin(objects.get(20).toString());
 			studentInfo.setSchoolId(schoolId);
 			studentInfo.setCreationBy(operatorId);
