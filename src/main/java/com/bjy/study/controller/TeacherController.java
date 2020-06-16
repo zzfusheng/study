@@ -164,7 +164,7 @@ public class TeacherController {
     public ApiResult imgImport(@RequestParam("files") MultipartFile[] files){
 		TeacherImageResult result = new TeacherImageResult();
 		System.out.println("上传的图片数："+files.length);
-		result.setTotal(files.length);
+		result.setTotal(files.length); 
 		Map<String,String> successFiles = new HashMap<>();
 		Map<String,String> failFiles = new HashMap<>();
         for (MultipartFile file : files) {    //循环保存文件
