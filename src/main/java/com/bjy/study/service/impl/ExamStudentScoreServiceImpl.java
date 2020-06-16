@@ -464,6 +464,20 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 continue;
             }
 
+            //增量
+            if(0==procType){
+                    ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+                    ExamStudentScoreExample.Criteria criteria4 =examStudentScoreExample.createCriteria();
+                    criteria4.andStudentIdEqualTo(infoList.get(0).getId());
+                    criteria4.andExamIdEqualTo(examId);
+                    criteria4.andIsDeleteEqualTo(0);
+                   if(!CollectionUtils.isEmpty(examStudentScoreMapper.selectByExample(examStudentScoreExample))){
+                       objects.add("该学生这次考试已有科目存在成绩");
+                       failList.add(objects);
+                   }
+
+
+            }
             int i =1;
             for(ExamSubject subject:subjectList){
                 ExamStudentScore studentScore = new ExamStudentScore();
