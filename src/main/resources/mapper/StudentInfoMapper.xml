@@ -733,7 +733,7 @@
 
 
 <select id="queryStudentList" resultType="com.bjy.study.dto.rsp.StudentListResp">
-  select id ,name , pinyin as pinYin,student_number as number, grade_id as gradeId, class_id as classId,sex as sex
+  select id ,name , pinyin as pinYin,student_number as number, grade_id as gradeId, class_id as classId,sex as sex,tel_number as tel
 from
   student_info
     where  school_id = #{record.schoolId,jdbcType=BIGINT}

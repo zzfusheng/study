@@ -55,4 +55,6 @@ public interface ExamStudentScoreService {
 			, String gradeId, String procType);
 
     ApiResult sendExamMessage(MessageExamReq req, Long operatorId);
+
+	ApiResult procAll(MultipartFile file, String examId, Long operatorId);
 }

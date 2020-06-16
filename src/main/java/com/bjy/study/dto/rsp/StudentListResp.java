@@ -12,6 +12,16 @@ public class StudentListResp implements Serializable {
     private Long classId;
     private String className;
 
+    public String getTel() {
+        return tel;
+    }
+
+    public void setTel(String tel) {
+        this.tel = tel;
+    }
+
+    private  String tel;
+
     public String getSex() {
         return sex;
     }

@@ -600,5 +600,143 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         return ApiResultUtils.SUCCESS();
     }
 
+    @Override
+    public ApiResult procAll(MultipartFile file, String examIdTemp, Long operatorId) {
+        log.info("queryList with params={},operatorId={}", examIdTemp, operatorId);
+        Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+        if(null==schoolId){
+            return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
+        }
+        if(StringUtils.isBlank(examIdTemp)){
+            return ApiResultUtils.ERROR(1003003, "考试为空",null);
+        }
+        Long examId =Long.valueOf(examIdTemp);
+        ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+        ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
+        criteria.andExamIdEqualTo(examId);
+        criteria.andIsDeleteEqualTo(0);
+        List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+        if(CollectionUtils.isEmpty(subjectList)){
+            return ApiResultUtils.ERROR(1003003, "考试学科为空",null);
+        }
+        //判断是否算分数。false为分数制
+        boolean type = subjectList.stream().anyMatch(it->it.getScoreType()==1);
+        List<String> headerList=new ArrayList<>();
+        headerList.add("考试名称");
+        headerList.add("姓名");
+        headerList.add("学号");
+        headerList.add("年级");
+        headerList.add("班级");
+
+        for(ExamSubject subject:subjectList){
+            headerList.add(subject.getSubjectName());
+        }
+        String[] headers=headerList.toArray(new String[headerList.size()]);
+        POIUtil resovler = new POIUtil(file, headers);
+        int subjectNum = subjectList.size();
+        // 1.校验头部信息
+        if (!resovler.validateHeader()) {
+            return ApiResultUtils.ERROR(1003003, "头部异常",null);
+        }
+
+        // 2.校验导入数据
+        List<List<Object>> bodyDatas = resovler.getBodyData();
+
+        if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
+            return ApiResultUtils.ERROR(1003003, "数据不存在或者超出5000限制",null);
+        }
+        List<ExamStudentScore> sucessList = new ArrayList<>();
+        List<Object> failList = new ArrayList<>();
+        for (List<Object> objects : bodyDatas) {
+            if(StringUtils.isBlank(objects.get(0).toString())||StringUtils.isBlank(objects.get(1).toString())||StringUtils.isBlank(objects.get(2).toString())
+                    ||StringUtils.isBlank(objects.get(3).toString())||StringUtils.isBlank(objects.get(4).toString())){
+                objects.add("必填字段为空");
+                failList.add(objects);
+                continue;
+
+            }
+
+            //处理数字有小数点
+            String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString():objects.get(2).toString().substring(0,objects.get(2).toString().indexOf("."));
+
+            ClassesExample classesExample = new ClassesExample();
+
+            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
+            criteria1.andClassNameEqualTo(objects.get(4).toString());
+            criteria1.andSchoolIdEqualTo(schoolId);
+            List<Classes> classesList=classesMapper.selectByExample(classesExample);
+            if(CollectionUtils.isEmpty(classesList)){
+                objects.add("该班级不存在");
+                failList.add(objects);
+                continue;
+            }
+
+            GradeExample gradeExample = new GradeExample();
+
+            GradeExample.Criteria criteria2 = gradeExample.createCriteria();
+            criteria2.andGradeNameEqualTo(objects.get(3).toString());
+            criteria2.andSchoolIdEqualTo(schoolId);
+            List<Grade> gradeList = gradeMapper.selectByExample(gradeExample);
+
+            if(CollectionUtils.isEmpty(gradeList)){
+                objects.add("该年级不存在");
+                failList.add(objects);
+                continue;
+            }
+
+            StudentInfoExample studentInfoExample = new StudentInfoExample();
+            StudentInfoExample.Criteria criteria3 = studentInfoExample.createCriteria();
+            criteria3.andNameEqualTo(objects.get(1).toString());
+            criteria3.andSchoolIdEqualTo(schoolId);
+            criteria3.andStudentNumberEqualTo(studentNumer);
+            criteria3.andIsDeleteEqualTo(0);
+            List<StudentInfo> infoList =  studentInfoMapper.selectByExample(studentInfoExample);
+            if(CollectionUtils.isEmpty(infoList)){
+                objects.add("该学生不存在");
+                failList.add(objects);
+                continue;
+            }
+            ExamStudentScore studentScore = new ExamStudentScore();
+            studentScore.setStudentId(infoList.get(0).getId());
+            studentScore.setStudentName(objects.get(1).toString());
+            studentScore.setStudentNumber(studentNumer);
+            studentScore.setExamName(objects.get(0).toString());
+            studentScore.setExamId(examId);
+            studentScore.setSchoolId(schoolId);
+            studentScore.setGradeId(gradeList.get(0).getId());
+            studentScore.setGradeName(objects.get(3).toString());
+            studentScore.setClassId(classesList.get(0).getId());
+            studentScore.setClassName(objects.get(4).toString());
+            studentScore.setCreationBy(operatorId);
+            studentScore.setUpdateBy(operatorId);
+            int i =1;
+            for(ExamSubject subject:subjectList){
+                studentScore.setSubjectId(subject.getSubjectId());
+                studentScore.setSubjectName(subject.getSubjectName());
+                studentScore.setSubjectScore(subject.getSubjectScore());
+                studentScore.setScoreType(subject.getScoreType());
+                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString():objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")));
+                i=i+1;
+                sucessList.add(studentScore);
+            }
+
+
+
+        }
+
+            ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+            ExamStudentScoreExample.Criteria criteria1 = examStudentScoreExample.createCriteria();
+            criteria1.andExamIdEqualTo(examId);
+            ExamStudentScore examStudentScore = new ExamStudentScore();
+            examStudentScore.setIsDelete(1);
+            examStudentScoreMapper.updateByExampleSelective(examStudentScore,examStudentScoreExample);
+        if(!CollectionUtils.isEmpty(sucessList)){
+            examStudentScoreMapper.insertAll(sucessList);
+
+        }
+
+        return ApiResultUtils.SUCCESS();
+    }
+
 
 }

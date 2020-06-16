@@ -143,6 +143,24 @@ public class ExamStudentScoreController {
     }
 
 
+    /**
+     * 信息导入
+     *
+     */
+    @RequestMapping("/uploadAllExam.json")
+    @ResponseBody
+    public ApiResult uploadAllExam(@RequestParam(value = "file",required = true) MultipartFile file,HttpServletRequest request) {
+        //,HttpServletRequest request
+
+        Long operatorId = LoginUtils.getCurrentUser().getId();
+
+        String examId= request.getParameter("examId");
+
+
+
+        return examStudentScoreService.procAll(file, examId,operatorId);
+    }
+
 
     /**
      * 成绩短信发送
