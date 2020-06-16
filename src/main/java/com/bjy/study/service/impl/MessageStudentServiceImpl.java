@@ -74,7 +74,7 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 			list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
 
 		}
-		return messageStudentMapper.selectByExample(example);
+		return list;
 	}
 
 }
