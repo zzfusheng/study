@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import javax.annotation.Resource;
@@ -345,10 +346,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             return false;
 
         }
-
+       // Pattern pattern = Pattern.compile("^\\d+$|-\\d+$"); //整数
+        Pattern pattern = 	Pattern.compile("\\d+\\.\\d+$|-\\d+\\.\\d+$"); //小数
         // 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
        // String reg = "^[0-9]+(.[0-9]+)?$";
-        return  str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+       // return  str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+        return pattern.matcher(str).matches();
         //return str.matches(reg);
 
     }

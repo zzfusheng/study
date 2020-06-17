@@ -16,6 +16,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -66,6 +67,11 @@ public class MessageBehaviorServiceImpl implements MessageBehaviorService {
         example.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
         example.setLimitEnd(req.getPageDto().getPageSize());
         example.setOrderByClause(" send_time desc ");
-        return messageBehaviorMapper.selectByExample(example);
+     List<MessageBehavior>  list= messageBehaviorMapper.selectByExample(example);
+        if(!CollectionUtils.isEmpty(list)){
+            list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
+
+        }
+        return list;
     }
 }
