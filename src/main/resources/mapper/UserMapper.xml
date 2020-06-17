@@ -70,6 +70,7 @@
 					LEFT JOIN user_classes uc ON u.id = uc.user_id
 					WHERE
 						u.is_del = 0
+					AND uc.is_gradu = 0
 					AND u.school_id =  ${schoolId}
 					AND uc.school_id =  ${schoolId}
 					<if test="name != null">
