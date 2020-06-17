@@ -427,19 +427,6 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             //处理数字有小数点
             String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
 
-            ClassesExample classesExample = new ClassesExample();
-
-            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
-            criteria1.andClassNameEqualTo(objects.get(4).toString());
-            criteria1.andSchoolIdEqualTo(schoolId);
-            criteria1.andIsGraduEqualTo(0);
-            List<Classes> classesList=classesMapper.selectByExample(classesExample);
-            if(CollectionUtils.isEmpty(classesList)){
-                objects.add("该班级不存在");
-                failList.add(objects);
-                continue;
-            }
-
             GradeExample gradeExample = new GradeExample();
 
             GradeExample.Criteria criteria2 = gradeExample.createCriteria();
@@ -452,6 +439,22 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 failList.add(objects);
                 continue;
             }
+
+            ClassesExample classesExample = new ClassesExample();
+
+            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
+            criteria1.andClassNameEqualTo(objects.get(4).toString());
+            criteria1.andSchoolIdEqualTo(schoolId);
+            criteria1.andIsGraduEqualTo(0);
+            criteria1.andGradeIdEqualTo(gradeList.get(0).getId());
+            List<Classes> classesList=classesMapper.selectByExample(classesExample);
+            if(CollectionUtils.isEmpty(classesList)){
+                objects.add("该班级不存在");
+                failList.add(objects);
+                continue;
+            }
+
+
 
             StudentInfoExample studentInfoExample = new StudentInfoExample();
             StudentInfoExample.Criteria criteria3 = studentInfoExample.createCriteria();
@@ -602,19 +605,6 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             //处理数字有小数点
             String studentNumer =validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
 
-            ClassesExample classesExample = new ClassesExample();
-
-            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
-            criteria1.andClassNameEqualTo(objects.get(4).toString());
-            criteria1.andSchoolIdEqualTo(schoolId);
-            criteria1.andIsGraduEqualTo(0);
-            List<Classes> classesList=classesMapper.selectByExample(classesExample);
-            if(CollectionUtils.isEmpty(classesList)){
-                objects.add("该班级不存在");
-                failList.add(objects);
-                continue;
-            }
-
             GradeExample gradeExample = new GradeExample();
 
             GradeExample.Criteria criteria2 = gradeExample.createCriteria();
@@ -627,6 +617,21 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 failList.add(objects);
                 continue;
             }
+
+            ClassesExample classesExample = new ClassesExample();
+
+            ClassesExample.Criteria criteria1 = classesExample.createCriteria();
+            criteria1.andClassNameEqualTo(objects.get(4).toString());
+            criteria1.andSchoolIdEqualTo(schoolId);
+            criteria1.andIsGraduEqualTo(0);
+            criteria1.andGradeIdEqualTo(gradeList.get(0).getId());
+            List<Classes> classesList=classesMapper.selectByExample(classesExample);
+            if(CollectionUtils.isEmpty(classesList)){
+                objects.add("该班级不存在");
+                failList.add(objects);
+                continue;
+            }
+
 
             StudentInfoExample studentInfoExample = new StudentInfoExample();
             StudentInfoExample.Criteria criteria3 = studentInfoExample.createCriteria();

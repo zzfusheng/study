@@ -351,20 +351,6 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				}
 
 			}
-
-			ClassesExample classesExample = new ClassesExample();
-
-			ClassesExample.Criteria criteria = classesExample.createCriteria();
-			criteria.andClassNameEqualTo(objects.get(8).toString());
-			criteria.andSchoolIdEqualTo(schoolId);
-			criteria.andIsGraduEqualTo(0);
-			List<Classes> classesList=classesMapper.selectByExample(classesExample);
-			if(CollectionUtils.isEmpty(classesList)){
-				objects.add("该班级不存在");
-				failList.add(objects);
-				continue;
-			}
-
 			GradeExample gradeExample = new GradeExample();
 
 			GradeExample.Criteria criteria1 = gradeExample.createCriteria();
@@ -377,6 +363,22 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				failList.add(objects);
 				continue;
 			}
+
+			ClassesExample classesExample = new ClassesExample();
+
+			ClassesExample.Criteria criteria = classesExample.createCriteria();
+			criteria.andClassNameEqualTo(objects.get(8).toString());
+			criteria.andSchoolIdEqualTo(schoolId);
+			criteria.andIsGraduEqualTo(0);
+			criteria.andGradeIdEqualTo(gradeList.get(0).getId());
+			List<Classes> classesList=classesMapper.selectByExample(classesExample);
+			if(CollectionUtils.isEmpty(classesList)){
+				objects.add("该班级不存在");
+				failList.add(objects);
+				continue;
+			}
+
+
 
 			ProvinceExample provinceExample = new ProvinceExample();
 
