@@ -3,6 +3,7 @@ package com.bjy.study.service.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageStudentExample;
 import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.util.LoginUtils;
+import org.springframework.util.CollectionUtils;
 
 @Service
 public class MessageStudentServiceImpl implements MessageStudentService {
@@ -67,7 +69,12 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 		example.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
 		example.setLimitEnd(req.getPageDto().getPageSize());
 		example.setOrderByClause(" send_time desc ");
-		return messageStudentMapper.selectByExample(example);
+		List<MessageStudent> list = messageStudentMapper.selectByExample(example);
+		if(!CollectionUtils.isEmpty(list)){
+			list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
+
+		}
+		return list;
 	}
 
 }
