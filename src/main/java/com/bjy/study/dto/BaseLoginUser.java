@@ -24,6 +24,8 @@ public class BaseLoginUser implements Serializable{
 	
 	private String roleName;//当前角色
 	
+	private List<Menu> fullMenuList;//全量菜单
+	
 	private List<Menu> menuList;//用户当前菜单权限
 	
 	private GradeClassesDto gradeClassDto;//当前角色的年级及班级权限

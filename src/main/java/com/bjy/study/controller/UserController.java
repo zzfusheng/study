@@ -343,6 +343,9 @@ public class UserController {
 		loginUser.setAccount(qryUser.getAccount());
 		loginUser.setName(qryUser.getName());
 		
+		//设置全量菜单
+		loginUser.setFullMenuList(menuService.queryList());
+		
 		//角色/年级/班级权限
 		UserClasses userClasses = new UserClasses();
 		userClasses.setSchoolId(loginUser.getSchoolId());
