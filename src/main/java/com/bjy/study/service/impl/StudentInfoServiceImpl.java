@@ -357,6 +357,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			ClassesExample.Criteria criteria = classesExample.createCriteria();
 			criteria.andClassNameEqualTo(objects.get(8).toString());
 			criteria.andSchoolIdEqualTo(schoolId);
+			criteria.andIsGraduEqualTo(0);
 			List<Classes> classesList=classesMapper.selectByExample(classesExample);
 			if(CollectionUtils.isEmpty(classesList)){
 				objects.add("该班级不存在");
