@@ -748,7 +748,7 @@ from
   <if test="record.gradeId != null and record.gradeId != ' '" >
     and  grade_id = #{record.gradeId,jdbcType=BIGINT}
   </if>
-  <if test="record.studentQuery != null  and record.studentQuery != ' '" >
+  <if test="record.studentQuery != null" >
     and  name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
     or student_number = #{record.studentQuery,jdbcType=VARCHAR}
     or pinyin  = #{record.studentQuery,jdbcType=VARCHAR}
