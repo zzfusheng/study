@@ -432,6 +432,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             ClassesExample.Criteria criteria1 = classesExample.createCriteria();
             criteria1.andClassNameEqualTo(objects.get(4).toString());
             criteria1.andSchoolIdEqualTo(schoolId);
+            criteria1.andIsGraduEqualTo(0);
             List<Classes> classesList=classesMapper.selectByExample(classesExample);
             if(CollectionUtils.isEmpty(classesList)){
                 objects.add("该班级不存在");
@@ -606,6 +607,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             ClassesExample.Criteria criteria1 = classesExample.createCriteria();
             criteria1.andClassNameEqualTo(objects.get(4).toString());
             criteria1.andSchoolIdEqualTo(schoolId);
+            criteria1.andIsGraduEqualTo(0);
             List<Classes> classesList=classesMapper.selectByExample(classesExample);
             if(CollectionUtils.isEmpty(classesList)){
                 objects.add("该班级不存在");
