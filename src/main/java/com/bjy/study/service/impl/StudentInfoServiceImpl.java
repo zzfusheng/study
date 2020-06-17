@@ -113,9 +113,19 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		studentInfo.setUpdateBy(operatorId);
 		int i =studentInfoMapper.updateByPrimaryKeySelective(studentInfo);
 		if(!CollectionUtils.isEmpty(req.getParents())){
-			for (Parent parent:req.getParents()){
-				parentMapper.updateByPrimaryKeySelective(parent);
+			ParentExample parentExample = new ParentExample();
+			ParentExample.Criteria criteria = parentExample.createCriteria();
+			criteria.andStudentIdEqualTo(req.getId());
+			Parent parent =new Parent();
+			parent.setIsDelete(1);
+			parent.setUpdateBy(operatorId);
+			parentMapper.updateByExampleSelective(parent,parentExample);
+			for(Parent parent1:req.getParents()){
+				parent1.setStudentId(req.getId());
+				parent1.setUpdateBy(operatorId);
+				parent1.setCreationBy(operatorId);
 			}
+				parentMapper.insertAll(req.getParents());
 		}
         return i;
 	}
