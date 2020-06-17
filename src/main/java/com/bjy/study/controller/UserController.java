@@ -167,7 +167,7 @@ public class UserController {
 			cname.setPath("/");
 			response.addCookie(cname);
 			return ApiResultUtils.SUCCESS(loginUser,null);
-		} catch (Exception e) {
+		} catch (Exception e) { 
 			e.printStackTrace();
 			return ApiResultUtils.ERROR(-1, "登录失败！",null);
 		}
