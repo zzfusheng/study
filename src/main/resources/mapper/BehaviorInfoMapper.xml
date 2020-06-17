@@ -586,6 +586,8 @@
     <include refid="Base_Column_List" />
     from behavior_info
     where  school_id = #{record.schoolId,jdbcType=BIGINT}
+    and
+    is_delete=0
     <if test="record.classId != null" >
       and  class_id = #{record.classId,jdbcType=BIGINT}
     </if>
@@ -597,8 +599,7 @@
       or student_pinyin = #{record.studentQuery,jdbcType=VARCHAR}
       or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
     </if>
-    and
-    is_delete=0
+
 
   </select>
 
