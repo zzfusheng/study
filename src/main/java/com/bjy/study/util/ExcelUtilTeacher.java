@@ -216,7 +216,7 @@ public class ExcelUtilTeacher  {
      * @return                      ：List
      * @throws ExcelException
      */
-    public static <T>  Map<String, List<T>>  excelToList(
+    public static <T>  List<T>  excelToList(
             InputStream in,
             String sheetName,
             Class<T> entityClass,
@@ -225,13 +225,9 @@ public class ExcelUtilTeacher  {
             int startRow
             ) throws ExcelException{
 
-    	Map<String, List<T>> resultMap = new HashMap<>();
         //定义要返回的list  
         List<T> resultList=new ArrayList<T>();
-        List<T> failList=new ArrayList<T>();
         
-        resultMap.put("success", resultList);
-        resultMap.put("fail", failList);
         
         try {
 
@@ -365,11 +361,7 @@ public class ExcelUtilTeacher  {
                     //给对象赋值  
                     setFieldValueByName(enNormalName, content, entity);
                 }
-                if( j == 0){
-                	resultList.add(entity);
-                }else{
-                	failList.add(entity);
-                }
+                resultList.add(entity);
             }
         } catch(Exception e){
             e.printStackTrace();
@@ -383,7 +375,7 @@ public class ExcelUtilTeacher  {
                 throw new ExcelException("导入Excel失败");
             }
         }
-        return resultMap;
+        return resultList;
     }
 
 
@@ -615,7 +607,7 @@ public class ExcelUtilTeacher  {
      * @return                      ：List
      * @throws ExcelException
      */
-    public static <T>  Map<String, List<T>>  excelXlsxToList(
+    public static <T>  List<T>  excelXlsxToList(
             InputStream in,
             String sheetName,
             Class<T> entityClass,
@@ -624,15 +616,9 @@ public class ExcelUtilTeacher  {
             int startRow
             ) throws ExcelException{
 
-    	Map<String, List<T>> resultMap = new HashMap<>();
-    	
         //定义要返回的list  
         List<T> resultList=new ArrayList<T>();
-        List<T> failList=new ArrayList<T>();
         
-        resultMap.put("success", resultList);
-        resultMap.put("fail", failList);
-
         try {
 
             //根据Excel数据源创建WorkBook  
@@ -729,7 +715,6 @@ public class ExcelUtilTeacher  {
                 //新建要转换的对象  
                 T entity=entityClass.newInstance();
                 
-                boolean flag = false;
                 //给对象中的字段赋值  
                 for(Entry<String, String> entry : fieldMap.entrySet()){
                     //获取中文字段名  
@@ -738,11 +723,10 @@ public class ExcelUtilTeacher  {
                     String enNormalName=entry.getValue();
                     //根据中文字段名获取列号  
                     int col=colMap.get(cnNormalName);
-                    
-                    //判断单元格是否为空
+
+			        //判断单元格是否为空
                     if(sheet.getRow(i).getCell(col) == null || sheet.getRow(i).getCell(col).getCellType() == XSSFCell.CELL_TYPE_BLANK
                     		|| StringUtils.isEmpty(( sheet.getRow(i).getCell(col)+"").trim()) ){
-                    	flag = true;
                     	Field field=getFieldByName(enNormalName, entity.getClass());
                     	field.setAccessible(true);
                     	field.set(entity, "");
@@ -777,12 +761,7 @@ public class ExcelUtilTeacher  {
                         	setFieldValueByName(enNormalName, content, entity);
                     }
                 }
-                //添加
-                if(flag){
-                	failList.add(entity);
-                }else{
-                	resultList.add(entity);
-                }
+                resultList.add(entity);
             }
         } catch(Exception e){
             e.printStackTrace();
@@ -796,7 +775,7 @@ public class ExcelUtilTeacher  {
                 throw new ExcelException("导入Excel失败");
             }
         }
-        return resultMap;
+        return resultList;
     }
 
 }

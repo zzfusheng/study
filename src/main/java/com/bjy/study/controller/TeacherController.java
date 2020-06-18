@@ -26,6 +26,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
+import com.bjy.study.common.StringUtil;
 import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.dto.rsp.TeacherImageResult;
 import com.bjy.study.model.Teacher;
@@ -137,7 +138,7 @@ public class TeacherController {
 		fieldMap.put("科室名称", "deptmentName");	
 		fieldMap.put("联系电话", "phone");	
 		
-		Map<String,List<Teacher>> excelResult = null;
+		List<Teacher> excelResult = null;
 		try {
 			if("xls".equals(extName)){
 				excelResult = ExcelUtilTeacher.excelToList(file.getInputStream(), "Sheet1", Teacher.class, fieldMap, null,1);
@@ -151,31 +152,82 @@ public class TeacherController {
 			e.printStackTrace();
 			return ApiResultUtils.ERROR(-1, "excel内容解析错误，请检查导入文件内容！",null);
 		} 
-		try {
-			if(excelResult.get("success") != null && excelResult.get("success").size()>0) teacherService.insertBatch(excelResult.get("success"));
-			Map<String,Object> result=  new HashMap<>();
-			//数量
-			result.put("SUCCESS", excelResult.get("success") != null ?  excelResult.get("success").size() : 0);
-			result.put("FAIL", excelResult.get("fail") != null ?  excelResult.get("fail").size() : 0);
-			//失败数据
-			result.put("list", excelResult.get("fail"));
-			return ApiResultUtils.SUCCESS(result, null);
-		} catch (Exception e) {
-			e.printStackTrace();
-			Map<String,Object> result=  new HashMap<>();
-			//数量
-			int suNum = excelResult.get("success") != null ? excelResult.get("success").size() : 0;
-			int failNum = excelResult.get("fail") != null ?  excelResult.get("fail").size() : 0;
-			result.put("FAIL", (suNum + failNum));
-			result.put("SUCCESS", 0);
-			//数据
-			List<Teacher> failList = new ArrayList<>() ;
-			if(excelResult.get("fail") != null && excelResult.get("fail").size() > 0 )failList.addAll(excelResult.get("fail"));
-			if(excelResult.get("success") != null && excelResult.get("success").size() > 0 )failList.addAll(excelResult.get("success"));
-			result.put("list", failList);
-			return ApiResultUtils.SUCCESS(result, null);
+		
+		//校验数据
+		if(excelResult != null && excelResult.size() > 0){
+			List<Teacher> success = new ArrayList<>();
+			List<List<Object>> failList = new ArrayList<>();
+			boolean flag;
+			for(Teacher temp : excelResult){
+				flag = true;
+				temp.setImportMsg("");
+				if(temp.getName() == null || StringUtils.isEmpty(temp.getName())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "姓名不能为空;");
+				}
+				if(temp.getUserCode()  == null || StringUtils.isEmpty(temp.getUserCode())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "员工工号不能为空;");
+				}
+				if(temp.getGender()  == null || StringUtils.isEmpty(temp.getGender())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "员工性别不能为空;");
+				}
+				if(temp.getNation()  == null || StringUtils.isEmpty(temp.getNation())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "员工民族不能为空;");
+				}
+				if(temp.getMarriage()  == null || StringUtils.isEmpty(temp.getMarriage())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "婚姻状况不能为空;");
+				}
+				if(temp.getDeptmentName()  == null || StringUtils.isEmpty(temp.getDeptmentName())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "科室不能为空;");
+				}
+				if(temp.getPhone()  == null || StringUtils.isEmpty(temp.getPhone())){
+					flag = false;
+					temp.setImportMsg(temp.getImportMsg() + "员工联系电话不能为空;");
+				}
+				if(flag){
+					success.add(temp);
+				}else{
+					List<Object> objList =new ArrayList<>();
+					objList.add(temp.getName());
+					objList.add(temp.getUserCode());
+					objList.add(temp.getGender());
+					objList.add(temp.getNation());
+					objList.add(temp.getMarriage());
+					objList.add(temp.getDeptmentName());
+					objList.add(temp.getPhone());
+					objList.add(temp.getImportMsg());
+					failList.add(objList);
+				}
+			}
+			if(success.size() > 0 ){
+				try {
+					teacherService.insertBatch(success);
+					Map<String,Object> result = new HashMap<>();
+					result.put("SUCCESS", success.size());
+					result.put("FAIL", failList.size());
+					result.put("list", failList);
+					return ApiResultUtils.SUCCESS(result, null);
+				} catch (Exception e) {
+					e.printStackTrace();
+					return ApiResultUtils.ERROR(-1, "excel数据导入报错，请联系管理员",null);
+				}
+			}else{
+				Map<String,Object> result = new HashMap<>();
+				result.put("SUCCESS", 0);
+				result.put("FAIL", failList.size());
+				result.put("list", failList);
+				return ApiResultUtils.SUCCESS(result, null);
+			}
+		}else{
+			return ApiResultUtils.ERROR(-1, "excel数据内容为空",null);
 		}
 	}
+	
 	
 	
 	@ResponseBody
