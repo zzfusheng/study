@@ -148,7 +148,7 @@ public class POIUtil {
         for (int i = HEAD_ROW + 1; i < physicalNumberOfRows; i++) {
             List<Object> rowData = ExcelUtil.getRowDatas(sheet, i, headerData.size());
             if (CollectionUtils.isNotEmpty(rowData)) {
-                rowData.add(i);// 行号
+                //rowData.add(i);// 行号
                 objectList.add(rowData);
             }
         }

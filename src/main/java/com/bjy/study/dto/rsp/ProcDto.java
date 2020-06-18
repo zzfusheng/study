@@ -33,4 +33,15 @@ public class ProcDto implements Serializable {
     private int successNumber;
 
     private List<Object> failList;
-}
+
+    public List<String> getHeaderList() {
+        return headerList;
+    }
+
+    public void setHeaderList(List<String> headerList) {
+        this.headerList = headerList;
+    }
+
+    //考试导入表头
+    private  List<String> headerList;
+ }

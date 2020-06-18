@@ -479,6 +479,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                    if(!CollectionUtils.isEmpty(examStudentScoreMapper.selectByExample(examStudentScoreExample))){
                        objects.add("该学生这次考试已有科目存在成绩");
                        failList.add(objects);
+                       continue;
                    }
 
 
@@ -530,6 +531,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         dto.setFailNumber(failList.size());
         dto.setFailList(failList);
         dto.setSuccessNumber(sucessList.size());
+        dto.setHeaderList(headerList);
         return ApiResultUtils.SUCCESS(dto,null);
     }
 
@@ -688,6 +690,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         dto.setFailNumber(failList.size());
         dto.setFailList(failList);
         dto.setSuccessNumber(sucessList.size());
+        dto.setHeaderList(headerList);
         return ApiResultUtils.SUCCESS(dto,null);
     }
 
