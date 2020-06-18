@@ -34,6 +34,7 @@ import com.bjy.study.util.ApiResultUtils;
 import org.springframework.beans.factory.annotation.Value;
 import com.bjy.study.util.ExcelException;
 import com.bjy.study.util.ExcelUtil;
+import com.bjy.study.util.ExcelUtilTeacher;
 import com.bjy.study.util.FileUtils;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.OSSPlugin;
@@ -113,7 +114,7 @@ public class TeacherController {
 	
 	@ResponseBody
     @RequestMapping(value = {"importExcel.json","importExcel.m"})
-    public ApiResult importExcel(@RequestParam("file") MultipartFile file){
+    public ApiResult importExcel(MultipartFile file){
 		if(file.isEmpty())
     	{
     		return ApiResultUtils.ERROR(-1, "excel参数为空！",null);
@@ -136,12 +137,12 @@ public class TeacherController {
 		fieldMap.put("科室名称", "deptmentName");	
 		fieldMap.put("联系电话", "phone");	
 		
-		List<Teacher> list = null ;
+		Map<String,List<Teacher>> excelResult = null;
 		try {
 			if("xls".equals(extName)){
-				list = ExcelUtil.excelToList(file.getInputStream(), "Sheet1", Teacher.class, fieldMap, null,1);
+				excelResult = ExcelUtilTeacher.excelToList(file.getInputStream(), "Sheet1", Teacher.class, fieldMap, null,1);
 			}else if("xlsx".equals(extName)){
-				list = ExcelUtil.excelXlsxToList(file.getInputStream(), "Sheet1", Teacher.class, fieldMap, null,1);
+				excelResult = ExcelUtilTeacher.excelXlsxToList(file.getInputStream(), "Sheet1", Teacher.class, fieldMap, null,1);
 			}else{
 				return ApiResultUtils.ERROR(-1, "请导入excel文件！",null);
 			}
@@ -151,17 +152,27 @@ public class TeacherController {
 			return ApiResultUtils.ERROR(-1, "excel内容解析错误，请检查导入文件内容！",null);
 		} 
 		try {
-			if(list != null && list.size()>0) teacherService.insertBatch(list);
-			Map<String,Integer> result=  new HashMap<>();
-			result.put("SUCCESS", list.size());
-			result.put("FAIL", 0);
+			if(excelResult.get("success") != null && excelResult.get("success").size()>0) teacherService.insertBatch(excelResult.get("success"));
+			Map<String,Object> result=  new HashMap<>();
+			//数量
+			result.put("SUCCESS", excelResult.get("success") != null ?  excelResult.get("success").size() : 0);
+			result.put("FAIL", excelResult.get("fail") != null ?  excelResult.get("fail").size() : 0);
+			//失败数据
+			result.put("list", excelResult.get("fail"));
 			return ApiResultUtils.SUCCESS(result, null);
 		} catch (Exception e) {
 			e.printStackTrace();
 			Map<String,Object> result=  new HashMap<>();
+			//数量
+			int suNum = excelResult.get("success") != null ? excelResult.get("success").size() : 0;
+			int failNum = excelResult.get("fail") != null ?  excelResult.get("fail").size() : 0;
+			result.put("FAIL", (suNum + failNum));
 			result.put("SUCCESS", 0);
-			result.put("FAIL", list.size());
-			result.put("list", list);
+			//数据
+			List<Teacher> failList = new ArrayList<>() ;
+			if(excelResult.get("fail") != null && excelResult.get("fail").size() > 0 )failList.addAll(excelResult.get("fail"));
+			if(excelResult.get("success") != null && excelResult.get("success").size() > 0 )failList.addAll(excelResult.get("success"));
+			result.put("list", failList);
 			return ApiResultUtils.SUCCESS(result, null);
 		}
 	}
