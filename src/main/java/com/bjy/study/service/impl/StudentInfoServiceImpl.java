@@ -296,7 +296,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public ApiResult proc(MultipartFile file, Long operatorId,Integer procType) {
-		String[] headers= {"姓名", "性格", "学籍号", "内部学号" ,"教育局序号","出生日期","民族","年级","班级","前学校","政治面貌","就读方式",
+		String[] headers= {"姓名", "性别", "学籍号", "内部学号" ,"教育局序号","出生日期","民族","年级","班级","前学校","政治面貌","就读方式",
 		"籍贯(省)","籍贯(市)","籍贯(县(区))","现住址","户口地址","邮政编码","联系方式","会考证号","学生拼音"};
 		POIUtil resovler = new POIUtil(file, headers);
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
@@ -426,7 +426,8 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setEducationStationNo(validateNumber(objects.get(4).toString())?objects.get(4).toString().substring(0,objects.get(4).toString().indexOf(".")):objects.get(4).toString());
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
-				Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
+				//Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
+				Date birth=new Date(date);
 				studentInfo.setBirthday(birth);
 			}
 
