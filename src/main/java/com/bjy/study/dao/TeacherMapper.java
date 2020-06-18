@@ -111,5 +111,7 @@ public interface TeacherMapper {
 	 * @param key
 	 * @param string
 	 */
-	void updatPhoto(@Param("userCode")String key, @Param("photo")String url,@Param("schoolId")Long schoolId);
+	void updatPhoto(@Param("name")String key, @Param("photo")String url,@Param("schoolId")Long schoolId);
+
+	List<Teacher> selectList(@Param("schoolId") Long schoolId,@Param("deptmentId") Long deptmentId,@Param("name") String name);
 }

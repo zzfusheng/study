@@ -35,14 +35,7 @@ public class TeacherServiceImpl implements TeacherService {
 	
 	@Override
 	public List<Teacher> list(TeacherQueryReq req)  {
-		TeacherExample example = new TeacherExample();
-		TeacherExample.Criteria cri = example.createCriteria();
-		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
-		if(req.getDeptmentId() != null) cri.andDeptmentIdEqualTo(req.getDeptmentId());
-		if(StringUtils.isNotEmpty(req.getName())){ 
-			cri.andNamePhonePinyinLike("%"+ req.getName() +"%");
-		}
-		List<Teacher> result = teacherMapper.selectByExample(example);
+		List<Teacher> result = teacherMapper.selectList(LoginUtils.getCurrentUser().getSchoolId(),req.getDeptmentId(),req.getName());
 		for(Teacher temp : result){
 			if(temp.getCitys() != null)temp.setCityData(JSONArray.parseArray(temp.getCitys(), Long.class));
 		}

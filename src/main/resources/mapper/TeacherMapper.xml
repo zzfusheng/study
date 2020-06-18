@@ -526,7 +526,43 @@
     	 update teacher
     set 
       photo = #{photo}
-    where user_code = #{userCode}
+    where NAME = #{name}
     	AND school_id= #{schoolId,jdbcType=BIGINT}
     </update>
+    
+    
+    <select id="selectList" resultMap="BaseResultMap">
+    	SELECT
+			id,
+			school_id,
+			user_code,
+			NAME,
+			gender,
+			marriage,
+			phone,
+			nation,
+			birth,
+			deptment_id,
+			deptment_name,
+			address,
+			province,
+			city,
+			country,
+			citys,
+			pinyin,
+			photo
+		FROM
+			teacher
+		WHERE
+			(school_id = #{schoolId})
+		<if test="deptmentId != null">
+			AND	deptment_id = #{deptmentId}
+		</if>
+		<if test="name != null">
+			AND (NAME LIKE concat(concat('%',#{name}),'%')
+			OR pinyin LIKE concat(concat('%',#{name}),'%')
+			OR phone LIKE concat(concat('%',#{name}),'%'))
+		</if>
+    	
+    </select>
 </mapper>
