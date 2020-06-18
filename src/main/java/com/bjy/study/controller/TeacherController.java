@@ -29,7 +29,9 @@ import com.bjy.study.common.FileVO;
 import com.bjy.study.common.StringUtil;
 import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.dto.rsp.TeacherImageResult;
+import com.bjy.study.model.Deptment;
 import com.bjy.study.model.Teacher;
+import com.bjy.study.service.DeptmentService;
 import com.bjy.study.service.TeacherService;
 import com.bjy.study.util.ApiResultUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -58,6 +60,9 @@ public class TeacherController {
 
 	@Autowired
 	private TeacherService teacherService;
+	
+	@Autowired
+	private DeptmentService deptmentServcie;
 	
 	@Autowired
 	private OSSPlugin ossPlugin;
@@ -155,6 +160,15 @@ public class TeacherController {
 		
 		//校验数据
 		if(excelResult != null && excelResult.size() > 0){
+			Map<String,Deptment> mapDept = new HashMap<>();
+			List<Deptment> deptmentList = deptmentServcie.list();
+			for(Deptment dept : deptmentList){
+				if(mapDept.containsKey(dept.getName())){
+					continue;
+				}else{
+					mapDept.put(dept.getName(), dept);
+				}
+			}
 			List<Teacher> success = new ArrayList<>();
 			List<List<Object>> failList = new ArrayList<>();
 			boolean flag;
@@ -169,25 +183,26 @@ public class TeacherController {
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "员工工号不能为空;");
 				}
-				if(temp.getGender()  == null || StringUtils.isEmpty(temp.getGender())){
-					flag = false;
-					temp.setImportMsg(temp.getImportMsg() + "员工性别不能为空;");
-				}
-				if(temp.getNation()  == null || StringUtils.isEmpty(temp.getNation())){
-					flag = false;
-					temp.setImportMsg(temp.getImportMsg() + "员工民族不能为空;");
-				}
-				if(temp.getMarriage()  == null || StringUtils.isEmpty(temp.getMarriage())){
-					flag = false;
-					temp.setImportMsg(temp.getImportMsg() + "婚姻状况不能为空;");
-				}
 				if(temp.getDeptmentName()  == null || StringUtils.isEmpty(temp.getDeptmentName())){
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "科室不能为空;");
+				}else{
+					if(mapDept.containsKey(temp.getDeptmentName())){
+						temp.setDeptmentId(mapDept.get(temp.getDeptmentName()).getId());
+					}else{
+						flag = false;
+						temp.setImportMsg(temp.getImportMsg() + "科室不存在;");
+					}
 				}
 				if(temp.getPhone()  == null || StringUtils.isEmpty(temp.getPhone())){
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "员工联系电话不能为空;");
+				}
+				if(StringUtils.isNotEmpty(temp.getGender())){
+					if(!temp.getGender().trim().equals("男") && !temp.getGender().trim().equals("女")){
+						flag = false;
+						temp.setImportMsg(temp.getImportMsg() + "性别填写错误;");
+					}
 				}
 				if(flag){
 					success.add(temp);

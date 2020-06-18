@@ -84,19 +84,11 @@ public class TeacherServiceImpl implements TeacherService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void insertBatch(List<Teacher> list) throws Exception {
-		List<Deptment> deptmentList = deptmentServcie.list();
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		List<String> codeList = new ArrayList<>();
 		for(Teacher temp : list){
 			codeList.add(temp.getUserCode());
 			temp.setSchoolId(schoolId);
-			for(Deptment dp : deptmentList){
-				if(dp.getName().trim().equals(temp.getDeptmentName().trim())){
-					temp.setDeptmentId(dp.getId());
-					break;
-				}
-			}
-			if(temp.getDeptmentId() == null) temp.setDeptmentName(null);
 		}
 		//删选修改或者新增数据
 		TeacherExample example = new TeacherExample();
