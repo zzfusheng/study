@@ -24,7 +24,7 @@
             </Policies>
         </RollingFile>  
     </Appenders>  
-    <Loggers>  
+    <Loggers>   
         <Logger name="org.hibernate.validator.internal.util.Version" level="warn" />  
         <Logger name="org.springframework" level="warn" />  
         <Logger name="com.bjy" level="debug" />  
