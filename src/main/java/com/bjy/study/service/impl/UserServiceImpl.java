@@ -28,6 +28,7 @@ import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.dto.req.UserRegistRoleDto;
 import com.bjy.study.dto.rsp.UserClassesRsp;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
+import com.bjy.study.model.Classes;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeClassMap;
 import com.bjy.study.model.Menu;
@@ -36,6 +37,7 @@ import com.bjy.study.model.RoleMenu;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClassMap;
 import com.bjy.study.model.UserClasses;
+import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.RoleService;
@@ -73,6 +75,9 @@ public class UserServiceImpl implements UserService {
 	
 	@Autowired
 	private GradeMapper gradeMapper;
+	
+	@Autowired
+	private ClassesService classesService;
 
 	@Override
 	public User queryUserByAccount(String account) throws Exception {
@@ -103,13 +108,38 @@ public class UserServiceImpl implements UserService {
 		userDao.insert(user);
 		// 设置用户与角色班级关系 
 		List<UserClasses> list = new ArrayList<>();
+		List<Classes> classesList = classesService.list(null);
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
-			UserClasses dto = new UserClasses();
-			dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-			dto.setUserId(user.getId());
-			dto.setRoleId(temp.getRoleId());
-			dto.setClassId(temp.getClassesId());
-			list.add(dto);
+			if(temp.getGradeId().intValue() == 0){//全部年级
+				for(Classes tempclass: classesList){
+					UserClasses dto = new UserClasses();
+					dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					dto.setUserId(user.getId());
+					dto.setRoleId(temp.getRoleId());
+					dto.setClassId(tempclass.getId());
+					list.add(dto);
+				}
+			}else{
+				if(temp.getClassesId().intValue() == 0){//全部班级
+					for(Classes tempclass: classesList){
+						if(tempclass.getGradeId().intValue() == temp.getGradeId().intValue()){
+							UserClasses dto = new UserClasses();
+							dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+							dto.setUserId(user.getId());
+							dto.setRoleId(temp.getRoleId());
+							dto.setClassId(tempclass.getId());
+							list.add(dto);
+						}
+					}
+				}else{
+					UserClasses dto = new UserClasses();
+					dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					dto.setUserId(user.getId());
+					dto.setRoleId(temp.getRoleId());
+					dto.setClassId(temp.getClassesId());
+					list.add(dto);
+				}
+			}
 		}
 		userClassessService.insertBatch(list);
 		
@@ -317,13 +347,38 @@ public class UserServiceImpl implements UserService {
 		userClassessService.delete(req.getId(), LoginUtils.getCurrentUser().getSchoolId());
 		// 设置用户与角色班级关系 
 		List<UserClasses> list = new ArrayList<>();
+		List<Classes> classesList = classesService.list(null);
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
-			UserClasses dto = new UserClasses();
-			dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-			dto.setUserId(req.getId());
-			dto.setRoleId(temp.getRoleId());
-			dto.setClassId(temp.getClassesId());
-			list.add(dto);
+			if(temp.getGradeId().intValue() == 0){//全部年级
+				for(Classes tempclass: classesList){
+					UserClasses dto = new UserClasses();
+					dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					dto.setUserId(req.getId());
+					dto.setRoleId(temp.getRoleId());
+					dto.setClassId(tempclass.getId());
+					list.add(dto);
+				}
+			}else{
+				if(temp.getClassesId().intValue() == 0){//全部班级
+					for(Classes tempclass: classesList){
+						if(tempclass.getGradeId().intValue() == temp.getGradeId().intValue()){
+							UserClasses dto = new UserClasses();
+							dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+							dto.setUserId(req.getId());
+							dto.setRoleId(temp.getRoleId());
+							dto.setClassId(tempclass.getId());
+							list.add(dto);
+						}
+					}
+				}else{
+					UserClasses dto = new UserClasses();
+					dto.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					dto.setUserId(req.getId());
+					dto.setRoleId(temp.getRoleId());
+					dto.setClassId(temp.getClassesId());
+					list.add(dto);
+				}
+			}
 		}
 		userClassessService.insertBatch(list);
 		
