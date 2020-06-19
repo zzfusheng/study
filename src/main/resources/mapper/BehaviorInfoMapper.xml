@@ -582,7 +582,7 @@
     class_name, grade_id, grade_name,
     type_id, type_name, detail_id,
     detail_name, direction, sex,
-    teacher_comment, is_send, school_id,creation_by,update_by,behaviorTime
+    teacher_comment, is_send, school_id,creation_by,update_by,behavior_time
     )
     values
     <foreach collection="list" item="it" separator=",">
