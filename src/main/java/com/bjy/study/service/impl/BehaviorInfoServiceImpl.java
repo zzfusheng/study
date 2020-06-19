@@ -103,7 +103,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			info.setCreationBy(operatorId);
 			info.setUpdateBy(operatorId);
 			info.setSchoolId(req.getSchoolId());
-			info.setBehaviorTiime(req.getBehaviorTime());
+			info.setBehaviorTime(req.getBehaviorTime());
 			behaviorInfoList.add(info);
 			//发送家长选的是
 			if(1==req.getIsSend()){
