@@ -569,7 +569,7 @@
     is_delete = #{isDelete,jdbcType=INTEGER},
     creation_date = #{creationDate,jdbcType=TIMESTAMP},
     creation_by = #{creationBy,jdbcType=BIGINT},
-    update_date = #{updateDate,jdbcType=TIMESTA},
+    update_date = #{updateDate,jdbcType=TIMESTAMP},
     behavior_time= #{behaviorTime,jdbcType=TIMESTAMP}
     where id = #{id,jdbcType=BIGINT}
   </update>
