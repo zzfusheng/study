@@ -74,6 +74,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 		if(null==req.getDetailId()){
 			return  ApiResultUtils.ERROR(1003001,"考核项不能为空",null);
 		}
+		if(null==req.getBehaviorTime()){
+			return  ApiResultUtils.ERROR(1003001,"登记时间不能为空",null);
+		}
 		if(StringUtils.isBlank(req.getTeacherComment())){
 			return  ApiResultUtils.ERROR(1003001,"教师评语不能为空",null);
 		}
@@ -100,6 +103,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			info.setCreationBy(operatorId);
 			info.setUpdateBy(operatorId);
 			info.setSchoolId(req.getSchoolId());
+			info.setBehaviorTiime(req.getBehaviorTime());
 			behaviorInfoList.add(info);
 			//发送家长选的是
 			if(1==req.getIsSend()){

@@ -1,6 +1,7 @@
 package com.bjy.study.dto.req;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 public class BehaviorInfoDto implements Serializable {
@@ -18,6 +19,16 @@ public class BehaviorInfoDto implements Serializable {
     private String teacherComment;
 
     private Integer isSend;
+
+    public Date getBehaviorTime() {
+        return behaviorTime;
+    }
+
+    public void setBehaviorTime(Date behaviorTime) {
+        this.behaviorTime = behaviorTime;
+    }
+
+    private Date behaviorTime;
 
     public Long getSchoolId() {
         return schoolId;

@@ -29,6 +29,8 @@
     <result column="creation_by" property="creationBy" jdbcType="BIGINT" />
     <result column="update_date" property="updateDate" jdbcType="TIMESTAMP" />
     <result column="update_by" property="updateBy" jdbcType="BIGINT" />
+    <result column="behavior_time" property="behaviorTime" jdbcType="TIMESTAMP" />
+
   </resultMap>
   <sql id="Example_Where_Clause" >
     <!--
@@ -104,7 +106,7 @@
     id, student_id, student_name, student_pinyin, student_no, class_id, class_name, grade_id, 
     grade_name, type_id, type_name, detail_id, detail_name, direction, sex, teacher_comment, 
     is_send, school_id,is_delete, creation_date, creation_by, update_date,
-    update_by
+    update_by,behavior_time
   </sql>
   <select id="selectByExample" resultMap="BaseResultMap" parameterType="com.bjy.study.model.BehaviorInfoExample" >
     <!--
@@ -166,7 +168,7 @@
       type_id, type_name, detail_id, 
       detail_name, direction, sex, 
       teacher_comment, is_send, school_id,is_delete, creation_date, creation_by, update_date,
-    update_by
+    update_by,behavior_time
       )
     values (#{id,jdbcType=BIGINT}, #{studentId,jdbcType=BIGINT}, #{studentName,jdbcType=VARCHAR}, 
       #{studentPinyin,jdbcType=VARCHAR}, #{studentNo,jdbcType=VARCHAR}, #{classId,jdbcType=BIGINT}, 
@@ -176,7 +178,7 @@
       #{teacherComment,jdbcType=VARCHAR}, #{isSend,jdbcType=INTEGER}, #{schoolId,jdbcType=BIGINT}
     , #{isDelete,jdbcType=INTEGER},
     #{creationDate,jdbcType=TIMESTAMP}, #{creationBy,jdbcType=BIGINT}, #{updateDate,jdbcType=TIMESTAMP},
-    #{updateBy,jdbcType=BIGINT})
+    #{updateBy,jdbcType=BIGINT}, #{behaviorTime,jdbcType=TIMESTAMP})
   </insert>
   <insert id="insertSelective" parameterType="com.bjy.study.model.BehaviorInfo" useGeneratedKeys="true" keyProperty="id">
     <!--
@@ -254,6 +256,10 @@
       <if test="updateBy != null" >
         update_by,
       </if>
+      <if test="behaviorTime != null" >
+        behavior_time,
+      </if>
+
     </trim>
     <trim prefix="values (" suffix=")" suffixOverrides="," >
       <if test="id != null" >
@@ -324,6 +330,9 @@
       </if>
       <if test="updateBy != null" >
         #{updateBy,jdbcType=BIGINT},
+      </if>
+      <if test="behaviorTime != null" >
+        #{behaviorTime,jdbcType=TIMESTAMP},
       </if>
     </trim>
   </insert>
@@ -413,6 +422,9 @@
       <if test="record.updateBy != null" >
         update_by = #{record.updateBy,jdbcType=BIGINT},
       </if>
+      <if test="record.behaviorTime != null" >
+        behavior_time= #{record.behaviorTime,jdbcType=TIMESTAMP},
+      </if>
     </set>
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
@@ -446,7 +458,8 @@
     creation_date = #{record.creationDate,jdbcType=TIMESTAMP},
     creation_by = #{record.creationBy,jdbcType=BIGINT},
     update_date = #{record.updateDate,jdbcType=TIMESTAMP},
-    update_by = #{record.updateBy,jdbcType=BIGINT}
+    update_by = #{record.updateBy,jdbcType=BIGINT},
+    behavior_time= #{record.behaviorTime,jdbcType=TIMESTAMP}
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
     </if>
@@ -524,6 +537,9 @@
       <if test="updateBy != null" >
         update_by = #{updateBy,jdbcType=BIGINT},
       </if>
+      <if test="behaviorTime != null" >
+        behavior_time= #{behaviorTime,jdbcType=TIMESTAMP},
+      </if>
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
@@ -553,7 +569,8 @@
     is_delete = #{isDelete,jdbcType=INTEGER},
     creation_date = #{creationDate,jdbcType=TIMESTAMP},
     creation_by = #{creationBy,jdbcType=BIGINT},
-    update_date = #{updateDate,jdbcType=TIMESTA
+    update_date = #{updateDate,jdbcType=TIMESTA},
+    behavior_time= #{behaviorTime,jdbcType=TIMESTAMP}
     where id = #{id,jdbcType=BIGINT}
   </update>
 
@@ -565,7 +582,7 @@
     class_name, grade_id, grade_name,
     type_id, type_name, detail_id,
     detail_name, direction, sex,
-    teacher_comment, is_send, school_id,creation_by,update_by
+    teacher_comment, is_send, school_id,creation_by,update_by,behaviorTime
     )
     values
     <foreach collection="list" item="it" separator=",">
@@ -575,7 +592,7 @@
       #{it.typeId,jdbcType=BIGINT}, #{it.typeName,jdbcType=VARCHAR}, #{it.detailId,jdbcType=BIGINT},
       #{it.detailName,jdbcType=VARCHAR}, #{it.direction,jdbcType=VARCHAR}, #{it.sex,jdbcType=VARCHAR},
       #{it.teacherComment,jdbcType=VARCHAR}, #{it.isSend,jdbcType=INTEGER}, #{it.schoolId,jdbcType=BIGINT},
-      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT}
+      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT}, #{it.behaviorTime,jdbcType=TIMESTAMP}
       )
     </foreach>
   </insert>
