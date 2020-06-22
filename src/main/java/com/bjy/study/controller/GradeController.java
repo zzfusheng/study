@@ -30,6 +30,17 @@ public class GradeController {
 		}
 	}
 	
+	@RequestMapping("/listForUser")
+	public ApiResult listForUser(){
+		try {
+			return ApiResultUtils.SUCCESS(gradeService.queryListForUser(),null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1005001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败！",null);
+		}
+	}
+	
 	@RequestMapping("/add")
 	public ApiResult add(@RequestBody Grade grade){
 		try {

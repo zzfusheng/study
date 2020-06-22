@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,8 @@ import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.GradeMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dao.UserClassesMapper;
+import com.bjy.study.dto.rsp.GradeClassesForUserDto;
+import com.bjy.study.dto.rsp.GradeClassesForUserRsp;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.ClassesExample;
 import com.bjy.study.model.Grade;
@@ -168,6 +172,37 @@ public class GradeServiceImpl implements GradeService {
 			stuCri.andIsFinishEqualTo(0);
 			studentMapper.updateByExampleSelective(stuDto, stuExam);
 		}
+	}
+
+	@Override
+	public List<GradeClassesForUserRsp> queryListForUser() {
+		Map<Long,GradeClassesForUserRsp> result = new HashMap<>();
+		List<GradeClassesForUserDto> sqlResult = classesMapper.selectForUser(LoginUtils.getCurrentUser().getSchoolId());
+		for(GradeClassesForUserDto dto : sqlResult){
+			if(result.containsKey(dto.getGradeId())){
+				GradeClassesForUserRsp rsp = result.get(dto.getGradeId());
+				dto.setKey(dto.getGradeName()+"_"+dto.getClassName());
+				dto.setLabel(dto.getClassName());
+				rsp.getChildren().add(dto);
+			}else{
+				GradeClassesForUserRsp rsp = new GradeClassesForUserRsp();
+				rsp.setGradeId(dto.getGradeId());
+				rsp.setGradeName(dto.getGradeName());
+				rsp.setKey(dto.getGradeName());
+				rsp.setLabel(dto.getGradeName());
+				List<GradeClassesForUserDto> dtoList = new ArrayList<>();
+				dto.setKey(dto.getGradeName()+"_"+dto.getClassName());
+				dto.setLabel(dto.getClassName());
+				dtoList.add(dto);
+				rsp.setChildren(dtoList);
+				result.put(dto.getGradeId(), rsp);
+			}
+		}
+		List<GradeClassesForUserRsp> list = new ArrayList<>();
+		for(Long key :result.keySet()){
+			list.add(result.get(key));
+		}
+		return list;
 	}
 
 }

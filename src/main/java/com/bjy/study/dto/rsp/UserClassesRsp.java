@@ -11,5 +11,5 @@ import lombok.Data;
 public class UserClassesRsp {
 	private User user;
 	
-	private List<UserRegistRoleDto> detail;
+	private List<RoleGradeClassesDto> detail;
 }

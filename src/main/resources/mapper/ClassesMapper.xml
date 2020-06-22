@@ -288,4 +288,29 @@
       is_gradu = #{isGradu,jdbcType=INTEGER}
     where id = #{id,jdbcType=BIGINT}
   </update>
+  
+  
+  <resultMap id="SELECTFORUSERMAP" type="com.bjy.study.dto.rsp.GradeClassesForUserDto" >
+    <id column="id" property="id" jdbcType="BIGINT" />
+    <result column="grade_id" property="gradeId" jdbcType="BIGINT" />
+    <result column="grade_name" property="gradeName" jdbcType="BIGINT" />
+    <result column="class_id" property="classId" jdbcType="VARCHAR" />
+    <result column="class_name" property="className" jdbcType="VARCHAR" />
+  </resultMap>
+  <select id="selectForUser" resultMap="SELECTFORUSERMAP" >
+	  SELECT
+		g.id as grade_id,
+		g.grade_name,
+		cl.id as class_id,
+		cl.class_name
+	FROM
+		classes cl,
+		grade g
+	WHERE
+		cl.grade_id = g.id
+		and g.school_id = #{schoolId}
+		and cl.school_id = #{schoolId}
+		and cl.is_gradu = 0
+	order by g.grade_id asc
+</select>
 </mapper>

@@ -2,6 +2,7 @@ package com.bjy.study.service;
 
 import java.util.List;
 
+import com.bjy.study.dto.rsp.GradeClassesForUserRsp;
 import com.bjy.study.model.Grade;
 
 public interface GradeService {
@@ -26,5 +27,7 @@ public interface GradeService {
 	 * 升级
 	 */
 	public void upgrade();
+
+	public List<GradeClassesForUserRsp> queryListForUser();
 	
 }

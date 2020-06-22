@@ -1,5 +1,7 @@
 package com.bjy.study.dao;
 
+import com.bjy.study.dto.rsp.GradeClassesForUserDto;
+import com.bjy.study.dto.rsp.GradeClassesForUserRsp;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.ClassesExample;
 import java.util.List;
@@ -93,4 +95,10 @@ public interface ClassesMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(Classes record);
+
+    /**
+     * 查询所有年级班级
+     * @return
+     */
+    List<GradeClassesForUserDto> selectForUser(@Param("schoolId") Long schoolId);
 }
