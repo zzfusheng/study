@@ -419,6 +419,7 @@ public class UserServiceImpl implements UserService {
 				children.add(child);
 				gcr.setChildren(children);
 				rgcDto.setDetailList(detailList);
+				detailMap.put(rgcDto.getRoleId(), rgcDto);
 			}
 		}
 		UserClassesRsp rsp = new UserClassesRsp();
