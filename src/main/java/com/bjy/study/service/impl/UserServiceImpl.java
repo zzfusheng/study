@@ -52,6 +52,7 @@ import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.PasswordGenerator;
+import org.springframework.util.CollectionUtils;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -337,10 +338,14 @@ public class UserServiceImpl implements UserService {
 				userClasses.setRoleId(temp.getRoleId());
 				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 				userClasses.setUserId(req.getId());
+				list.add(userClasses);
 			}
 			
 		}
-		userClassessService.insertBatch(list);
+		if(!CollectionUtils.isEmpty(list)){
+			userClassessService.insertBatch(list);
+		}
+
 		
 		return ApiResultUtils.SUCCESS();
 	}
