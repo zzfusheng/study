@@ -541,6 +541,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(null==schoolId) {
             return ApiResultUtils.ERROR(1003003, "用户学校为空", null);
         }
+        if(CollectionUtils.isEmpty(req)){
+            return ApiResultUtils.ERROR(1003003, "短信发送列表为空", null);
+        }
 
         if(!CollectionUtils.isEmpty(req)){
             messageService.sendExamMessageList(req);
