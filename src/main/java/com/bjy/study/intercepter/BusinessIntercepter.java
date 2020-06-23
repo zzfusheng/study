@@ -45,12 +45,12 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 // 			String userId = CryptoUtil.decode(cookieId);
 //			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
 //			if(LoginUtils.getCurrentUser() == null){
-//				response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+//				response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
 //				return false;
 //			}
 //			return true;
 // 		}else{
-// 			response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+// 			response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
 //			return false;
 // 		}
  		
@@ -59,13 +59,13 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 		HttpSession session = request.getSession();
 		Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
 		if(obj == null){
-            response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+            response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
 			return false;
 		}else{
 			String userId = CryptoUtil.decode(obj.toString());
 			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
 			if(LoginUtils.getCurrentUser() == null){
-				response.sendRedirect(request.getContextPath() + Conf.LOGIN_HTML_URL);
+				response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
 				return false;
 			}
 			return true;
