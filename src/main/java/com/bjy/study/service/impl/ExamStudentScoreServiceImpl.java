@@ -461,10 +461,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             criteria3.andNameEqualTo(objects.get(1).toString());
             criteria3.andSchoolIdEqualTo(schoolId);
             criteria3.andStudentNumberEqualTo(studentNumer);
+            criteria3.andClassIdEqualTo(classId);
+            criteria3.andGradeIdEqualTo(gradeId);
             criteria3.andIsDeleteEqualTo(0);
            List<StudentInfo> infoList =  studentInfoMapper.selectByExample(studentInfoExample);
             if(CollectionUtils.isEmpty(infoList)){
-                objects.add("该学生不存在");
+                objects.add("选择班级下该学生不存在,请检查学生信息");
                 failList.add(objects);
                 continue;
             }
