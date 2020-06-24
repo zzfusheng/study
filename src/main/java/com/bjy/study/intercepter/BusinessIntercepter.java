@@ -1,5 +1,10 @@
 package com.bjy.study.intercepter;
 
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.annotation.Resource;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -11,8 +16,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
+import com.alibaba.fastjson.JSON;
 import com.bjy.study.common.Conf;
 import com.bjy.study.model.User;
+import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
 
@@ -60,14 +67,16 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 		Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
 		if(obj == null){
 			response.setContentType("text/html;charset=utf-8");
-            response.sendRedirect(Conf.LOGIN_HTML_URL);
+//            response.sendRedirect(Conf.LOGIN_HTML_URL);
+			returnAjaxNologinResponse(response);
 			return false;
 		}else{
 			String userId = CryptoUtil.decode(obj.toString());
 			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
 			if(LoginUtils.getCurrentUser() == null){
 				response.setContentType("text/html;charset=utf-8");
-				response.sendRedirect( Conf.LOGIN_HTML_URL);
+//				response.sendRedirect( Conf.LOGIN_HTML_URL);
+				returnAjaxNologinResponse(response);
 				return false;
 			}
 			return true;
@@ -104,5 +113,30 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
             }
         }
         return null;
+    }
+    
+    /**
+     * 为登陆提示，ajax返回
+     * 
+     * @param response
+     */
+    private void returnAjaxNologinResponse(HttpServletResponse response) {
+        response.setStatus(401);
+        response.setCharacterEncoding("UTF-8");
+		response.setContentType("application/json");
+		PrintWriter pWriter = null;
+		Map<String,String> result = new HashMap<>();
+		result.put("redirectUrl", Conf.LOGIN_HTML_URL);
+		try {
+			pWriter = response.getWriter();
+			pWriter.write(JSON.toJSONString(ApiResultUtils.ERROR(-101, "重新登录", result, null)));
+		} catch (IOException e) {
+			e.printStackTrace();
+		} finally {
+			if (pWriter != null) {
+				pWriter.flush();
+				pWriter.close();
+			}
+		}
     }
 }
