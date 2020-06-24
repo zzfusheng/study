@@ -59,12 +59,14 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 		HttpSession session = request.getSession();
 		Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
 		if(obj == null){
+			response.setContentType("text/html;charset=utf-8");
             response.sendRedirect(Conf.LOGIN_HTML_URL);
 			return false;
 		}else{
 			String userId = CryptoUtil.decode(obj.toString());
 			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
 			if(LoginUtils.getCurrentUser() == null){
+				response.setContentType("text/html;charset=utf-8");
 				response.sendRedirect( Conf.LOGIN_HTML_URL);
 				return false;
 			}
