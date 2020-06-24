@@ -306,7 +306,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 		// 1.校验头部信息
 		if (!resovler.validateHeader()) {
-			return ApiResultUtils.ERROR(1003003, "头部异常",null);
+			return ApiResultUtils.ERROR(1003003, "导入文件头部与模版头部不同",null);
 		}
 
 		// 2.校验导入数据
