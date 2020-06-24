@@ -121,6 +121,7 @@ public class UserServiceImpl implements UserService {
 				userClasses.setRoleId(temp.getRoleId());
 				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 				userClasses.setUserId(user.getId());
+				list.add(userClasses);
 			}
 			
 		}
