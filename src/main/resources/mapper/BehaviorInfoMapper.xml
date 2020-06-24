@@ -616,7 +616,7 @@
       or student_pinyin = #{record.studentQuery,jdbcType=VARCHAR}
       or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
     </if>
-
+order by creation_date desc
 
   </select>
 
