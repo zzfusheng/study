@@ -119,6 +119,8 @@ public class TeacherServiceImpl implements TeacherService {
 				}
 				if(flag) insertList.add(temp);
 			}
+		}else{
+			insertList = list;
 		}
 		//批量新增
 		if(insertList != null && insertList.size() >0)teacherMapper.insertBatch(insertList);
