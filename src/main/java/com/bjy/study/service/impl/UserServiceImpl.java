@@ -103,7 +103,7 @@ public class UserServiceImpl implements UserService {
 		//用户增加
 		User user = new User();
 		user.setAccount(req.getPhone());
-		user.setName(req.getName());
+		user.setName(req.getName()); 
 		user.setCreateTime(new Date());
 		user.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		//生成 随机密码
