@@ -285,7 +285,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             return ApiResultUtils.ERROR(1003003, "学生为空",null);
         }
 
-        Set<Long> classIds =    infoList.stream().map(it->it.getId()).collect(Collectors.toSet());
+        Set<Long> classIds =    infoList.stream().map(it->it.getClassId()).collect(Collectors.toSet());
         List<Long> classIdList = new ArrayList<>(classIds);
         Set<Long> gradeIds = infoList.stream().map(it->it.getGradeId()).collect(Collectors.toSet());
         List<Long> gradeIdsList = new ArrayList<>(gradeIds);
@@ -308,6 +308,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         File file = new File(("/tmp/" + UUID.randomUUID() + ".xlsx"));
         ExcelExport export = new ExcelExport(3000);
         Object[] data = new Object[6+subjectList.size()];
+        Object[] data1 = new Object[6];
         Sheet sheet = export.createSheet("sheet0");
         data[0]="考试名称";
         data[1]="姓名";
@@ -321,12 +322,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
         export.setData(sheet,data);
         for(StudentInfo info:infoList){
-            data[0]=req.getExamName();
-            data[1]=info.getName();
-            data[2]=info.getStudentNumber();
-            data[3]=gradeMap.get(info.getGradeId());
-            data[4]=classMap.get(info.getClassId());
-            export.setData(sheet,data);
+            data1[0]=req.getExamName();
+            data1[1]=info.getName();
+            data1[2]=info.getStudentNumber();
+            data1[3]=gradeMap.get(info.getGradeId());
+            data1[4]=classMap.get(info.getClassId());
+            export.setData(sheet,data1);
         }
         export.write(file);
         FileDownLoad fileDownLoad = new FileDownLoad(response);
