@@ -45,7 +45,7 @@ public interface StudentInfoService {
 
     ApiResult changeStudentClass(StudentClassDTO req);
 
-    void updatePhotos(Map<String, String> successFiles);
+    void updatePhotos(Map<String, String> successFiles,Long classId,Long gradeId);
 
     void updatePhoto(StudentInfo req);
 }

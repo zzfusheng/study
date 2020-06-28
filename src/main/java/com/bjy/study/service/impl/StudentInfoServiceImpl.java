@@ -528,7 +528,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void updatePhotos(Map<String, String> successFiles) {
+	public void updatePhotos(Map<String, String> successFiles,Long classId,Long gradeId) {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 
 		StudentInfo studentInfo;
@@ -540,7 +540,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			System.out.println("key："+key);
 			System.out.println("图片路径："+successFiles.get(key));
 			studentInfo.setPic(successFiles.get(key));
-			cri.andStudentNumberEqualTo(key);
+			cri.andNameEqualTo(key);
+			cri.andClassIdEqualTo(classId);
+			cri.andGradeIdEqualTo(gradeId);
 			studentInfoMapper.updateByExampleSelective(studentInfo, example);
 		}
 

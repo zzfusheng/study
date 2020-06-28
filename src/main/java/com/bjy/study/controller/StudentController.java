@@ -203,7 +203,7 @@ public class StudentController {
      */
     @ResponseBody
     @RequestMapping(value = "/imgImport.json")
-    public ApiResult imgImport(@RequestParam("files") MultipartFile[] files){
+    public ApiResult imgImport(@RequestParam("files") MultipartFile[] files,@RequestParam("classId") Long classId,@RequestParam("gradeId") Long gradeId){
         TeacherImageResult result = new TeacherImageResult();
         System.out.println("上传的图片数："+files.length);
         result.setTotal(files.length);
@@ -249,7 +249,7 @@ public class StudentController {
         result.setFailDetail(failFiles);
 
         //头像入库
-        studentInfoService.updatePhotos(successFiles);
+        studentInfoService.updatePhotos(successFiles,classId,gradeId);
 
         return ApiResultUtils.SUCCESS(result,null);
     }
@@ -310,7 +310,7 @@ Map<String,String>  map = new HashMap<>();
 map.put("1","student/photo/1/22ae9c6b-b0b2-4065-a931-d8cb000ed668.jpeg");
 map.put("2","student/photo/1/01ca3485-2bd1-40bf-ab59-f7bb3dccb99c.jpg");
 map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
-        studentInfoService.updatePhotos(map);
+       // studentInfoService.updatePhotos(map);
 
         return  ApiResultUtils.SUCCESS();
     }
