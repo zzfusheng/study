@@ -132,16 +132,16 @@ public class ExamStudentScoreController {
         Long operatorId = LoginUtils.getCurrentUser().getId();
 
         String examId= request.getParameter("examId");
-        String classId = request.getParameter("classId");
-        String gradeId = request.getParameter("gradeId");
-        String procType = request.getParameter("procType");
+//        String classId = request.getParameter("classId");
+//        String gradeId = request.getParameter("gradeId");
+       // String procType = request.getParameter("procType");
 
 //        String examId= "1";
 //        String classId = "1";
 //        String gradeId = "1";
 //        String procType = "1";
 
-        return examStudentScoreService.proc(file, examId,operatorId,classId,gradeId,procType);
+        return examStudentScoreService.proc(file, examId,operatorId);
     }
 
 

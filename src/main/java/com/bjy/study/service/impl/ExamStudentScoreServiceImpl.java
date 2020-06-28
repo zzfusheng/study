@@ -220,6 +220,8 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 StudentExamResp resp = new StudentExamResp();
                 resp.setClassId(score.getClassId());
                 resp.setClassName(score.getClassName());
+                resp.setGradeId(score.getGradeId());
+                resp.setGradeName(score.getGradeName());
                 resp.setStudentName(score.getStudentName());
                 resp.setStudentNumber(score.getStudentNumber());
                 resp.setExamId(score.getExamId());
@@ -360,16 +362,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ApiResult proc(MultipartFile file,String examIdTemp, Long operatorId,String classIdTemp
-            ,String gradeIdTemp,String procTypeTemp) {
+    public ApiResult proc(MultipartFile file,String examIdTemp, Long operatorId) {
         log.info("queryList with params={},operatorId={}", examIdTemp, operatorId);
         Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-        if(StringUtils.isBlank(classIdTemp)){
-            return ApiResultUtils.ERROR(1003003, "导入班级为空",null);
-        }
-        if(StringUtils.isBlank(gradeIdTemp)){
-            return ApiResultUtils.ERROR(1003003, "导入年级为空",null);
-        }
         if(null==schoolId){
             return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
         }
@@ -377,9 +372,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             return ApiResultUtils.ERROR(1003003, "考试为空",null);
         }
         Long examId =Long.valueOf(examIdTemp);
-        Long classId = Long.valueOf(classIdTemp);
-        Long gradeId = Long.valueOf(gradeIdTemp);
-        Integer procType=Integer.parseInt(procTypeTemp);
+       // Integer procType=Integer.parseInt(procTypeTemp);
         ExamSubjectExample examSubjectExample = new ExamSubjectExample();
         ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
         criteria.andExamIdEqualTo(examId);
@@ -462,18 +455,16 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             criteria3.andNameEqualTo(objects.get(1).toString());
             criteria3.andSchoolIdEqualTo(schoolId);
             criteria3.andStudentNumberEqualTo(studentNumer);
-            criteria3.andClassIdEqualTo(classId);
-            criteria3.andGradeIdEqualTo(gradeId);
+//            criteria3.andClassIdEqualTo(classId);
+//            criteria3.andGradeIdEqualTo(gradeId);
             criteria3.andIsDeleteEqualTo(0);
            List<StudentInfo> infoList =  studentInfoMapper.selectByExample(studentInfoExample);
             if(CollectionUtils.isEmpty(infoList)){
-                objects.add("选择班级下该学生不存在,请检查学生信息");
+                objects.add("该学生不存在,请检查学生信息");
                 failList.add(objects);
                 continue;
             }
 
-            //增量
-            if(0==procType){
                     ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
                     ExamStudentScoreExample.Criteria criteria4 =examStudentScoreExample.createCriteria();
                     criteria4.andStudentIdEqualTo(infoList.get(0).getId());
@@ -486,7 +477,6 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                    }
 
 
-            }
             int i =1;
             for(ExamSubject subject:subjectList){
                 ExamStudentScore studentScore = new ExamStudentScore();
@@ -516,16 +506,16 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
 
         //全量为1，
-        if(procType==1){
-            ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
-            ExamStudentScoreExample.Criteria criteria1 = examStudentScoreExample.createCriteria();
-            criteria1.andGradeIdEqualTo(gradeId);
-            criteria1.andClassIdEqualTo(classId);
-            criteria1.andExamIdEqualTo(examId);
-            ExamStudentScore examStudentScore = new ExamStudentScore();
-            examStudentScore.setIsDelete(1);
-            examStudentScoreMapper.updateByExampleSelective(examStudentScore,examStudentScoreExample);
-        }
+//        if(procType==1){
+//            ExamStudentScoreExample examStudentScoreExample = new ExamStudentScoreExample();
+//            ExamStudentScoreExample.Criteria criteria1 = examStudentScoreExample.createCriteria();
+////            criteria1.andGradeIdEqualTo(gradeId);
+////            criteria1.andClassIdEqualTo(classId);
+//            criteria1.andExamIdEqualTo(examId);
+//            ExamStudentScore examStudentScore = new ExamStudentScore();
+//            examStudentScore.setIsDelete(1);
+//            examStudentScoreMapper.updateByExampleSelective(examStudentScore,examStudentScoreExample);
+//        }
         if(!CollectionUtils.isEmpty(sucessList)){
             examStudentScoreMapper.insertAll(sucessList);
 

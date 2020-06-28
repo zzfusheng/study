@@ -205,15 +205,19 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			return ApiResultUtils.ERROR(1003003, "学校为空",null);
 		}
 		req.setSchoolId(schoolId);
-          
-
+		int count = behaviorInfoMapper.queryCount(req);
+		req.getPageDto().setCount(count);
+		int limit= (req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize();
+		req.setBeginLimit(limit);
+		int size=req.getPageDto().getPageSize();
+		req.setPageSize(size);
         //查询数据列表
         List<BehaviorInfo> dataList = behaviorInfoMapper.queryInfoList(req);
 		if(CollectionUtils.isEmpty(dataList)){
 			return ApiResultUtils.SUCCESS();
 		}
 
-		return ApiResultUtils.SUCCESS(dataList, null);
+		return ApiResultUtils.SUCCESS(dataList, req.getPageDto());
 	}
 	
 

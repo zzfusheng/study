@@ -99,4 +99,6 @@ public interface BehaviorInfoMapper {
     void insertAll(@Param("list") List<BehaviorInfo> behaviorInfoList);
 
     List<BehaviorInfo> queryInfoList(@Param("record") BehaviorInfoListQueryReq req);
+
+    int queryCount(@Param("record")BehaviorInfoListQueryReq req);
 }

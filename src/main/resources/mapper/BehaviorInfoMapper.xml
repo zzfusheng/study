@@ -617,7 +617,33 @@
       or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
     </if>
 order by creation_date desc
+    LIMIT #{record.beginLimit},
+    #{record.pageSize}
 
+  </select>
+
+
+  <!-- 数量查询 -->
+  <select id="queryCount" resultType="java.lang.Integer" >
+    SELECT
+    COUNT(1)
+    from behavior_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+    and
+    is_delete=0
+
+    <if test="record.classId != null" >
+      and  class_id = #{record.classId,jdbcType=BIGINT}
+    </if>
+    <if test="record.gradeId != null" >
+      and  grade_id = #{record.gradeId,jdbcType=BIGINT}
+    </if>
+    <if test="record.studentQuery != null" >
+      and  student_name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+      or student_pinyin = #{record.studentQuery,jdbcType=VARCHAR}
+      or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
+    </if>
+    order by creation_date desc
   </select>
 
 </mapper>

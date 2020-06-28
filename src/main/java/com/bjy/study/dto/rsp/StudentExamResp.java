@@ -14,6 +14,26 @@ public class StudentExamResp implements Serializable {
 
     private Long classId;
 
+    public Long getGradeId() {
+        return gradeId;
+    }
+
+    public void setGradeId(Long gradeId) {
+        this.gradeId = gradeId;
+    }
+
+    public String getGradeName() {
+        return gradeName;
+    }
+
+    public void setGradeName(String gradeName) {
+        this.gradeName = gradeName;
+    }
+
+    private Long gradeId;
+
+    private  String gradeName;
+
     public Long getExamId() {
         return examId;
     }

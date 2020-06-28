@@ -1,5 +1,7 @@
 package com.bjy.study.model;
 
+import com.bjy.study.common.PageDto;
+
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -52,4 +54,34 @@ public class BehaviorInfoListQueryReq {
     public void validate() {
     	
     }
+
+    public PageDto getPageDto() {
+        return pageDto;
+    }
+
+    public void setPageDto(PageDto pageDto) {
+        this.pageDto = pageDto;
+    }
+
+    private PageDto pageDto;
+
+    public int getBeginLimit() {
+        return beginLimit;
+    }
+
+    public void setBeginLimit(int beginLimit) {
+        this.beginLimit = beginLimit;
+    }
+
+    private int beginLimit;
+
+    public int getPageSize() {
+        return pageSize;
+    }
+
+    public void setPageSize(int pageSize) {
+        this.pageSize = pageSize;
+    }
+
+    private  int pageSize;
 }
