@@ -262,7 +262,7 @@ public class StudentController {
      */
     @ResponseBody
     @RequestMapping(value = {"/imgUpload.json","imgUpload.m"})
-    public ApiResult imgUpload(@RequestParam("file") MultipartFile file,@RequestParam("id") Long id){
+    public ApiResult imgUpload(@RequestParam("file") MultipartFile file){
         if(file == null ){
             ApiResultUtils.ERROR(-4, "文件不能为空。", null);
         }
