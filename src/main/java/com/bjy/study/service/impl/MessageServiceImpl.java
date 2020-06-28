@@ -11,6 +11,7 @@ import java.util.TreeMap;
 
 import com.bjy.study.dto.req.*;
 import com.bjy.study.service.*;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ import com.bjy.study.util.LoginUtils;
 
 @Service
 @PropertySource("classpath:config/sms.properties")
+@Slf4j
 public class MessageServiceImpl implements MessageService {
 	
 	@Autowired
@@ -209,9 +211,9 @@ public class MessageServiceImpl implements MessageService {
 			if(send(req.getMsg(), mobilesList)){
 				//成功
 				messageExamService.log(req);
-				return true;
+				//return true;
 			}else{
-				return false;
+				log.info("成绩短信发送失败，"+JSONObject.toJSONString(req));
 			}
 
 		}
