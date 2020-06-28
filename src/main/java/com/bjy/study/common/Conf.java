@@ -4,7 +4,7 @@ public class Conf {
 
 	public static final String LOGIN_KEY = "STUDY_LOGIN_KEY_%s";
 
-    public static final long FRONT_SESSION_TIMEOUT =60*2*60l;// 两个小时
+    public static final long FRONT_SESSION_TIMEOUT =2*60*60l;// 两个小时
     
     public static final String REDIS_LOGIN_KEY = "_const_bjy_jsession_id_";
     

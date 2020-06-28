@@ -151,14 +151,10 @@ public class GradeServiceImpl implements GradeService {
 		}
 		//2 升级
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
-		Classes classesRecord = new Classes();
-		ClassesExample clExam = new ClassesExample();
-		ClassesExample.Criteria clCri = clExam.createCriteria();
-		
-		StudentInfo stuDto = new StudentInfo();
-		StudentInfoExample stuExam = new StudentInfoExample();
-		StudentInfoExample.Criteria stuCri = stuExam.createCriteria();
 		for(int i =1 ; i < gradeList.size() ; i ++){
+			Classes classesRecord = new Classes();
+			ClassesExample clExam = new ClassesExample();
+			ClassesExample.Criteria clCri = clExam.createCriteria();
 			//班级升级年级
 			classesRecord.setGradeId(gradeList.get(i-1).getId());
 			clCri.andSchoolIdEqualTo(schoolId);
@@ -166,6 +162,9 @@ public class GradeServiceImpl implements GradeService {
 			clCri.andGradeIdEqualTo(gradeList.get(i).getId());
 			classesMapper.updateByExampleSelective(classesRecord, clExam);
 			//学生升级年级
+			StudentInfo stuDto = new StudentInfo();
+			StudentInfoExample stuExam = new StudentInfoExample();
+			StudentInfoExample.Criteria stuCri = stuExam.createCriteria();
 			stuDto.setGradeId(gradeList.get(i-1).getId());
 			stuCri.andSchoolIdEqualTo(schoolId);
 			stuCri.andGradeIdEqualTo(gradeList.get(i).getId());
