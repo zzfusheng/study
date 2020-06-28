@@ -739,6 +739,14 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         ExamStudentScoreExample.Criteria criteria4 = examStudentScoreExample.createCriteria();
         criteria4.andExamIdEqualTo(req.getExamId());
         criteria4.andSchoolIdEqualTo(schoolId);
+        if(null!=req.getClassId()){
+            criteria4.andClassIdEqualTo(req.getClassId());
+
+        }
+        if(null!=req.getGradeId()){
+
+            criteria4.andGradeIdEqualTo(req.getGradeId());
+        }
         criteria4.andIsDeleteEqualTo(0);
         List<ExamStudentScore> studentScoreList = examStudentScoreMapper.selectByExample(examStudentScoreExample);
         List<ExamMessage> sendList=new ArrayList<>();
