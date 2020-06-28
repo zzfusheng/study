@@ -403,13 +403,13 @@
     ( name, pinyin,
     tel, work, job,
     creation_by,  update_by,
-    is_delete,student_id,releation
+   student_id,releation
     )
     values
     <foreach collection="list" item="it" separator=",">
       (#{it.name,jdbcType=VARCHAR}, #{it.pinyin,jdbcType=VARCHAR},
       #{it.tel,jdbcType=VARCHAR}, #{it.work,jdbcType=VARCHAR}, #{it.job,jdbcType=VARCHAR},
-      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT},#{it.isDelete,jdbcType=INTEGER},
+      #{it.creationBy,jdbcType=BIGINT}, #{it.updateBy,jdbcType=BIGINT},
      #{it.studentId,jdbcType=BIGINT},#{it.releation,jdbcType=VARCHAR}
       )
     </foreach>
