@@ -334,6 +334,12 @@ public class UserController {
 		}
 	}
 	
+	@PostMapping("/info.json")
+	public ApiResult info(){
+		BaseLoginUser loginuser = LoginUtils.getCurrentUser();
+		return ApiResultUtils.SUCCESS(loginuser,null);
+	}
+	
 
 	private BaseLoginUser initLoginUser(User qryUser) throws Exception {
 		//登录成功 构建用户信息
