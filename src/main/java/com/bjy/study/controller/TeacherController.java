@@ -104,12 +104,12 @@ public class TeacherController {
 	}
 	
 	@RequestMapping("/delete")
-	public ApiResult delete(@RequestBody Long id){
+	public ApiResult delete(@RequestBody Teacher req){
 		try {
-			if(id == null ){
+			if(req == null ){
 				return ApiResultUtils.ERROR(1008005, "信息不完整，删除失败", null);
 			}
-			teacherService.delete(id);
+			teacherService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块

@@ -319,6 +319,15 @@ public class UserServiceImpl implements UserService {
 		}
 		
 		gradeMapper.insertBatch(gradeList);
+		//绑定一个班级
+		List<UserClasses> list = new ArrayList<>();
+		UserClasses userClasses = new UserClasses();
+		userClasses.setClassId(0l);
+		userClasses.setRoleId(role.getId());
+		userClasses.setSchoolId(req.getSchool().getId());
+		userClasses.setUserId(user.getId());
+		list.add(userClasses);
+		userClassessService.insertBatch(list);
 		// 发送系统管理员账号信息
 		messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, CryptoUtil.decode(user.getPassword())));
 		return ApiResultUtils.SUCCESS();
