@@ -216,6 +216,7 @@ public class UserServiceImpl implements UserService {
 		}
 		User user = new User();
 		user.setAccount(req.getPhone());
+		user.setName(req.getName());
 		user.setCreateTime(new Date());
 		user.setSchoolId(req.getSchool().getId());
 		PasswordGenerator pg = new PasswordGenerator(8,1);
@@ -270,7 +271,7 @@ public class UserServiceImpl implements UserService {
 				grade5.setSchoolId(req.getSchool().getId());
 				grade5.setGradeId(5);
 				grade5.setGradeName("五年级");
-				gradeList.add(grade1);
+				gradeList.add(grade5);
 				
 				Grade grade6 = new Grade();
 				grade6.setSchoolId(req.getSchool().getId());
@@ -318,8 +319,8 @@ public class UserServiceImpl implements UserService {
 		}
 		
 		gradeMapper.insertBatch(gradeList);
-		//TODO 发送系统管理员账号信息
-		
+		// 发送系统管理员账号信息
+		messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, CryptoUtil.decode(user.getPassword())));
 		return ApiResultUtils.SUCCESS();
 	}
 

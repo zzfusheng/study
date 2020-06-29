@@ -19,7 +19,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         		"/user/sendMessage",
         		"/user/loginMessage",
         		"/user/imgCode",
-        		"/user/pwdUpdate"}, businessIntercepter);
+        		"/user/pwdUpdate",
+        		"/user/open_account"}, businessIntercepter);
     }
 
 

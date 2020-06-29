@@ -262,7 +262,7 @@
     	<selectKey resultType ="java.lang.Long" keyProperty= "id" order= "AFTER">
 	      SELECT LAST_INSERT_ID()
 	    </selectKey >
-	     INSERT INTO  role_menu (
+	     INSERT INTO  grade (
 	     	id, school_id, grade_id, 
       grade_name
 	     ) VALUES

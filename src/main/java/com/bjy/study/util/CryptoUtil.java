@@ -140,7 +140,7 @@ public class CryptoUtil {
         System.out.println(a);
         String m = encode(a);
         System.out.println(m);
-        String n = decode(m);
+        String n = decode("PcWgxPJwcp3U96U_v7oZoA");
         System.out.println(n);
     }
 }
