@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.management.relation.RoleList;
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -33,12 +32,14 @@ import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClasses;
+import com.bjy.study.model.UserRole;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.GradeService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.RoleService;
 import com.bjy.study.service.UserClassesService;
+import com.bjy.study.service.UserRoleService;
 import com.bjy.study.service.UserService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
@@ -71,6 +72,9 @@ public class UserController {
 	
 	@Autowired
 	private GradeService gradeService;
+	
+	@Autowired
+	private UserRoleService userRoleService;
 	
 	
 	
@@ -349,29 +353,51 @@ public class UserController {
 		loginUser.setAccount(qryUser.getAccount());
 		loginUser.setName(qryUser.getName());
 		
+		//查询用户角色
+		List<UserRole> userRoleList = userRoleService.qryRoleByUserId(loginUser.getId());
+		if(userRoleList == null || userRoleList.size() <1){
+			loginUser.setRoleId(0l);
+			loginUser.setRoleName("默认角色");
+			return loginUser;
+		}
 		//设置全量菜单
 		loginUser.setFullMenuList(menuService.queryList());
+		
+		
+		
+		List<Role> roleList = new ArrayList<>();
+		for(UserRole temp : userRoleList){
+			Role role = new Role();
+			role.setId(temp.getRoleId());
+			role.setRoleName(temp.getRoleName());
+			role.setSchoolId(temp.getSchoolId());
+			roleList.add(role);
+		}
+		loginUser.setRoleList(roleList);
+		////角色 所拥有的菜单
+		Map<Long,List<Menu>> totalMenu = new HashMap<>();;
+		for(Role role : roleList){
+			totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
+		}
+		loginUser.setTotalMenu(totalMenu);
+		
 		
 		//角色/年级/班级权限
 		UserClasses userClasses = new UserClasses();
 		userClasses.setSchoolId(loginUser.getSchoolId());
 		userClasses.setUserId(qryUser.getId());
 		List<UserClasses> list = userClassesService.queryList(userClasses);
-		
-		if(list == null || list.size() <1 ){
-			if(loginUser.getRoleId() == null || loginUser.getRoleId().intValue() == 0){//默认角色 
-				loginUser.setRoleId(0l);
-				loginUser.setRoleName("默认角色");
-			}
-//			if(loginUser)
+		if(list==null || list.size() < 1){
+			//设置当前信息
+			loginUser.setRoleId(loginUser.getRoleList().get(0).getId());
+			loginUser.setRoleName(loginUser.getRoleList().get(0).getRoleName());
+			loginUser.setMenuList(loginUser.getTotalMenu().get(loginUser.getRoleId()));
 			return loginUser;
 		}
 		
 		//设置所有角色
-		List<Long> roleIdList = new ArrayList<>();
 		Map<Long,List<Long>> roleClassMap = new HashMap<>();
 		for(UserClasses temp : list){
-			roleIdList.add(temp.getRoleId());
 			if(roleClassMap.containsKey(temp.getRoleId())){
 				roleClassMap.get(temp.getRoleId()).add(temp.getClassId());
 			}else{
@@ -380,17 +406,7 @@ public class UserController {
 				roleClassMap.get(temp.getRoleId()).add(temp.getClassId());
 			}
 		}
-		if(roleIdList == null ||roleIdList.size() < 1){
-			throw new Exception("该用户无具体角色，无法登录。");
-		}
-		List<Role> roleList = roleService.queryList(roleIdList,qryUser.getSchoolId());
-		loginUser.setRoleList(roleList);
-		////角色 所拥有的菜单
-		Map<Long,List<Menu>> totalMenu = new HashMap<>();;
-		for(Role role : roleList){
-			totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
-		}
-		loginUser.setTotalMenu(totalMenu);
+		
 		// 角色 所拥有的年级及班级权限
 		Map<Long,GradeClassesDto> gradeClassList = new HashMap<>();
 		List<Long> tempLongList = null;

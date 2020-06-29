@@ -41,12 +41,14 @@ import com.bjy.study.model.RoleMenu;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClassMap;
 import com.bjy.study.model.UserClasses;
+import com.bjy.study.model.UserRole;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.RoleService;
 import com.bjy.study.service.SchoolService;
 import com.bjy.study.service.UserClassesService;
+import com.bjy.study.service.UserRoleService;
 import com.bjy.study.service.UserService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
@@ -82,7 +84,7 @@ public class UserServiceImpl implements UserService {
 	private GradeMapper gradeMapper;
 	
 	@Autowired
-	private ClassesService classesService;
+	private UserRoleService userRoleService;
 
 	@Override
 	public User queryUserByAccount(String account) throws Exception {
@@ -111,7 +113,10 @@ public class UserServiceImpl implements UserService {
 		String randomPwd = pg.generateRandomPassword();
 		user.setPassword(CryptoUtil.encode(randomPwd));
 		userDao.insert(user);
-		// 设置用户与角色班级关系 
+		
+		
+		
+		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
 			for(GradeClassesUpdateReq dto : temp.getUpdateList()){
@@ -122,9 +127,19 @@ public class UserServiceImpl implements UserService {
 				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 				userClasses.setUserId(user.getId());
 				list.add(userClasses);
+				
+				UserRole userRole = new UserRole();
+				userRole.setRoleId(temp.getRoleId());
+				userRole.setRoleName(temp.getRoleName());
+				userRole.setUserId(user.getId());
+				userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+				userRoleList.add(userRole);
 			}
 			
 		}
+		//设置用户与角色关系
+		userRoleService.insertBatch(userRoleList);
+		// 设置用户与角色班级关系 
 		userClassessService.insertBatch(list);
 		
 		//发送注册成功短信
@@ -319,15 +334,16 @@ public class UserServiceImpl implements UserService {
 		}
 		
 		gradeMapper.insertBatch(gradeList);
-		//绑定一个班级
-		List<UserClasses> list = new ArrayList<>();
-		UserClasses userClasses = new UserClasses();
-		userClasses.setClassId(0l);
-		userClasses.setRoleId(role.getId());
-		userClasses.setSchoolId(req.getSchool().getId());
-		userClasses.setUserId(user.getId());
-		list.add(userClasses);
-		userClassessService.insertBatch(list);
+		//设置用户与角色关系
+		List<UserRole> userRoleList = new ArrayList<>();
+		UserRole userRole = new UserRole();
+		userRole.setRoleId(role.getId());
+		userRole.setRoleName(role.getRoleName());
+		userRole.setUserId(user.getId());
+		userRole.setSchoolId(req.getSchool().getId());
+		userRoleList.add(userRole);
+		userRoleService.insertBatch(userRoleList);
+		
 		// 发送系统管理员账号信息
 		messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, CryptoUtil.decode(user.getPassword())));
 		return ApiResultUtils.SUCCESS();
@@ -339,7 +355,9 @@ public class UserServiceImpl implements UserService {
 		userDao.updateUser(req.getName(),req.getPhone(),req.getId(),LoginUtils.getCurrentUser().getSchoolId());
 		//删除
 		userClassessService.delete(req.getId(), LoginUtils.getCurrentUser().getSchoolId());
+		userRoleService.delelte(req.getId());
 		// 设置用户与角色班级关系 
+		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
 			for(GradeClassesUpdateReq dto : temp.getUpdateList()){
@@ -350,8 +368,18 @@ public class UserServiceImpl implements UserService {
 				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 				userClasses.setUserId(req.getId());
 				list.add(userClasses);
+				
+				UserRole userRole = new UserRole();
+				userRole.setRoleId(temp.getRoleId());
+				userRole.setRoleName(temp.getRoleName());
+				userRole.setUserId(req.getId());
+				userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+				userRoleList.add(userRole);
 			}
 			
+		}
+		if(!CollectionUtils.isEmpty(userRoleList)){
+			userRoleService.insertBatch(userRoleList);
 		}
 		if(!CollectionUtils.isEmpty(list)){
 			userClassessService.insertBatch(list);
