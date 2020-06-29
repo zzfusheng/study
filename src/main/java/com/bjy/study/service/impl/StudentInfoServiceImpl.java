@@ -477,7 +477,12 @@ public class StudentInfoServiceImpl implements StudentInfoService {
             }else {
                 studentInfo.setTelNumber("");
             }
-			studentInfo.setExamNumber(setString(examNumber));
+			if(StringUtils.isNotBlank(examNumber)){
+				studentInfo.setExamNumber(setString(examNumber));
+			}else{
+				studentInfo.setExamNumber("");
+			}
+
 			studentInfo.setPinyin(objects.get(20).toString());
 			studentInfo.setSchoolId(schoolId);
 			studentInfo.setCreationBy(operatorId);
