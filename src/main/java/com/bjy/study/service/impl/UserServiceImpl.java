@@ -115,7 +115,7 @@ public class UserServiceImpl implements UserService {
 		userDao.insert(user);
 		
 		
-		
+		Map<Long,Object> roleMap = new HashMap<>();
 		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
@@ -128,6 +128,10 @@ public class UserServiceImpl implements UserService {
 				userClasses.setUserId(user.getId());
 				list.add(userClasses);
 				
+				if(roleMap.containsKey(temp.getRoleId())){
+					continue;
+				}
+				roleMap.put(temp.getRoleId(), null);
 				UserRole userRole = new UserRole();
 				userRole.setRoleId(temp.getRoleId());
 				userRole.setRoleName(temp.getRoleName());
@@ -137,6 +141,7 @@ public class UserServiceImpl implements UserService {
 			}
 			
 		}
+		
 		//设置用户与角色关系
 		userRoleService.insertBatch(userRoleList);
 		// 设置用户与角色班级关系 
@@ -357,6 +362,7 @@ public class UserServiceImpl implements UserService {
 		userClassessService.delete(req.getId(), LoginUtils.getCurrentUser().getSchoolId());
 		userRoleService.delelte(req.getId());
 		// 设置用户与角色班级关系 
+		Map<Long,Object> roleMap = new HashMap<>();
 		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
@@ -368,6 +374,11 @@ public class UserServiceImpl implements UserService {
 				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 				userClasses.setUserId(req.getId());
 				list.add(userClasses);
+				
+				if(roleMap.containsKey(temp.getRoleId())){
+					continue;
+				}
+				roleMap.put(temp.getRoleId(), null);
 				
 				UserRole userRole = new UserRole();
 				userRole.setRoleId(temp.getRoleId());
