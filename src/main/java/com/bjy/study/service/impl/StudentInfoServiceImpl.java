@@ -594,5 +594,19 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 	}
 
+    @Override
+    public List<StudentInfo> queryStudentByName(StudentInfoListQueryReq req) {
+        Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+	    StudentInfoExample example =new StudentInfoExample();
+	    StudentInfoExample.Criteria criteria = example.createCriteria();
+	    criteria.andNameEqualTo(req.getStudentQuery());
+	    criteria.andClassIdEqualTo(req.getClassId());
+	    criteria.andGradeIdEqualTo(req.getGradeId());
+	    criteria.andIsDeleteEqualTo(0);
+	    criteria.andSchoolIdEqualTo(schoolId);
+	   List<StudentInfo> list =  studentInfoMapper.selectByExample(example);
+        return list;
+    }
+
 
 }

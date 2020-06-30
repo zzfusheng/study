@@ -7,6 +7,7 @@ import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.model.StudentInfo;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Map;
 
 
@@ -48,4 +49,6 @@ public interface StudentInfoService {
     void updatePhotos(Map<String, String> successFiles,Long classId,Long gradeId);
 
     void updatePhoto(StudentInfo req);
+
+    List<StudentInfo> queryStudentByName(StudentInfoListQueryReq req);
 }

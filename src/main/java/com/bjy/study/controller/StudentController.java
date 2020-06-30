@@ -9,6 +9,7 @@ import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.dto.rsp.TeacherImageResult;
 import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.Teacher;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
@@ -19,9 +20,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -30,8 +31,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URLEncoder;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/student")
@@ -204,6 +205,7 @@ public class StudentController {
     @ResponseBody
     @RequestMapping(value = "/imgImport.json")
     public ApiResult imgImport(@RequestParam("files") MultipartFile[] files,@RequestParam("classId") Long classId,@RequestParam("gradeId") Long gradeId){
+        Long operatorId = LoginUtils.getCurrentUser().getId();
         TeacherImageResult result = new TeacherImageResult();
         System.out.println("上传的图片数："+files.length);
         result.setTotal(files.length);
@@ -221,6 +223,16 @@ public class StudentController {
                 String fileType = file.getContentType();
                 if (fileType.equals("image/jpg") || fileType.equals("image/png") || fileType.equals("image/jpeg")) {
                     try {
+                     String name=   fileName.substring(0,fileName.lastIndexOf("."));
+                        StudentInfoListQueryReq req=new StudentInfoListQueryReq();
+                        req.setStudentQuery(name);
+                        req.setClassId(classId);
+                        req.setGradeId(gradeId);
+                      List<StudentInfo> infoList= studentInfoService.queryStudentByName(req);
+                   if(CollectionUtils.isEmpty(infoList)){
+                       failFiles.put(fileName, "该学生不在该班级");
+                       continue;
+                   }
                         FileDTO input = new FileDTO();
                         input.setName(fileName);
                         input.setExt(suffixName);
