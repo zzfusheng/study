@@ -754,7 +754,7 @@ from
              index="index" open="(" close=")" separator=",">
       #{item}
     </foreach>
-  </if>>
+  </if>
 
   <if test="record.studentQuery != null" >
     and  name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
