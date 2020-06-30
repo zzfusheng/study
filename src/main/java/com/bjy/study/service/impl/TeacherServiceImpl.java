@@ -73,11 +73,15 @@ public class TeacherServiceImpl implements TeacherService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void updatePhotos(Map<String, String> successFiles) {
+	public void updatePhotos(Map<String, String> successFiles, Map<String, String> failFiles) {
+		//过滤出来不在老师列表中的
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		for(String key : successFiles.keySet()){
 			System.out.println("更新：" + key + "::::" + successFiles.get(key) + "::::" + schoolId);
-			teacherMapper.updatPhoto(key, successFiles.get(key),schoolId);
+			if(teacherMapper.updatPhoto(key, successFiles.get(key),schoolId) < 1){ 
+				successFiles.remove(key);
+				failFiles.put(key, "该教师不存在，更新失败！");
+			}
 		}
 	}
 

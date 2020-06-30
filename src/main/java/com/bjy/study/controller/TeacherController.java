@@ -290,12 +290,13 @@ public class TeacherController {
                 }
             }
         }
+        //头像入库
+        teacherService.updatePhotos(successFiles,failFiles);
+        
         result.setSuccess(successFiles.size());
         result.setFail(failFiles.size());
         result.setFailDetail(failFiles);
         
-        //头像入库
-        teacherService.updatePhotos(successFiles);
         
 		return ApiResultUtils.SUCCESS(result,null);
 	}

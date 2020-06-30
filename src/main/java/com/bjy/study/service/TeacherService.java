@@ -19,8 +19,10 @@ public interface TeacherService {
 	/**
 	 * 头像入库
 	 * @param successFiles
+	 * @param map 
+	 * @param failFiles 
 	 */
-	void updatePhotos(Map<String, String> successFiles);
+	void updatePhotos(Map<String, String> successFiles,  Map<String, String> failFiles);
 
 	/**
 	 * 批量导入

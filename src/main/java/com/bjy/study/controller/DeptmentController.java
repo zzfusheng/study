@@ -1,5 +1,7 @@
 package com.bjy.study.controller;
 
+import java.util.List;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -7,8 +9,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.TeacherQueryReq;
 import com.bjy.study.model.Deptment;
+import com.bjy.study.model.Teacher;
 import com.bjy.study.service.DeptmentService;
+import com.bjy.study.service.TeacherService;
 import com.bjy.study.util.ApiResultUtils;
 
 @RestController
@@ -17,6 +22,9 @@ public class DeptmentController {
 	
 	@Autowired
 	private DeptmentService deptmentService;
+	
+	@Autowired
+	private TeacherService teacherService;
 
 	@RequestMapping("/list")
 	public ApiResult queryList(){
@@ -61,6 +69,10 @@ public class DeptmentController {
 			if(req == null && req.getId() != null ){
 				return ApiResultUtils.ERROR(1007005, "信息不完整，删除失败", null);
 			}
+			TeacherQueryReq tqReq = new TeacherQueryReq();
+			tqReq.setDeptmentId(req.getId());
+			List<Teacher> list = teacherService.list(tqReq);
+			if(list.size() > 0) return  ApiResultUtils.ERROR(1007009, "该科室下有"+list.size()+"位老师，不能进行删除。", null);
 			deptmentService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
