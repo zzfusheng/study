@@ -207,6 +207,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		    cri.andStudentNameLike("%"+req.getStudentQuery()+"%");
 
         }
+		if(!CollectionUtils.isEmpty(req.getClassList())){
+		    cri.andClassIdIn(req.getClassList());
+        }
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
         List<StudentExamResp> respList =new ArrayList<>();

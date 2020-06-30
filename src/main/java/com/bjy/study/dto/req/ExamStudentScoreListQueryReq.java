@@ -1,5 +1,7 @@
 package com.bjy.study.dto.req;
 
+import java.util.List;
+
 /**
  * examStudentScore 列表请求类
  */
@@ -68,4 +70,14 @@ public class ExamStudentScoreListQueryReq {
     }
 
     private  String studentQuery;
+
+    public List<Long> getClassList() {
+        return classList;
+    }
+
+    public void setClassList(List<Long> classList) {
+        this.classList = classList;
+    }
+
+    private List<Long> classList;
 }

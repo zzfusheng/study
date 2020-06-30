@@ -4,6 +4,7 @@ import com.bjy.study.common.PageDto;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * behaviorInfo 列表请求类
@@ -84,4 +85,14 @@ public class BehaviorInfoListQueryReq {
     }
 
     private  int pageSize;
+
+    public List<Long> getClassList() {
+        return classList;
+    }
+
+    public void setClassList(List<Long> classList) {
+        this.classList = classList;
+    }
+
+    private List<Long> classList;
 }
