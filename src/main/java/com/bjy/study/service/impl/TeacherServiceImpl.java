@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -74,15 +75,18 @@ public class TeacherServiceImpl implements TeacherService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void updatePhotos(Map<String, String> successFiles, Map<String, String> failFiles) {
+		Map<String, String> copy = new HashMap<>();
 		//过滤出来不在老师列表中的
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		for(String key : successFiles.keySet()){
 			System.out.println("更新：" + key + "::::" + successFiles.get(key) + "::::" + schoolId);
 			if(teacherMapper.updatPhoto(key, successFiles.get(key),schoolId) < 1){ 
-				successFiles.remove(key);
 				failFiles.put(key, "该教师不存在，更新失败！");
+			}else{
+				copy.put(key, successFiles.get(key));
 			}
 		}
+		successFiles = copy;
 	}
 
 	@Override
