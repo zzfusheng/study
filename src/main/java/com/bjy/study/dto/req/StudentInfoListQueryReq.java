@@ -2,6 +2,8 @@ package com.bjy.study.dto.req;
 
 import com.bjy.study.model.StudentInfo;
 
+import java.util.List;
+
 public class StudentInfoListQueryReq extends StudentInfo {
 
     //班主任查询参数
@@ -36,4 +38,14 @@ public class StudentInfoListQueryReq extends StudentInfo {
     }
 
     private  Long schoolId;
+
+    public List<Long> getClassList() {
+        return classList;
+    }
+
+    public void setClassList(List<Long> classList) {
+        this.classList = classList;
+    }
+
+    private List<Long> classList;
 }
