@@ -95,4 +95,6 @@ public interface UserRoleMapper {
     int updateByPrimaryKey(UserRole record);
 
 	void insertBatch(@Param("list") List<UserRole> userRoleList);
+
+	List<UserRole> selectByExampleNew(UserRoleExample example);
 }

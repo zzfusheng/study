@@ -35,9 +35,10 @@ public class UserRoleServiceImpl implements UserRoleService {
 	@Override
 	public List<UserRole> qryRoleByUserId(Long id) {
 		UserRoleExample example = new UserRoleExample();
+		example.setDistinct(true);
 		UserRoleExample.Criteria cri = example.createCriteria();
 		cri.andUserIdEqualTo(id);
-		List<UserRole> result  = UserRoleMapper.selectByExample(example);
+		List<UserRole> result  = UserRoleMapper.selectByExampleNew(example);
 		return result;
 	}
 }
