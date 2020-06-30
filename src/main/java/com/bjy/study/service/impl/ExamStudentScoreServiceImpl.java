@@ -222,7 +222,11 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 ExamStudentScore score = scoreList.get(0);
                 StudentExamResp resp = new StudentExamResp();
                 resp.setClassId(score.getClassId());
-                resp.setClassName(score.getClassName());
+              Classes classes=  classesMapper.selectByPrimaryKey(score.getClassId());
+              if(classes!=null){
+                  resp.setClassName(classes.getClassName());
+              }
+
                 resp.setGradeId(score.getGradeId());
                 resp.setGradeName(score.getGradeName());
                 resp.setStudentName(score.getStudentName());
@@ -733,6 +737,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
             criteria1.andGradeIdEqualTo(req.getGradeId());
         }
+        if(!CollectionUtils.isEmpty(req.getClassList())){
+            criteria1.andClassIdIn(req.getClassList());
+        }
         criteria1.andIsDeleteEqualTo(0);
         List<StudentInfo> infoList= studentInfoMapper.selectByExample(infoExample);
         if(CollectionUtils.isEmpty(infoList)){
@@ -752,6 +759,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(null!=req.getGradeId()){
 
             criteria4.andGradeIdEqualTo(req.getGradeId());
+        }
+        if(!CollectionUtils.isEmpty(req.getClassList())){
+            criteria4.andClassIdIn(req.getClassList());
         }
         criteria4.andIsDeleteEqualTo(0);
         List<ExamStudentScore> studentScoreList = examStudentScoreMapper.selectByExample(examStudentScoreExample);
@@ -775,7 +785,10 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 examMessage.setTelNUmber(telMap.get(score.getStudentId()));
                 examMessage.setStudentNumer(score.getStudentNumber());
                 examMessage.setClassId(score.getClassId());
-                examMessage.setClassName(score.getClassName());
+                Classes classes=  classesMapper.selectByPrimaryKey(score.getClassId());
+                if(classes!=null){
+                    examMessage.setClassName(classes.getClassName());
+                }
                 examMessage.setGradeId(score.getGradeId());
                 examMessage.setGradeName(score.getGradeName());
                 examMessage.setMsg(msg);
