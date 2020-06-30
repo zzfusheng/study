@@ -471,9 +471,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                     criteria4.andExamIdEqualTo(examId);
                     criteria4.andIsDeleteEqualTo(0);
                    if(!CollectionUtils.isEmpty(examStudentScoreMapper.selectByExample(examStudentScoreExample))){
-                       objects.add("该学生这次考试已有科目存在成绩");
-                       failList.add(objects);
-                       continue;
+//                       objects.add("该学生这次考试已有科目存在成绩");
+//                       failList.add(objects);
+//                       continue;
+                       ExamStudentScore score = new ExamStudentScore();
+                       score.setIsDelete(1);
+                       examStudentScoreMapper.updateByExampleSelective(score,examStudentScoreExample);
                    }
 
 
