@@ -9,6 +9,7 @@ import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.BehaviorInfoMapper;
+import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.dto.req.MessageReceiver;
@@ -45,7 +46,8 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	@Autowired
 	private MessageService messageService;
 
-
+	@Autowired
+	private ClassesMapper classesMapper;
 
 	
     
@@ -215,6 +217,14 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
         List<BehaviorInfo> dataList = behaviorInfoMapper.queryInfoList(req);
 		if(CollectionUtils.isEmpty(dataList)){
 			return ApiResultUtils.SUCCESS();
+		}
+		for(BehaviorInfo info:dataList){
+			Classes classes = classesMapper.selectByPrimaryKey(info.getClassId());
+			if(null!=classes){
+				info.setClassName(classes.getClassName());
+			}else {
+				info.setClassName("未知班级");
+			}
 		}
 
 		return ApiResultUtils.SUCCESS(dataList, req.getPageDto());

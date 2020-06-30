@@ -5,6 +5,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.bjy.study.dao.ClassesMapper;
+import com.bjy.study.model.Classes;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -27,6 +29,10 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 
 	@Autowired
 	private MessageStudentMapper messageStudentMapper;
+
+	@Autowired
+	private ClassesMapper classesMapper;
+
 	
 	@Override
 	@Async
@@ -71,8 +77,15 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 		example.setOrderByClause(" send_time desc ");
 		List<MessageStudent> list = messageStudentMapper.selectByExample(example);
 		if(!CollectionUtils.isEmpty(list)){
-			list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
-
+			for(MessageStudent info:list){
+				info.setPhone(info.getPhone().substring(0,3)+"****"+info.getPhone().substring(7, info.getPhone().length()));
+				Classes classes = classesMapper.selectByPrimaryKey(info.getClassesId());
+				if(null!=classes){
+					info.setClassesName(classes.getClassName());
+				}else {
+					info.setClassesName("未知班级");
+				}
+			}
 		}
 		return list;
 	}

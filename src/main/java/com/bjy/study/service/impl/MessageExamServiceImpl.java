@@ -1,15 +1,13 @@
 package com.bjy.study.service.impl;
 
 import com.bjy.study.common.PageDto;
+import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.MessageExamMapper;
 import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendExamMessageReq;
-import com.bjy.study.model.MessageBehaviorExample;
-import com.bjy.study.model.MessageExam;
-import com.bjy.study.model.MessageExamExample;
-import com.bjy.study.model.MessageStudent;
+import com.bjy.study.model.*;
 import com.bjy.study.service.MessageExamService;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -25,6 +23,9 @@ import java.util.List;
 public class MessageExamServiceImpl implements MessageExamService {
     @Autowired
     MessageExamMapper messageExamMapper;
+    @Autowired
+    ClassesMapper classesMapper;
+
     @Override
     public void log(SendExamMessageReq req) {
         List<MessageExam> batchList = new ArrayList<>();
@@ -72,8 +73,16 @@ public class MessageExamServiceImpl implements MessageExamService {
         example.setOrderByClause(" send_time desc ");
         List<MessageExam> list = messageExamMapper.selectByExample(example);
         if(!CollectionUtils.isEmpty(list)){
-            list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
-
+          //  list.forEach(item->item.setPhone(item.getPhone().substring(0,3)+"****"+item.getPhone().substring(7, item.getPhone().length())));
+            for(MessageExam info:list){
+                info.setPhone(info.getPhone().substring(0,3)+"****"+info.getPhone().substring(7, info.getPhone().length()));
+                Classes classes = classesMapper.selectByPrimaryKey(info.getClassesId());
+                if(null!=classes){
+                    info.setClassesName(classes.getClassName());
+                }else {
+                    info.setClassesName("未知班级");
+                }
+            }
         }
         return list;
     }
