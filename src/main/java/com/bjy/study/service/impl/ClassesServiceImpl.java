@@ -30,14 +30,12 @@ public class ClassesServiceImpl implements ClassesService {
 	@Transactional(rollbackFor = Exception.class)
 	public void add(Classes classes) {
 		classes.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-		classes.validate();
 		classesMapper.insert(classes);
 	}
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public void update(Classes classes) {
-		classes.validateUpdate();
 		classesMapper.updateByPrimaryKeySelective(classes);
 	}
 
@@ -75,7 +73,10 @@ public class ClassesServiceImpl implements ClassesService {
 		if(list != null && list.size() > 0){
 			throw new Exception("改班级下有关联的学生，无法删除！");
 		}
-		classesMapper.deleteByPrimaryKey(id);
+		Classes record = new Classes();
+		record.setId(id);
+		record.setIsDel(1);
+		classesMapper.updateByPrimaryKey(record);
 	}
 
 	@Override
