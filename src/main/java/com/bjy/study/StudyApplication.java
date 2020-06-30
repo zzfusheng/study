@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 public class StudyApplication {
   
 	public static void main(String[] args) {
-		SpringApplication.run(StudyApplication.class, args);
+		SpringApplication.run(StudyApplication.class, args); 
 	}
 
 }
