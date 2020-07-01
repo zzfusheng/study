@@ -161,6 +161,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		if(null==req.getExamId()){
 			return ApiResultUtils.ERROR(1003003, "考试为空",null);
 		}
+        if(CollectionUtils.isEmpty(req.getClassList())){
+            return ApiResultUtils.ERROR(1003003, "无权限查看",null);
+        }
         StudentScoreDto dto = new StudentScoreDto();
         boolean  type=false;
 		List<String> headList = new ArrayList<>();
@@ -708,6 +711,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
         if(null==req.getExamId()){
             return ApiResultUtils.ERROR(1003003, "考试不能为空",null);
+        }
+        if(CollectionUtils.isEmpty(req.getClassList())){
+            return ApiResultUtils.ERROR(1003003, "无权限查看",null);
         }
         ExamSubjectExample examSubjectExample = new ExamSubjectExample();
         ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();

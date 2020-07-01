@@ -206,6 +206,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 		if(null==schoolId){
 			return ApiResultUtils.ERROR(1003003, "学校为空",null);
 		}
+		if(CollectionUtils.isEmpty(req.getClassList())){
+			return ApiResultUtils.ERROR(1003003, "无权限查看",null);
+		}
 		req.setSchoolId(schoolId);
 		int count = behaviorInfoMapper.queryCount(req);
 		req.getPageDto().setCount(count);

@@ -244,6 +244,9 @@ public class StudentInfoServiceImpl implements StudentInfoService {
         if(null==schoolId){
 			return ApiResultUtils.ERROR(1003003, "用户学校为空",null);
 		}
+		if(CollectionUtils.isEmpty(req.getClassList())){
+			return ApiResultUtils.ERROR(1003003, "无权限查看",null);
+		}
 		req.setSchoolId(schoolId);
 		List<StudentListResp> dataList = studentInfoMapper.queryStudentList(req);
 
