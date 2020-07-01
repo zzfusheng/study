@@ -337,6 +337,12 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				continue;
 
 			}
+			if(objects.get(0).toString().length()>10){
+				objects.add("名字长度大于10");
+				failList.add(objects);
+				continue;
+
+			}
 			//处理数字有小数点
 			String studentNumer=validateNumber(objects.get(3).toString())?objects.get(3).toString().substring(0,objects.get(3).toString().indexOf(".")):objects.get(3).toString();
            String studentNo= validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
