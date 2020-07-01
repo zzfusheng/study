@@ -44,41 +44,25 @@
     </insert>
     
     <select id="queryUsers" resultMap="USER_CLASS_MAP">
-    	SELECT 
-    			t2.id as id,
-    			`name`,
-				account,
-				r.role_name as role_name,
-				class_name FROM(
-			SELECT
-				t1.id,
-				`name`,
-				account,
-				t1.role_id,
-				t1.class_id,
-				cl.class_name
+			 SELECT
+				distinct 
+				a.id,
+				a.`NAME`,
+				a.account,
+				NULL AS `password`,
+				a.gender,
+				ur.role_name
 			FROM
-				(
-					SELECT
-						u.id,
-						u.`name`,
-						u.account,
-						uc.role_id,
-						uc.class_id
-					FROM
-						`user` u
-					LEFT JOIN user_classes uc ON u.id = uc.user_id
-					WHERE
-						u.is_del = 0
-					AND uc.is_gradu = 0
-					AND u.school_id =  ${schoolId}
-					AND uc.school_id =  ${schoolId}
-					<if test="name != null">
-						AND (u.`name` like concat(concat('%',#{name}),'%') or  u.account like  concat(concat('%',#{name}),'%'))
-					</if>
-				) t1
-			LEFT JOIN classes cl ON t1.class_id = cl.id) t2
-			LEFT JOIN role r on r.id = t2.role_id
+				`user` a,
+				user_role ur
+			WHERE
+				a.id = ur.user_id
+			AND a.school_id = #{schoolId}
+			AND a.is_del = 0
+			<if test="name != null">
+				AND (a.`name` like concat(concat('%',#{name}),'%') or  a.account like  concat(concat('%',#{name}),'%'))
+			</if>
+				
     </select>
     
     <select id="queryClassIdsByUserId" resultMap="GradeClassMap">
