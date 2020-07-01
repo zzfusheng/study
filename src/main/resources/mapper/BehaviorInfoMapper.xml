@@ -619,9 +619,9 @@
       </foreach>
     </if>
     <if test="record.studentQuery != null" >
-      and  student_name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+      and  (student_name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
       or student_pinyin = #{record.studentQuery,jdbcType=VARCHAR}
-      or student_no  = #{record.studentQuery,jdbcType=VARCHAR}
+      or student_no  = #{record.studentQuery,jdbcType=VARCHAR})
     </if>
 order by creation_date desc
     LIMIT #{record.beginLimit},

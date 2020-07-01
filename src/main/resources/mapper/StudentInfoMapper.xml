@@ -757,9 +757,9 @@ from
   </if>
 
   <if test="record.studentQuery != null" >
-    and  name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+    and  (name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
     or student_number = #{record.studentQuery,jdbcType=VARCHAR}
-    or pinyin  = #{record.studentQuery,jdbcType=VARCHAR}
+    or pinyin  = #{record.studentQuery,jdbcType=VARCHAR})
   </if>
 
 
