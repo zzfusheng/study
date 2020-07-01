@@ -115,8 +115,7 @@
     </select>
    	
    	<select id="roleUserCount" resultType="java.lang.Integer">
-   		SELECT COUNT(1) TOTAL_NUM FROM user_classes
-   		WHERE school_id = #{schoolId} AND  role_id = #{roleId}
+   		select count(DISTINCT user_id) from user_role where school_id = #{schoolId} AND  role_id = #{roleId}
    	</select>
    	
    	<select id="queryListByIds"  resultMap="BaseResultMap">
