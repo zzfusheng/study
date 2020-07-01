@@ -204,6 +204,12 @@ public class TeacherController {
 						temp.setImportMsg(temp.getImportMsg() + "性别填写错误;");
 					}
 				}
+				if(StringUtils.isNotEmpty(temp.getMarriage())){
+					if(!temp.getMarriage().trim().equals("未婚") && !temp.getMarriage().trim().equals("已婚")){
+						flag = false;
+						temp.setImportMsg(temp.getImportMsg() + "婚姻状况填写错误;");
+					}
+				}
 				if(flag){
 					success.add(temp);
 				}else{
