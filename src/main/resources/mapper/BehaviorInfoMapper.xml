@@ -611,7 +611,7 @@
     <if test="record.gradeId != null" >
       and  grade_id = #{record.gradeId,jdbcType=BIGINT}
     </if>
-    <if test="record.classList!= null ">
+    <if test="record.classList!= null and  record.classList.size!=0">
       and  class_id in
       <foreach collection="record.classList" item="item"
                index="index" open="(" close=")" separator=",">
