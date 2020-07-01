@@ -95,6 +95,8 @@ public class RoleController {
 	@PostMapping("/delete")
 	public ApiResult delete(@RequestBody Role req){
 		try {
+			int num = roleService.roleUserCount(req.getId());
+			if(num>0) return ApiResultUtils.ERROR(1003007, "该角色下有"+num+"个用户，不能删除！",null);
 			roleService.delete(req.getId());
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
