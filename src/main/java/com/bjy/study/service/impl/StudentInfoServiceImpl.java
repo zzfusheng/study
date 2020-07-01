@@ -286,18 +286,29 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		// 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
 
 		// Pattern pattern = Pattern.compile("^\\d+$|-\\d+$"); //整数
-		Pattern pattern = 	Pattern.compile("\\d+\\.\\d+$|-\\d+\\.\\d+$"); //小数
+	//	Pattern pattern = 	Pattern.compile("\\d+\\.\\d+$|-\\d+\\.\\d+$"); //小数
 		// 说明一下的是该正则只能识别4位小数；如果不限制小数位数的话，写成[+-]?[0-9]+(\\.[0-9]+)?就可以了
 		// String reg = "^[0-9]+(.[0-9]+)?$";
 		// return  str.matches("[+-]?[0-9]+(\\.[0-9]{1,4})?");
+		String regx = "[+-]*\\d+\\.?\\d*[Ee]*[+-]*\\d+";
+		Pattern pattern = Pattern.compile(regx);
+		boolean isNumber = pattern.matcher(str).matches();
+		if (isNumber) {
+			return isNumber;
+		}
+		regx = "^[-\\+]?[.\\d]*$";
+		pattern = Pattern.compile(regx);
 		return pattern.matcher(str).matches();
+
+
+		//return pattern.matcher(str).matches();
 		//return str.matches(reg);
 
 	}
 
 	private String setString(String one){
         BigDecimal db = new BigDecimal( one );
-        String i=db.toPlainString();
+        String i=db.stripTrailingZeros().toPlainString();
         return i;
     }
 
@@ -344,12 +355,12 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 			}
 			//处理数字有小数点
-			String studentNumer=validateNumber(objects.get(3).toString())?objects.get(3).toString().substring(0,objects.get(3).toString().indexOf(".")):objects.get(3).toString();
-           String studentNo= validateNumber(objects.get(2).toString())?objects.get(2).toString().substring(0,objects.get(2).toString().indexOf(".")):objects.get(2).toString();
-          String educationNo=  validateNumber(objects.get(4).toString())?objects.get(4).toString().substring(0,objects.get(4).toString().indexOf(".")):objects.get(4).toString();
-          String postCode=  validateNumber(objects.get(17).toString())?objects.get(17).toString().substring(0,objects.get(17).toString().indexOf(".")):objects.get(17).toString();
-         String telNum=   validateNumber(objects.get(18).toString())?objects.get(18).toString().substring(0,objects.get(18).toString().indexOf(".")):objects.get(18).toString();
-          String examNumber=  validateNumber(objects.get(19).toString())?objects.get(19).toString().substring(0,objects.get(19).toString().indexOf(".")):objects.get(19).toString();
+			String studentNumer=validateNumber(objects.get(3).toString())?setString(objects.get(3).toString()):objects.get(3).toString();
+           String studentNo= validateNumber(objects.get(2).toString())?setString(objects.get(2).toString()):objects.get(2).toString();
+          String educationNo=  validateNumber(objects.get(4).toString())?setString(objects.get(4).toString()):objects.get(4).toString();
+          String postCode=  validateNumber(objects.get(17).toString())?setString(objects.get(17).toString()):objects.get(17).toString();
+         String telNum=   validateNumber(objects.get(18).toString())?setString(objects.get(18).toString()):objects.get(18).toString();
+          String examNumber=  validateNumber(objects.get(19).toString())?setString(objects.get(19).toString()):objects.get(19).toString();
           // String o=setString(studentNumer);
 			int i =studentInfoMapper.selectByNumber(studentNumer,schoolId);
 			if(i!=0){
@@ -440,19 +451,19 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			StudentInfo studentInfo = new StudentInfo();
 			studentInfo.setName(objects.get(0).toString());
 			studentInfo.setSex(objects.get(1).toString());
-			if(StringUtils.isNotBlank(studentNo)){
-                studentInfo.setStudentNo(setString(studentNo));
-            }else {
-                studentInfo.setStudentNo("");
-            }
-
-			studentInfo.setStudentNumber(setString(studentNumer));
-			if(StringUtils.isNotBlank(educationNo)){
-                studentInfo.setEducationStationNo(setString(educationNo));
-            }else{
-                studentInfo.setEducationStationNo("");
-            }
-
+//			if(StringUtils.isNotBlank(studentNo)){
+//                studentInfo.setStudentNo(setString(studentNo));
+//            }else {
+//                studentInfo.setStudentNo("");
+//            }
+			studentInfo.setStudentNo(studentNo);
+			studentInfo.setStudentNumber(studentNumer);
+//			if(StringUtils.isNotBlank(educationNo)){
+//                studentInfo.setEducationStationNo(setString(educationNo));
+//            }else{
+//                studentInfo.setEducationStationNo("");
+//            }
+			studentInfo.setEducationStationNo(educationNo);
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
 				//Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
@@ -471,24 +482,25 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setCountyId(countyList.get(0).getId());
 			studentInfo.setAddressNow(objects.get(15).toString());
 			studentInfo.setHousehold(objects.get(16).toString());
-			if(StringUtils.isNotBlank(postCode)){
-                studentInfo.setPostCode(setString(postCode));
-            }else{
-                studentInfo.setPostCode("");
-            }
+//			if(StringUtils.isNotBlank(postCode)){
+//                studentInfo.setPostCode(setString(postCode));
+//            }else{
+//                studentInfo.setPostCode("");
+//            }
+			studentInfo.setPostCode(postCode);
 
-
-			if(StringUtils.isNotBlank(telNum)){
-                studentInfo.setTelNumber(setString(telNum));
-            }else {
-                studentInfo.setTelNumber("");
-            }
-			if(StringUtils.isNotBlank(examNumber)){
-				studentInfo.setExamNumber(setString(examNumber));
-			}else{
-				studentInfo.setExamNumber("");
-			}
-
+//			if(StringUtils.isNotBlank(telNum)){
+//                studentInfo.setTelNumber(setString(telNum));
+//            }else {
+//                studentInfo.setTelNumber("");
+//            }
+//			if(StringUtils.isNotBlank(examNumber)){
+//				studentInfo.setExamNumber(setString(examNumber));
+//			}else{
+//				studentInfo.setExamNumber("");
+//			}
+			studentInfo.setTelNumber(telNum);
+			studentInfo.setExamNumber(examNumber);
 			studentInfo.setPinyin(objects.get(20).toString());
 			studentInfo.setSchoolId(schoolId);
 			studentInfo.setCreationBy(operatorId);
