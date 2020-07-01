@@ -186,14 +186,15 @@ public class TeacherController {
 				if(temp.getDeptmentName()  == null || StringUtils.isEmpty(temp.getDeptmentName())){
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "科室不能为空;");
-				}else{
-					if(mapDept.containsKey(temp.getDeptmentName())){
-						temp.setDeptmentId(mapDept.get(temp.getDeptmentName()).getId());
-					}else{
-						flag = false;
-						temp.setImportMsg(temp.getImportMsg() + "科室不存在;");
-					}
 				}
+//				else{
+//					if(mapDept.containsKey(temp.getDeptmentName())){
+//						temp.setDeptmentId(mapDept.get(temp.getDeptmentName()).getId());
+//					}else{
+//						flag = false;
+//						temp.setImportMsg(temp.getImportMsg() + "科室不存在;");
+//					}
+//				}
 				if(temp.getPhone()  == null || StringUtils.isEmpty(temp.getPhone())){
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "员工联系电话不能为空;");

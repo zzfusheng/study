@@ -70,7 +70,7 @@ public class DeptmentController {
 				return ApiResultUtils.ERROR(1007005, "信息不完整，删除失败", null);
 			}
 			TeacherQueryReq tqReq = new TeacherQueryReq();
-			tqReq.setDeptmentId(req.getId());
+			tqReq.setDeptmentName(req.getName());
 			List<Teacher> list = teacherService.list(tqReq);
 			if(list.size() > 0) return  ApiResultUtils.ERROR(1007009, "该科室下有"+list.size()+"位老师，不能进行删除。", null);
 			deptmentService.delete(req.getId());

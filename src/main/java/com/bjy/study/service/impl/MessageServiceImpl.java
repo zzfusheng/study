@@ -57,7 +57,7 @@ public class MessageServiceImpl implements MessageService {
 	@Value("${sms.partner_key}")
 	private String partner_key;
 	
-	private static String signName="百家云学情";
+	private static String signName="百家云学勤";
 	
 	@Override
 	public boolean send(SendMessageReq req) {
