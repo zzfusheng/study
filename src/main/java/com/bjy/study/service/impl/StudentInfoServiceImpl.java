@@ -156,7 +156,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				Parent parent1 = new Parent();
 				parent1.setId(parent.getId());
 				parent1.setIsDelete(1);
-				parentMapper.updateByPrimaryKey(parent1);
+				parentMapper.updateByPrimaryKeySelective(parent1);
 			}
 		}
         return i;
