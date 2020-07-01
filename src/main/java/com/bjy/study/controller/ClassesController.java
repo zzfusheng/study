@@ -32,6 +32,7 @@ public class ClassesController {
 	public ApiResult add(@RequestBody Classes grade){
 		try {
 			grade.setIsGradu(0);
+			grade.setIsDel(0);
 			classesService.add(grade);
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
