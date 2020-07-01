@@ -76,7 +76,7 @@ public class ClassesServiceImpl implements ClassesService {
 		Classes record = new Classes();
 		record.setId(id);
 		record.setIsDel(1);
-		classesMapper.updateByPrimaryKey(record);
+		classesMapper.updateByPrimaryKeySelective(record);
 	}
 
 	@Override
