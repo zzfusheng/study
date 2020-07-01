@@ -555,8 +555,8 @@
 			teacher
 		WHERE
 			(school_id = #{schoolId})
-		<if test="deptmentId != null">
-			AND	deptment_id = #{deptmentId}
+		<if test="deptmentName != null">
+			AND	deptment_id like concat(concat('%',#{deptmentName}),'%')
 		</if>
 		<if test="name != null">
 			AND (NAME LIKE concat(concat('%',#{name}),'%')

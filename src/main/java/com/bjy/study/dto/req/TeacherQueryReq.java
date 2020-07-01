@@ -10,4 +10,6 @@ public class TeacherQueryReq {
 	private String phone;
 	
 	private Long deptmentId;
+	
+	private String deptmentName;
 }
