@@ -11,10 +11,10 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
@@ -32,7 +32,6 @@ import com.bjy.study.dto.rsp.GradeClassesForUserRsp;
 import com.bjy.study.dto.rsp.RoleGradeClassesDto;
 import com.bjy.study.dto.rsp.UserClassesRsp;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
-import com.bjy.study.model.Classes;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeClassMap;
 import com.bjy.study.model.Menu;
@@ -42,7 +41,6 @@ import com.bjy.study.model.User;
 import com.bjy.study.model.UserClassMap;
 import com.bjy.study.model.UserClasses;
 import com.bjy.study.model.UserRole;
-import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.RoleService;
@@ -54,7 +52,6 @@ import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.PasswordGenerator;
-import org.springframework.util.CollectionUtils;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -159,13 +156,15 @@ public class UserServiceImpl implements UserService {
 		List<UserClassMap>  queryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId(),req.getName());
 		for(UserClassMap temp : queryList){
 			if(rspList.containsKey(temp.getAccount())){
-				rspList.get(temp.getAccount()).setRoleName(rspList.get(temp.getAccount()).getRoleName()+","+temp.getRoleName());
+				rspList.get(temp.getAccount()).getRoleNameList().add(temp.getRoleName());
 			}else{
 				UserRoleClassRsp rsp = new UserRoleClassRsp();
 				rsp.setAccount(temp.getAccount());
 				rsp.setId(temp.getId());
 				rsp.setName(temp.getName());
-				rsp.setRoleName(rsp.getRoleName());
+				Set<String> roleNameList = new HashSet<>();
+				roleNameList.add(temp.getRoleName());
+				rsp.setRoleNameList(roleNameList);
 				rspList.put(temp.getAccount(), rsp);
 			}
 		}
