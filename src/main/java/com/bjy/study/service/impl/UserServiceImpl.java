@@ -154,30 +154,22 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public Collection<UserRoleClassRsp> queryUsers(UserQryReq req) {
-		Map<Long,UserRoleClassRsp> result = new HashMap<>();
-		List<UserClassMap> qryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId(),req.getName());
-		for(UserClassMap temp : qryList){
-			if(result.containsKey(temp.getId())){
-				result.get(temp.getId()).getClassNameList().add(temp.getClassName());
-				result.get(temp.getId()).getRoleNameList().add(temp.getRoleName());
+	public Collection<UserRoleClassRsp> queryUsers(UserQryReq req) { 
+		Map<String,UserRoleClassRsp> rspList = new HashMap<>();
+		List<UserClassMap>  queryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId(),req.getName());
+		for(UserClassMap temp : queryList){
+			if(rspList.containsKey(temp.getAccount())){
+				rspList.get(temp.getAccount()).setRoleName(rspList.get(temp.getAccount()).getRoleName()+","+temp.getRoleName());
 			}else{
 				UserRoleClassRsp rsp = new UserRoleClassRsp();
-				BeanUtils.copyProperties(temp, rsp);
-				Set<String> classNameList = new HashSet<String>();
-				classNameList.add(rsp.getClassName());
-				rsp.setClassNameList(classNameList);
-				Set<String> roleNameList = new HashSet<String>();
-				roleNameList.add(rsp.getRoleName());
-				rsp.setRoleNameList(roleNameList);
-				result.put(rsp.getId(), rsp);
+				rsp.setAccount(temp.getAccount());
+				rsp.setId(temp.getId());
+				rsp.setName(temp.getName());
+				rsp.setRoleName(rsp.getRoleName());
+				rspList.put(temp.getAccount(), rsp);
 			}
 		}
-		for(UserRoleClassRsp temp : result.values()){
-			temp.setRoleName(String.join(",", temp.getRoleNameList()));
-			temp.setClassName(String.join(",", temp.getClassNameList()));
-		}
-		return result.values();
+		return rspList.values();
 	}
 
 	@Override

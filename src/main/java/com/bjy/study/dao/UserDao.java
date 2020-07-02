@@ -46,4 +46,5 @@ public interface UserDao {
 	void delete(@Param("userId")Long id,@Param("schoolId") Long schoolId);
 
 	void updateUser(@Param("name")String name, @Param("phone")String phone, @Param("id")Long id,@Param("schoolId") Long schoolId);
+
 }
