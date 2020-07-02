@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import org.springframework.util.CollectionUtils;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
+import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.GradeMapper;
 import com.bjy.study.dao.RoleMenuMapper;
 import com.bjy.study.dao.UserDao;
@@ -32,8 +34,11 @@ import com.bjy.study.dto.rsp.GradeClassesForUserRsp;
 import com.bjy.study.dto.rsp.RoleGradeClassesDto;
 import com.bjy.study.dto.rsp.UserClassesRsp;
 import com.bjy.study.dto.rsp.UserRoleClassRsp;
+import com.bjy.study.model.Classes;
+import com.bjy.study.model.ClassesExample;
 import com.bjy.study.model.Grade;
 import com.bjy.study.model.GradeClassMap;
+import com.bjy.study.model.GradeExample;
 import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
 import com.bjy.study.model.RoleMenu;
@@ -79,6 +84,9 @@ public class UserServiceImpl implements UserService {
 	
 	@Autowired
 	private GradeMapper gradeMapper;
+	
+	@Autowired
+	private ClassesMapper classesMapper;
 	
 	@Autowired
 	private UserRoleService userRoleService;
@@ -401,84 +409,103 @@ public class UserServiceImpl implements UserService {
 		if(user == null){
 			return ApiResultUtils.SUCCESS();
 		}
-		UserClasses userCLasses = new UserClasses();
-		userCLasses.setUserId(user.getId());
-		userCLasses.setSchoolId(user.getSchoolId());
-		List<UserRegistRoleDto> result = userClassessService.queryListByUser(userCLasses);
-		
-		Map<Long,RoleGradeClassesDto> detailMap = new HashMap<>();
-		for(UserRegistRoleDto dto : result){
-			if(detailMap.containsKey(dto.getRoleId())){
-				RoleGradeClassesDto tempDto = detailMap.get(dto.getRoleId());
-				List<GradeClassesForUserRsp> detailList = tempDto.getDetailList();
-				boolean flag = true;
-				for(GradeClassesForUserRsp tempUserRsp  : detailList){
-					if(tempUserRsp.getGradeId().intValue() == dto.getGradeId().intValue()){
-						flag = false;
-						GradeClassesForUserDto child = new GradeClassesForUserDto();
-						child.setClassId(dto.getClassesId());
-						child.setClassName(dto.getClassesName());
-						child.setGradeId(dto.getGradeId());
-						child.setGradeName(dto.getGradeName());
-						child.setKey(dto.getGradeName()+"_"+dto.getClassesName());
-						child.setLabel(dto.getClassesName());
-						tempUserRsp.getChildren().add(child);
-						break;
-					}
-				}
-				if(flag){
-					GradeClassesForUserRsp gcr = new GradeClassesForUserRsp();
-					gcr.setGradeId(dto.getGradeId());
-					gcr.setGradeName(dto.getGradeName());
-					gcr.setKey(dto.getGradeName());
-					gcr.setLabel(dto.getGradeName());
-					tempDto.getDetailList().add(gcr);
-					
-					List<GradeClassesForUserDto> children = new ArrayList<>();
-					GradeClassesForUserDto child = new GradeClassesForUserDto();
-					child.setClassId(dto.getClassesId());
-					child.setClassName(dto.getClassesName());
-					child.setGradeId(dto.getGradeId());
-					child.setGradeName(dto.getGradeName());
-					child.setKey(dto.getGradeName()+"_"+dto.getClassesName());
-					child.setLabel(dto.getClassesName());
-					children.add(child);
-					gcr.setChildren(children);
-					
-				}
-			}else{
-				RoleGradeClassesDto rgcDto = new RoleGradeClassesDto();
-				rgcDto.setRoleId(dto.getRoleId());
-				rgcDto.setRoleName(dto.getRoleName());
-				
-				List<GradeClassesForUserRsp> detailList = new ArrayList<>();
-				GradeClassesForUserRsp gcr = new GradeClassesForUserRsp();
-				gcr.setGradeId(dto.getGradeId());
-				gcr.setGradeName(dto.getGradeName());
-				gcr.setKey(dto.getGradeName());
-				gcr.setLabel(dto.getGradeName());
-				detailList.add(gcr);
-				List<GradeClassesForUserDto> children = new ArrayList<>();
-				GradeClassesForUserDto child = new GradeClassesForUserDto();
-				child.setClassId(dto.getClassesId());
-				child.setClassName(dto.getClassesName());
-				child.setGradeId(dto.getGradeId());
-				child.setGradeName(dto.getGradeName());
-				child.setKey(dto.getGradeName()+"_"+dto.getClassesName());
-				child.setLabel(dto.getClassesName());
-				children.add(child);
-				gcr.setChildren(children);
-				rgcDto.setDetailList(detailList);
-				detailMap.put(rgcDto.getRoleId(), rgcDto);
-			}
-		}
 		UserClassesRsp rsp = new UserClassesRsp();
 		rsp.setUser(user);
-		List<RoleGradeClassesDto> finalResult = new ArrayList<>();
-		for(Long roleId : detailMap.keySet()){
-			finalResult.add(detailMap.get(roleId));
+		//用户角色 及 用户班级关系
+		List<UserRole> userRoleList = userRoleService.qryRoleByUserId(user.getId());
+		//获取年级
+		GradeExample example = new GradeExample();
+		GradeExample.Criteria gradeCri = example.createCriteria();
+		gradeCri.andSchoolIdEqualTo(user.getSchoolId());
+		List<Grade> gradeList = gradeMapper.selectByExample(example);
+		Map<Long,Grade> gradeMap = gradeList.stream().collect(Collectors.toMap( e -> e.getId(), e -> e));
+		//获取班级
+		ClassesExample classesExample = new ClassesExample();
+		ClassesExample.Criteria classCri = classesExample.createCriteria();
+		classCri.andSchoolIdEqualTo(user.getSchoolId());
+		classCri.andIsGraduEqualTo(0);
+		classCri.andIsDelEqualTo(0);
+		List<Classes> classesList = classesMapper.selectByExample(classesExample);
+		Map<Long,Classes> classesMap = classesList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
+		//获取未毕业班级
+		//查询用户 班级信息
+		UserClasses userClass = new UserClasses();
+		userClass.setUserId(user.getId());
+		userClass.setSchoolId(user.getSchoolId());
+		List<UserClasses> userClassList = userClassessService.queryList(userClass);
+		List<RoleGradeClassesDto> detail= new ArrayList<>();
+		//设置角色
+		for(UserRole temp : userRoleList){
+			RoleGradeClassesDto dto = new RoleGradeClassesDto();
+			dto.setRoleId(temp.getRoleId());
+			dto.setRoleName(temp.getRoleName());
+			detail.add(dto);
 		}
-		rsp.setDetail(finalResult);
+		Map<Long,RoleGradeClassesDto> roleGradeMap = detail.stream().collect(Collectors.toMap(e -> e.getRoleId(), e -> e));
+		
+		for(UserClasses temp : userClassList){
+			temp.setClassName(classesMap.get(temp.getClassId()) != null ? classesMap.get(temp.getClassId()).getClassName() : "");
+			temp.setGradeId(classesMap.get(temp.getClassId()) != null ? classesMap.get(temp.getClassId()).getGradeId() : null);
+			temp.setGradeName(temp.getGradeId() == null ? null : (gradeMap.get(temp.getGradeId()) == null ? null : gradeMap.get(temp.getGradeId()).getGradeName()));
+			RoleGradeClassesDto rgcDto = roleGradeMap.get(temp.getRoleId());
+			if(rgcDto != null){
+				if(rgcDto.getDetailList() == null){
+					List<GradeClassesForUserRsp> gradecList = new ArrayList<>();
+					GradeClassesForUserRsp gcfurTemp = new GradeClassesForUserRsp();
+					gcfurTemp.setGradeId(temp.getGradeId());
+					gcfurTemp.setGradeName(temp.getGradeName());
+					gcfurTemp.setKey(temp.getGradeName());
+					gcfurTemp.setLabel(temp.getGradeName());
+					List<GradeClassesForUserDto> children = new ArrayList<>();
+					GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
+					childrenTemp.setClassId(temp.getClassId());
+					childrenTemp.setClassName(temp.getClassName());
+					childrenTemp.setGradeId(temp.getGradeId());
+					childrenTemp.setGradeName(temp.getGradeName());
+					childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
+					childrenTemp.setLabel(temp.getClassName());
+					children.add(childrenTemp);
+					gcfurTemp.setChildren(children);
+					rgcDto.setDetailList(gradecList);
+				}else{
+					boolean flag = false;
+					for(GradeClassesForUserRsp grdeTemp : rgcDto.getDetailList()){
+						if(grdeTemp.getGradeId() == temp.getGradeId()){
+							flag = true;
+							GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
+							childrenTemp.setClassId(temp.getClassId());
+							childrenTemp.setClassName(temp.getClassName());
+							childrenTemp.setGradeId(temp.getGradeId());
+							childrenTemp.setGradeName(temp.getGradeName());
+							childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
+							childrenTemp.setLabel(temp.getClassName());
+							grdeTemp.getChildren().add(childrenTemp);
+							break;
+						}
+					}
+					if(flag == false){
+						GradeClassesForUserRsp gcfurTemp = new GradeClassesForUserRsp();
+						rgcDto.getDetailList().add(gcfurTemp);
+						gcfurTemp.setGradeId(temp.getGradeId());
+						gcfurTemp.setGradeName(temp.getGradeName());
+						gcfurTemp.setKey(temp.getGradeName());
+						gcfurTemp.setLabel(temp.getGradeName());
+						List<GradeClassesForUserDto> children = new ArrayList<>();
+						GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
+						childrenTemp.setClassId(temp.getClassId());
+						childrenTemp.setClassName(temp.getClassName());
+						childrenTemp.setGradeId(temp.getGradeId());
+						childrenTemp.setGradeName(temp.getGradeName());
+						childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
+						childrenTemp.setLabel(temp.getClassName());
+						children.add(childrenTemp);
+						gcfurTemp.setChildren(children);
+					}
+				}
+			}
+		}
+		rsp.setDetail(new ArrayList<>());
+		if(roleGradeMap != null && roleGradeMap.size() >0)rsp.getDetail().addAll(roleGradeMap.values());
 		return ApiResultUtils.SUCCESS(rsp, null);
 	} 
 
