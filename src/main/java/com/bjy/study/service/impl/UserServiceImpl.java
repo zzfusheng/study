@@ -156,12 +156,14 @@ public class UserServiceImpl implements UserService {
 		List<UserClassMap>  queryList = userDao.queryUsers(LoginUtils.getCurrentUser().getSchoolId(),req.getName());
 		for(UserClassMap temp : queryList){
 			if(rspList.containsKey(temp.getAccount())){
+				rspList.get(temp.getAccount()).setRoleName(rspList.get(temp.getAccount()).getRoleName()+","+temp.getRoleName());
 				rspList.get(temp.getAccount()).getRoleNameList().add(temp.getRoleName());
 			}else{
 				UserRoleClassRsp rsp = new UserRoleClassRsp();
 				rsp.setAccount(temp.getAccount());
 				rsp.setId(temp.getId());
 				rsp.setName(temp.getName());
+				rsp.setRoleName(temp.getRoleName());
 				Set<String> roleNameList = new HashSet<>();
 				roleNameList.add(temp.getRoleName());
 				rsp.setRoleNameList(roleNameList);
