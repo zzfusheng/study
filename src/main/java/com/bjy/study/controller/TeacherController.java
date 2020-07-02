@@ -140,7 +140,7 @@ public class TeacherController {
 		fieldMap.put("性别", "gender");	
 		fieldMap.put("民族", "nation");	
 		fieldMap.put("婚姻状况", "marriage");	
-		fieldMap.put("科室名称", "deptmentName");	
+		fieldMap.put("科室名称(多个科室使用\",\"隔开)", "deptmentName");	
 		fieldMap.put("联系电话", "phone");	
 		
 		List<Teacher> excelResult = null;
