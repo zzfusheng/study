@@ -12,4 +12,6 @@ public interface UserRoleService {
 
 	List<UserRole> qryRoleByUserId(Long id);
 
+	void delelteByUserId(Long id);
+
 }

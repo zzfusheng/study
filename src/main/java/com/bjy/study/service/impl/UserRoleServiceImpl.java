@@ -41,4 +41,12 @@ public class UserRoleServiceImpl implements UserRoleService {
 		List<UserRole> result  = UserRoleMapper.selectByExampleNew(example);
 		return result;
 	}
+
+	@Override
+	public void delelteByUserId(Long id) {
+		UserRoleExample example = new UserRoleExample();
+		UserRoleExample.Criteria cri = example.createCriteria();
+		cri.andUserIdEqualTo(id);
+		UserRoleMapper.deleteByExample(example);
+	}
 }

@@ -214,6 +214,8 @@ public class UserServiceImpl implements UserService {
 		userDao.delete(id,schoolId);
 		//删除用户关联表
 		userClassessService.delete(id, schoolId);
+		//删除用户角色表
+		userRoleService.delelteByUserId(id);
 	}
 
 	@Override
