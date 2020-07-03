@@ -1,6 +1,7 @@
 package com.bjy.study.dto.req;
 
 import java.util.Date;
+import java.util.List;
 
 import com.bjy.study.common.PageDto;
 
@@ -30,4 +31,6 @@ public class MessageReq {
 	private String studentName;
 
 	private Long ExamId;
+
+	private List<Long> classList;
 }

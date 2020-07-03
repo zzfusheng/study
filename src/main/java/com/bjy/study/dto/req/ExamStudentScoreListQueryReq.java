@@ -1,5 +1,6 @@
 package com.bjy.study.dto.req;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -80,4 +81,25 @@ public class ExamStudentScoreListQueryReq {
     }
 
     private List<Long> classList;
+
+    public Date getStartTime() {
+        return startTime;
+    }
+
+    public void setStartTime(Date startTime) {
+        this.startTime = startTime;
+    }
+
+    public Date getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(Date endTime) {
+        this.endTime = endTime;
+    }
+
+    private Date startTime;
+
+    private Date endTime;
 }
+

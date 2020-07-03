@@ -213,6 +213,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 		if(!CollectionUtils.isEmpty(req.getClassList())){
 		    cri.andClassIdIn(req.getClassList());
         }
+		if(null!=req.getStartTime()){
+		    cri.andCreationDateLessThanOrEqualTo(req.getStartTime());
+        }
+		if(null!=req.getEndTime()){
+		    cri.andCreationDateGreaterThanOrEqualTo(req.getEndTime());
+        }
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
         List<StudentExamResp> respList =new ArrayList<>();
@@ -770,6 +776,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             criteria4.andClassIdIn(req.getClassList());
         }
         criteria4.andIsDeleteEqualTo(0);
+        if(null!=req.getStartTime()){
+            criteria4.andCreationDateLessThanOrEqualTo(req.getStartTime());
+        }
+        if(null!=req.getEndTime()){
+            criteria4.andCreationDateGreaterThanOrEqualTo(req.getEndTime());
+        }
         List<ExamStudentScore> studentScoreList = examStudentScoreMapper.selectByExample(examStudentScoreExample);
         List<ExamMessage> sendList=new ArrayList<>();
         if(!CollectionUtils.isEmpty(studentScoreList)){

@@ -605,6 +605,12 @@
     where  school_id = #{record.schoolId,jdbcType=BIGINT}
     and
     is_delete=0
+      <if test="record.startTime!=null">
+        <![CDATA[ and creation_date >= #{record.startTime} and creation_date <= #{record.endTime}
+
+        ]]>
+      </if>
+
     <if test="record.classId != null" >
       and  class_id = #{record.classId,jdbcType=BIGINT}
     </if>
@@ -638,6 +644,11 @@ order by creation_date desc
     where  school_id = #{record.schoolId,jdbcType=BIGINT}
     and
     is_delete=0
+    <if test="record.startTime!=null">
+      <![CDATA[ and creation_date >= #{record.startTime} and creation_date <= #{record.endTime}
+
+        ]]>
+    </if>
 
     <if test="record.classId != null" >
       and  class_id = #{record.classId,jdbcType=BIGINT}

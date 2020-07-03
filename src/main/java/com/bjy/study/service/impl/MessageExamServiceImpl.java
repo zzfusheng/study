@@ -65,6 +65,15 @@ public class MessageExamServiceImpl implements MessageExamService {
         if(StringUtils.isNotEmpty(req.getStudentName())) {
             cri.andUserNameLikeOr(req.getStudentName());
         }
+        if(!CollectionUtils.isEmpty(req.getClassList())){
+            cri.andClassesIdIn(req.getClassList());
+        }
+        if(null!=req.getBeginTime()){
+            cri.andSendTimeLessThanOrEqualTo(req.getBeginTime());
+        }
+        if(null!=req.getEndTime()){
+            cri.andSendTimeGreaterThanOrEqualTo(req.getEndTime());
+        }
         int count = messageExamMapper.countByExample(example);
         if(req.getPageDto() == null) req.setPageDto( new PageDto());
         req.getPageDto().setCount(count);
