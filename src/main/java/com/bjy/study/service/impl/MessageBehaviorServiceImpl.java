@@ -66,10 +66,11 @@ public class MessageBehaviorServiceImpl implements MessageBehaviorService {
             cri.andClassesIdIn(req.getClassList());
         }
         if(null!=req.getBeginTime()){
-            cri.andSendTimeLessThanOrEqualTo(req.getBeginTime());
+            cri.andSendTimeGreaterThanOrEqualTo(req.getBeginTime());
+
         }
         if(null!=req.getEndTime()){
-            cri.andSendTimeGreaterThanOrEqualTo(req.getEndTime());
+            cri.andSendTimeLessThanOrEqualTo(req.getEndTime());
         }
         int count = messageBehaviorMapper.countByExample(example);
         if(req.getPageDto() == null) req.setPageDto( new PageDto());
