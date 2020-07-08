@@ -12,16 +12,18 @@ public class WebConfig extends WebMvcConfigurerAdapter {
 
 	@Autowired
     private BusinessIntercepter businessIntercepter;
+	
     
     @Bean
     public MappedInterceptor getBusinessIntercepter() {
-        return new MappedInterceptor(new String[] {"/**/*"}, new String[] {"/user/login",
+        return new MappedInterceptor(new String[] {"/**/*"}, new String[] {
+        		"/**/*.m",
+        		"/user/login",
         		"/user/sendMessage",
         		"/user/loginMessage",
         		"/user/imgCode",
         		"/user/pwdUpdate",
-        		"/user/open_account"}, businessIntercepter);
+        		"/user/open_account",
+        		"/camera/register"}, businessIntercepter);
     }
-
-
 }

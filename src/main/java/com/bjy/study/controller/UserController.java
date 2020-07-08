@@ -82,6 +82,19 @@ public class UserController {
 	private RedisUtil redisUtil;
 	
 	
+	
+	@PostMapping("/logout")
+	public ApiResult logout(@RequestBody User user,HttpServletRequest request, HttpServletResponse response){
+		if(user.getIsWx() != 1) {
+			redisUtil.remove(String.format(Conf.LOGIN_KEY, user.getId()));
+		}else{
+			redisUtil.remove(String.format(Conf.WX_LOGIN_KEY, user.getId()));
+		}
+		HttpSession session = request.getSession();
+		session.removeAttribute(Conf.REDIS_LOGIN_KEY);
+		return ApiResultUtils.SUCCESS();
+	}
+	
 	@PostMapping("/open_account")
 	public ApiResult openAccount(@RequestBody OpenAccountReq req){
 		try {
@@ -155,12 +168,16 @@ public class UserController {
 			if(!CryptoUtil.decode(qryUser.getPassword()).equals(user.getPassword())){
 				return ApiResultUtils.ERROR(1001003, "密码错误！",null);
 			}
-			BaseLoginUser loginUser = initLoginUser(qryUser);
+			BaseLoginUser loginUser = initLoginUser(qryUser,user.getIsWx());
 			
 			
 			//登录信息放入缓存并设置session
 			HttpSession session = request.getSession();
-			redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
+			if(user.getIsWx() != 1) {
+				redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
+			}else{
+				redisUtil.set(String.format(Conf.WX_LOGIN_KEY, loginUser.getId()), loginUser);
+			}
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
 			//设置cookie
 			// new cookie 空间
@@ -239,9 +256,13 @@ public class UserController {
 			User qryUser = userService.queryUserByAccount(loginMsg.getPhone());
 			if(qryUser == null) return ApiResultUtils.ERROR(1001002, "用户账号不存在！",null);
 			
-			BaseLoginUser loginUser = initLoginUser(qryUser);
+			BaseLoginUser loginUser = initLoginUser(qryUser,loginMsg.getIsWx());
 			//登录信息放入缓存并设置session
-			redisUtil.set(String.format(Conf.LOGIN_KEY, qryUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
+			if(loginMsg.getIsWx() != 1) {
+				redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
+			}else{
+				redisUtil.set(String.format(Conf.WX_LOGIN_KEY, loginUser.getId()), loginUser);
+			}
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
 			//设置cookie
 			// new cookie 空间
@@ -345,7 +366,7 @@ public class UserController {
 	}
 	
 
-	private BaseLoginUser initLoginUser(User qryUser) throws Exception {
+	private BaseLoginUser initLoginUser(User qryUser,int isWx) throws Exception {
 		//登录成功 构建用户信息
 		BaseLoginUser loginUser = new BaseLoginUser();
 		loginUser.setId(qryUser.getId());
@@ -360,8 +381,8 @@ public class UserController {
 			loginUser.setRoleName("默认角色");
 			return loginUser;
 		}
-		//设置全量菜单
-		loginUser.setFullMenuList(menuService.queryList());
+		//非微信设置全量菜单
+		if(isWx != 1)loginUser.setFullMenuList(menuService.queryList());
 		
 		
 		
@@ -375,11 +396,13 @@ public class UserController {
 		}
 		loginUser.setRoleList(roleList);
 		////角色 所拥有的菜单
-		Map<Long,List<Menu>> totalMenu = new HashMap<>();;
-		for(Role role : roleList){
-			totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
+		if(isWx != 1){
+			Map<Long,List<Menu>> totalMenu = new HashMap<>();;
+			for(Role role : roleList){
+				totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
+			}
+			loginUser.setTotalMenu(totalMenu);
 		}
-		loginUser.setTotalMenu(totalMenu);
 		
 		
 		//角色/年级/班级权限

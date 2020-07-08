@@ -68,4 +68,19 @@ public class LoginUtils {
             }
         }
     }
+
+	public static void initWxCurrentUser(RedisTemplate<String, Object> redisTemplate, String sysRedisPrefix) {
+		if (StringUtils.isNotBlank(sysRedisPrefix)) {
+            Object user = getRedisValue(redisTemplate, sysRedisPrefix);
+            if (user != null) {
+                if (user instanceof BaseLoginUser) {
+                    BaseLoginUser baseUser = (BaseLoginUser) user;
+                    setCurrentUser(baseUser);
+                } else {
+                    log.error("The user is not front system.");
+                }
+            }
+        }
+		
+	}
 }

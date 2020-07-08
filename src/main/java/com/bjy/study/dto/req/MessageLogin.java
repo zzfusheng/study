@@ -15,6 +15,8 @@ public class MessageLogin {
 	
 	private String imgCode;
 	
+	private int isWx;
+	
 	public void validateSendMsg(){
 		Preconditions.checkArgument(null != phone, "号码不能为空");
 	}

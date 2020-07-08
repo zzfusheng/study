@@ -37,6 +37,8 @@ public class User implements Serializable{
 	
 	private Date updateTime;
 	
+	private int isWx;// 1为微信 其他为非微信
+	
 	// 建班参数校验   注册
     public void validate() {
     	Preconditions.checkArgument(null != name, "姓名不能为空");

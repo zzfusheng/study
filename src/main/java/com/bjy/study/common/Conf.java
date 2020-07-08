@@ -3,12 +3,16 @@ package com.bjy.study.common;
 public class Conf {
 
 	public static final String LOGIN_KEY = "STUDY_LOGIN_KEY_%s";
+	
+	public static final String WX_LOGIN_KEY = "STUDY_WXLOGIN_KEY_";
 
     public static final long FRONT_SESSION_TIMEOUT =2*60*60l;// 两个小时
     
     public static final String REDIS_LOGIN_KEY = "_const_bjy_jsession_id_";
     
     public static final String LOGIN_HTML_URL="http://116.196.82.30/login";
+    
+    public static final String WX_LOGIN_HTML_URL="http://116.196.82.30/wxlogin";
 	
     //短信登录话术
     public static final String LOGIN_MSG="动态密码：%s，用途：密码登录，切勿泄露！有效时间5分钟！";
