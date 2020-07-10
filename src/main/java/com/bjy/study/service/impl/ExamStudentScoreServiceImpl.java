@@ -220,6 +220,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             cri.andCreationDateLessThanOrEqualTo(req.getEndTime());
 
         }
+		if(null!=req.getStudentId()){
+		    cri.andStudentIdEqualTo(req.getStudentId());
+        }
         //查询数据列表
         List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
         List<StudentExamResp> respList =new ArrayList<>();

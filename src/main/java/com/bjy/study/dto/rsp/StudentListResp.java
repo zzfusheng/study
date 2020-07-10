@@ -116,5 +116,15 @@ public class StudentListResp implements Serializable {
     private Long teacherId;
     private String teacherName;
 
+    public String getPic() {
+        return pic;
+    }
+
+    public void setPic(String pic) {
+        this.pic = pic;
+    }
+
+    private String pic;
+
 
 }
