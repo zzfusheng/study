@@ -47,4 +47,6 @@ public interface ExamService {
 
 
 	ApiResult searchList(ExamListQueryReq req, Long id);
+
+	ApiResult searchByNameList(ExamListQueryReq req);
 }

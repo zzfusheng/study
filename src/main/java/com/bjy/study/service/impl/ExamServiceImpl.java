@@ -301,5 +301,23 @@ public class ExamServiceImpl implements ExamService {
 
 	}
 
+	@Override
+	public ApiResult searchByNameList(ExamListQueryReq req) {
+		if(StringUtils.isBlank(req.getExamName())){
+			return ApiResultUtils.ERROR(1002001, "考试名称不能为空",null);
+		}
+		Long schoolId=LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+		ExamExample exam = new ExamExample();
+		ExamExample.Criteria cri = exam.createCriteria();
+
+		if(req.getExamName()!=null && !"".equals(req.getExamName())){
+			cri.andExamNameLike("%"+req.getExamName()+"%");
+		}
+		cri.andIsDeleteEqualTo(0);
+		cri.andSchoolIdEqualTo(schoolId);
+		List<Exam> examList = examMapper.selectByExample(exam);
+		return ApiResultUtils.SUCCESS(examList,null);
+	}
+
 
 }

@@ -104,5 +104,23 @@ public class ExamController {
     }
 
 
+    /**
+     * 家长端搜索
+     * @param req
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping("searchByName.json")
+    public ApiResult searchByName(@RequestBody ExamListQueryReq req)
+    {
+        try {
+            return examService.searchByNameList(req);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
 
 }
