@@ -57,4 +57,6 @@ public interface ExamStudentScoreService {
 	ApiResult procAll(MultipartFile file, String examId, Long operatorId);
 
 	ApiResult messageList(ExamStudentScoreListQueryReq req, Long id);
+
+    ApiResult queryanalyseList(ExamStudentScoreListQueryReq req, Long id);
 }
