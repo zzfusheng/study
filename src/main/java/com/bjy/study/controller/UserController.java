@@ -85,11 +85,7 @@ public class UserController {
 	
 	@PostMapping("/logout")
 	public ApiResult logout(@RequestBody User user,HttpServletRequest request, HttpServletResponse response){
-		if(user.getIsWx() != 1) {
-			redisUtil.remove(String.format(Conf.LOGIN_KEY, user.getId()));
-		}else{
-			redisUtil.remove(String.format(Conf.WX_LOGIN_KEY, user.getId()));
-		}
+		redisUtil.remove(String.format(Conf.LOGIN_KEY, user.getId()));
 		HttpSession session = request.getSession();
 		session.removeAttribute(Conf.REDIS_LOGIN_KEY);
 		return ApiResultUtils.SUCCESS();
@@ -173,11 +169,7 @@ public class UserController {
 			
 			//登录信息放入缓存并设置session
 			HttpSession session = request.getSession();
-			if(user.getIsWx() != 1) {
-				redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
-			}else{
-				redisUtil.set(String.format(Conf.WX_LOGIN_KEY, loginUser.getId()), loginUser);
-			}
+			redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
 			//设置cookie
 			// new cookie 空间
@@ -258,11 +250,7 @@ public class UserController {
 			
 			BaseLoginUser loginUser = initLoginUser(qryUser,loginMsg.getIsWx());
 			//登录信息放入缓存并设置session
-			if(loginMsg.getIsWx() != 1) {
-				redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
-			}else{
-				redisUtil.set(String.format(Conf.WX_LOGIN_KEY, loginUser.getId()), loginUser);
-			}
+			redisUtil.set(String.format(Conf.LOGIN_KEY, loginUser.getId()), loginUser,Conf.FRONT_SESSION_TIMEOUT);//有效期1小时
 			session.setAttribute(Conf.REDIS_LOGIN_KEY, CryptoUtil.encode(loginUser.getId().toString()));
 			//设置cookie
 			// new cookie 空间
@@ -381,8 +369,7 @@ public class UserController {
 			loginUser.setRoleName("默认角色");
 			return loginUser;
 		}
-		//非微信设置全量菜单
-		if(isWx != 1)loginUser.setFullMenuList(menuService.queryList());
+		loginUser.setFullMenuList(menuService.queryList());
 		
 		
 		
@@ -395,14 +382,11 @@ public class UserController {
 			roleList.add(role);
 		}
 		loginUser.setRoleList(roleList);
-		////角色 所拥有的菜单
-		if(isWx != 1){
-			Map<Long,List<Menu>> totalMenu = new HashMap<>();;
-			for(Role role : roleList){
-				totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
-			}
-			loginUser.setTotalMenu(totalMenu);
+		Map<Long,List<Menu>> totalMenu = new HashMap<>();;
+		for(Role role : roleList){
+			totalMenu.put(role.getId(), menuService.queryUserMenu(role.getId(),role.getSchoolId()));
 		}
+		loginUser.setTotalMenu(totalMenu);
 		
 		
 		//角色/年级/班级权限

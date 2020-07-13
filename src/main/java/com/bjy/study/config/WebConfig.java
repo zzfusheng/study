@@ -24,6 +24,8 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         		"/user/imgCode",
         		"/user/pwdUpdate",
         		"/user/open_account",
-        		"/camera/register"}, businessIntercepter);
+        		"/camera/register",
+        		"/parent/login",
+        		"/parent/sendMessage"}, businessIntercepter);
     }
 }

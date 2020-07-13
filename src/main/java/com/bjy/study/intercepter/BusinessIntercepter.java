@@ -36,50 +36,73 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 	@Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
         throws Exception {
-    	 long beginTimeMillis = System.currentTimeMillis();
-         request.setAttribute("log_start_time", beginTimeMillis);
-         
-         LoginUtils.setCurrentUser(null);
-         log.info("-----------------------------------request url={}", request.getRequestURI());
-         
-         
-       //先判断cookie中是否有cookieId,有则代表记住密码，无需判断请求头中有无token直接去redis中查询用户信息
-// 		String cookieId=getTokenFromCookie(request);
-//        
-// 		if(cookieId != null){
-// 			//说明客户上次登录记住了密码，
-//			//根据cookieId在redis中查询，看是否有用户信息以及是否在有效期内
-// 			String userId = CryptoUtil.decode(cookieId);
-//			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
-//			if(LoginUtils.getCurrentUser() == null){
-//				response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
-//				return false;
-//			}
-//			return true;
-// 		}else{
-// 			response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
-//			return false;
-// 		}
- 		
- 		
-      //登录信息放入缓存并设置session
-		HttpSession session = request.getSession();
-		Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
-		if(obj == null){
-			response.setContentType("text/html;charset=utf-8");
-//            response.sendRedirect(Conf.LOGIN_HTML_URL);
-			returnAjaxNologinResponse(response);
-			return false;
-		}else{
-			String userId = CryptoUtil.decode(obj.toString());
-			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
-			if(LoginUtils.getCurrentUser() == null){
+		
+		String isWx = request.getHeader("isWX");
+		if("wxgzh".equals(isWx)){
+			LoginUtils.setParentCurrentUser(null);
+			//登录信息放入缓存并设置session
+			HttpSession session = request.getSession();
+			Object obj = session.getAttribute(Conf.REDIS_WX_LOGIN_KEY);
+			if(obj == null){
 				response.setContentType("text/html;charset=utf-8");
-//				response.sendRedirect( Conf.LOGIN_HTML_URL);
 				returnAjaxNologinResponse(response);
 				return false;
+			}else{
+				String userId = CryptoUtil.decode(obj.toString());
+				LoginUtils.initParentCurrentUser(redisTemplate, String.format(Conf.WX_P_LOGIN_KEY, userId));
+				if(LoginUtils.getParentCurrentUser() == null){
+					response.setContentType("text/html;charset=utf-8");
+					returnAjaxNologinResponse(response);
+					return false;
+				}
+				return true;
 			}
-			return true;
+		}else{
+	    	 long beginTimeMillis = System.currentTimeMillis();
+	         request.setAttribute("log_start_time", beginTimeMillis);
+	         
+	         LoginUtils.setCurrentUser(null);
+	         log.info("-----------------------------------request url={}", request.getRequestURI());
+	         
+	         
+	       //先判断cookie中是否有cookieId,有则代表记住密码，无需判断请求头中有无token直接去redis中查询用户信息
+	// 		String cookieId=getTokenFromCookie(request);
+	//        
+	// 		if(cookieId != null){
+	// 			//说明客户上次登录记住了密码，
+	//			//根据cookieId在redis中查询，看是否有用户信息以及是否在有效期内
+	// 			String userId = CryptoUtil.decode(cookieId);
+	//			LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
+	//			if(LoginUtils.getCurrentUser() == null){
+	//				response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
+	//				return false;
+	//			}
+	//			return true;
+	// 		}else{
+	// 			response.sendRedirect(request.getContextPath().replace("study", "") + Conf.LOGIN_HTML_URL);
+	//			return false;
+	// 		}
+	 		
+	 		
+	      //登录信息放入缓存并设置session
+			HttpSession session = request.getSession();
+			Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
+			if(obj == null){
+				response.setContentType("text/html;charset=utf-8");
+	//            response.sendRedirect(Conf.LOGIN_HTML_URL);
+				returnAjaxNologinResponse(response);
+				return false;
+			}else{
+				String userId = CryptoUtil.decode(obj.toString());
+				LoginUtils.initCurrentUser(redisTemplate, String.format(Conf.LOGIN_KEY, userId));
+				if(LoginUtils.getCurrentUser() == null){
+					response.setContentType("text/html;charset=utf-8");
+	//				response.sendRedirect( Conf.LOGIN_HTML_URL);
+					returnAjaxNologinResponse(response);
+					return false;
+				}
+				return true;
+			}
 		}
     }
 

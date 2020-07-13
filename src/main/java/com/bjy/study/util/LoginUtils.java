@@ -12,6 +12,7 @@ import org.springframework.web.method.HandlerMethod;
 
 import com.bjy.study.common.Conf;
 import com.bjy.study.dto.BaseLoginUser;
+import com.bjy.study.dto.ParentLoginUser;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -20,12 +21,23 @@ public class LoginUtils {
 
     public static final ThreadLocal<BaseLoginUser> currentUser = new InheritableThreadLocal<BaseLoginUser>();
     
+    public static final ThreadLocal<ParentLoginUser> currentParentUser = new InheritableThreadLocal<ParentLoginUser>();
+    
     public static void setCurrentUser(BaseLoginUser user) {
         currentUser.set(user);
+    }
+    
+    public static void setParentCurrentUser(ParentLoginUser user) {
+    	currentParentUser.set(user);
     }
 
     public static BaseLoginUser getCurrentUser() {
         BaseLoginUser loginUser = currentUser.get();
+        return loginUser;
+    }
+    
+    public static ParentLoginUser getParentCurrentUser() {
+    	ParentLoginUser loginUser = currentParentUser.get();
         return loginUser;
     }
 
@@ -68,6 +80,22 @@ public class LoginUtils {
             }
         }
     }
+    
+    public static void initParentCurrentUser(RedisTemplate<String, Object> redisTemplate,
+            String sysRedisPrefix) throws Exception {
+            if (StringUtils.isNotBlank(sysRedisPrefix)) {
+                Object user = getRedisValue(redisTemplate, sysRedisPrefix);
+                if (user != null) {
+                    if (user instanceof ParentLoginUser) {
+                    	ParentLoginUser baseUser = (ParentLoginUser) user;
+                    	setParentCurrentUser(baseUser);
+                        setRedisValue(redisTemplate, sysRedisPrefix, user, Conf.FRONT_SESSION_TIMEOUT);
+                    } else {
+                        log.error("The user is not front system.");
+                    }
+                }
+            }
+        }
 
 	public static void initWxCurrentUser(RedisTemplate<String, Object> redisTemplate, String sysRedisPrefix) {
 		if (StringUtils.isNotBlank(sysRedisPrefix)) {

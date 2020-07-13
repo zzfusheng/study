@@ -115,4 +115,65 @@
     	AND
     		id = #{id}
     </update>
+    
+    <select id="queryParentByAccount" resultType="java.lang.Integer">
+		SELECT
+			COUNT(1)
+		FROM
+			parent p,
+			student_info s
+		WHERE
+			p.student_id = s.id
+		AND p.is_delete =0 
+		AND s.is_finish = 0
+		AND p.tel = #{account}
+    </select>
+    
+     <resultMap id="StudentMapr" type="com.bjy.study.dto.rsp.StudentRsp">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="student_no" jdbcType="VARCHAR" property="studentNo" />
+        <result column="student_number" jdbcType="VARCHAR" property="studentNubmer" />
+        <result column="name" jdbcType="VARCHAR" property="name" />
+        <result column="pinyin" jdbcType="SMALLINT" property="pinyin" />
+        <result column="grade_id" jdbcType="BIGINT" property="gradeId" />
+        <result column="grade_name" jdbcType="VARCHAR" property="gradeName" />
+        <result column="class_id" jdbcType="BIGINT" property="classId" />
+        <result column="class_name" jdbcType="VARCHAR" property="className" />
+        <result column="school_id" jdbcType="BIGINT" property="schoolId" />
+        <result column="school_name" jdbcType="VARCHAR" property="schoolName" />
+    </resultMap>
+    <select id="queryStudentsByAccount" resultMap="StudentMapr">
+		SELECT
+			si.id,
+			si.student_no,
+			si.student_number,
+			si.`name`,
+			si.pinyin,
+			g.id as grade_id,
+			g.grade_name,
+			cl.id as class_id,
+			cl.class_name,
+			sc.id as school_id,
+			sc.`name` as school_name
+		FROM
+			student_info si,
+			grade g,
+			classes cl,
+			school sc
+		WHERE
+			si.grade_id = g.id
+		AND si.class_id = cl.id
+		AND si.school_id = sc.id
+		AND si.id IN (
+			SELECT DISTINCT
+				student_id
+			FROM
+				parent
+			WHERE
+				is_delete = 0
+			AND tel = #{account}
+		)
+		AND is_delete = 0
+		AND is_finish = 0
+    </select>
 </mapper>
