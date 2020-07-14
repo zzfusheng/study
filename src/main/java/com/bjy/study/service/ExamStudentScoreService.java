@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.ExamMoblieListReq;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.dto.req.SendExamMessageReq;
 import com.bjy.study.model.ExamStudentScore;
@@ -59,4 +60,6 @@ public interface ExamStudentScoreService {
 	ApiResult messageList(ExamStudentScoreListQueryReq req, Long id);
 
     ApiResult queryanalyseList(ExamStudentScoreListQueryReq req, Long id);
+
+	ApiResult queryExamMobileList(ExamMoblieListReq req, Long id);
 }

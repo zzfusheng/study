@@ -10,10 +10,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 
-import com.bjy.study.common.ApiResult;
-import com.bjy.study.common.ExcelExport;
-import com.bjy.study.common.FileDownLoad;
-import com.bjy.study.common.POIUtil;
+import com.bjy.study.common.*;
 import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.*;
 import com.bjy.study.dto.rsp.*;
@@ -825,7 +822,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
     @Override
     public ApiResult queryanalyseList(ExamStudentScoreListQueryReq req, Long operatorId) {
-        log.info("queryList with params={},operatorId={}", req, operatorId);
+        log.info("queryanalyseList with params={},operatorId={}", req, operatorId);
         Long schoolId = LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
         if(null==req.getStudentId()){
             return ApiResultUtils.ERROR(1003003, "学生id为空",null);
@@ -1024,6 +1021,93 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
         }
         return ApiResultUtils.SUCCESS(dto,null);
+    }
+
+    /**
+     * 家长端考试列表
+     * @param req
+     * @param operatorId
+     * @return
+     */
+    @Override
+    public ApiResult queryExamMobileList(ExamMoblieListReq req, Long operatorId) {
+        log.info("queryExamMobileList with params={},operatorId={}", req, operatorId);
+       Long schoolId= LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+        if(null==req.getStudentId()){
+            return  ApiResultUtils.ERROR(1003003, "学生id不存在",null);
+        }
+        req.setSchoolId(schoolId);
+        if(req.getPageDto() == null){
+            req.setPageDto(new PageDto());
+        }
+        int count = examStudentScoreMapper.qryListCount(req);
+        req.getPageDto().setCount(count);
+      List<MobileExamScoreResp>  respList =examStudentScoreMapper.qryMobileList(req,
+                (req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize(),
+                req.getPageDto().getPageSize());
+      if(CollectionUtils.isEmpty(respList)){
+          return ApiResultUtils.SUCCESS(respList,req.getPageDto());
+
+      }
+      boolean type=false;
+        List<MobileExamListResp> headList = new ArrayList<>();
+
+      for(MobileExamScoreResp resp:respList){
+          List<String> scoreList=  new ArrayList<>();
+          MobileExamListResp listResp = new MobileExamListResp();
+          listResp.setCreationDate(resp.getCreationDate());
+          listResp.setExamId(resp.getExamId());
+          listResp.setSchoolId(schoolId);
+
+          ExamExample examExample = new ExamExample();
+          ExamExample.Criteria criteria1 = examExample.createCriteria();
+          criteria1.andSchoolIdEqualTo(schoolId);
+          criteria1.andIdEqualTo(resp.getExamId());
+         List<Exam> examList= examMapper.selectByExample(examExample);
+         //考试为空
+         if(CollectionUtils.isEmpty(examList)){
+             continue;
+         }
+          listResp.setExamName(examList.get(0).getExamYear()+examList.get(0).getTerm()+examList.get(0).getExamName());
+          ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+          ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
+          criteria.andExamIdEqualTo(resp.getExamId());
+          criteria.andIsDeleteEqualTo(0);
+          //考试科目为空
+          List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+          if(CollectionUtils.isEmpty(subjectList)){
+             continue;
+          }
+          //判断是否算分数。false为分数制
+          type = subjectList.stream().anyMatch(it->it.getScoreType()==1);
+          ExamStudentScoreExample exam = new ExamStudentScoreExample();
+          ExamStudentScoreExample.Criteria cri = exam.createCriteria();
+
+
+          cri.andSchoolIdEqualTo(req.getSchoolId());
+          cri.andExamIdEqualTo(resp.getExamId());
+          cri.andIsDeleteEqualTo(0);
+
+        if(null!=req.getStudentId()){
+            cri.andStudentIdEqualTo(req.getStudentId());
+        }
+          //查询数据列表
+          List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
+          Map<Long,String> studentScoreMap = dataList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
+          for(ExamSubject examSubject:subjectList){
+              String point=  studentScoreMap.get(examSubject.getSubjectId());
+              scoreList.add(examSubject.getSubjectName()+":"+point);
+
+          }
+
+          if(!type){
+              BigDecimal sum = scoreList.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
+              scoreList.add("总分："+String.valueOf(sum));
+          }
+         listResp.setScoreList(scoreList);
+          headList.add(listResp);
+      }
+      return ApiResultUtils.SUCCESS(headList,req.getPageDto());
     }
 
 

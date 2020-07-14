@@ -1,6 +1,9 @@
 package com.bjy.study.dao;
 import java.util.List;
 
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.ExamMoblieListReq;
+import com.bjy.study.dto.rsp.MobileExamScoreResp;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.model.ExamStudentScoreExample;
 import org.apache.ibatis.annotations.Param;
@@ -95,4 +98,9 @@ public interface ExamStudentScoreMapper {
     int updateByPrimaryKey(ExamStudentScore record);
 
     void insertAll(@Param("list") List<ExamStudentScore> sucessList);
+
+    int qryListCount(@Param("record")ExamMoblieListReq req);
+
+    List<MobileExamScoreResp> qryMobileList(@Param("record")ExamMoblieListReq req, @Param("beginLimit") int beginLimit,
+                                            @Param("pageSize") int pageSize);
 }

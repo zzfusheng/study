@@ -4,6 +4,7 @@ package com.bjy.study.controller;
 import com.alibaba.fastjson.JSON;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.ExcelExport;
+import com.bjy.study.dto.req.ExamMoblieListReq;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.dto.req.MessageExamReq;
 import com.bjy.study.dto.req.SendExamMessageReq;
@@ -193,13 +194,35 @@ public class ExamStudentScoreController {
     }
 
 
-
+    /**
+     * 家长端单次成绩分析
+     * @param req
+     * @return
+     */
     @ResponseBody
     @RequestMapping("analyseList.json")
     public ApiResult analyseList(@RequestBody ExamStudentScoreListQueryReq req)
     {
         try {
             return examStudentScoreService.queryanalyseList(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
+    /**
+     * 家长端成绩列表
+     * @param req
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping("examMobileList.json")
+    public ApiResult examMobileList(@RequestBody ExamMoblieListReq req)
+    {
+        try {
+            return examStudentScoreService.queryExamMobileList(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
