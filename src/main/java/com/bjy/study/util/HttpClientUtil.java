@@ -12,6 +12,7 @@ import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URLEncodedUtils;
+import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
@@ -233,4 +234,20 @@ public class HttpClientUtil {
 	        }
 	        return "";
 	    }
+
+		public static String postJson(String url, String data) throws ClientProtocolException, IOException{
+			HttpClient httpClient = HttpClients.createDefault();
+	        HttpPost httpPost = new HttpPost(url);
+	        System.out.println(data);
+	        //设置请求和传输超时时间
+	        RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
+	        httpPost.setConfig(requestConfig);
+	        httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
+	        StringEntity entity = new StringEntity(data, ContentType.APPLICATION_JSON);
+	        httpPost.setEntity(entity);
+	        HttpResponse response = httpClient.execute(httpPost);
+	        String httpEntityContent = getHttpEntityContent(response);
+	        httpPost.abort();
+	        return httpEntityContent;
+		}
 }

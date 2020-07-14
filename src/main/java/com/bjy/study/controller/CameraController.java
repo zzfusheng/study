@@ -1,12 +1,48 @@
 package com.bjy.study.controller;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UnsupportedEncodingException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.client.ClientProtocolException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.camera.AddPerson;
+import com.bjy.study.dto.camera.KeepaliveRequest;
+import com.bjy.study.dto.camera.PersonListRequest;
+import com.bjy.study.dto.camera.PersonListRsp;
 import com.bjy.study.dto.camera.RegisterRequest;
+import com.bjy.study.model.CheckStudent;
+import com.bjy.study.model.CheckStudentPhoto;
+import com.bjy.study.model.Device;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.service.CheckStudentService;
+import com.bjy.study.service.DeviceService;
+import com.bjy.study.service.StudentInfoService;
+import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.HttpClientUtil;
+import com.bjy.study.util.RedisUtil;
+import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
 
 
 /**
@@ -18,6 +54,19 @@ import com.bjy.study.dto.camera.RegisterRequest;
 @RequestMapping("/camera")
 public class CameraController {
 
+	@Autowired
+	private DeviceService deviceService;
+	
+	 @Autowired
+	 StudentInfoService studentInfoService; 
+	 
+	@Autowired
+	private  CheckStudentService checkStudentService;
+	
+	private static final SimpleDateFormat sdfYYYYMMDD = new SimpleDateFormat("yyyyMMdd");
+	
+	@Autowired
+	private RedisUtil redisUtil;
 
 	/**
 	 * 注册
@@ -26,16 +75,91 @@ public class CameraController {
 	 */
 	@RequestMapping("/register")
 	public String register(HttpServletRequest request){
-		System.out.println(request);
-		RegisterRequest req = new RegisterRequest();
-		return String.format(
-				"{\"Name\":\"%s\",\"TimeStamp\":%s,\"Data\":{\"Session\":\"%s\",\"ServerVersion\":\"%s\"},\"Code\":%s,\"Message\":\"%s\"}", 
-				"registerResponse",
-				System.currentTimeMillis()/1000L,
-				req.getDeviceUUID()+"_"+Long.toString(System.currentTimeMillis()/1000L),
-				"1.1.14",
-				1,
-				"SUCCESS");
+		try {
+			StringBuffer sb = getRequestJson(request);
+			RegisterRequest req = new RegisterRequest();
+			//组装请求
+			JSONObject jsonObject = JSON.parseObject(sb.toString());
+			req.setName(jsonObject.getString("Name"));
+			req.setTimeStamp(jsonObject.getLong("TimeStamp"));
+			req.setDeviceId(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceId"));
+			req.setDeviceUUID(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceUUID"));
+			req.setDeviceType(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getIntValue("DeviceType"));
+			req.setDeviceIp(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceIp"));
+			req.setDeviceMac(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceMac"));
+			req.setWebVersion(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("WebVersion"));
+			req.setCoreVersion(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("CoreVersion"));
+			req.setVersionDate(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("VersionDate"));
+			req.setChannelNum(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getIntValue("ChannelNum"));
+			req.setHttpDate(jsonObject.getJSONObject("Data").getString("HTTPDate"));
+			req.setHttpVersion(jsonObject.getJSONObject("Data").getString("HTTPVersion"));
+			
+			Device device = deviceService.queryDetail(req.getDeviceId());
+			if(device == null){//add
+				device = new Device();
+				device.setName(req.getName());
+				device.setTimestamp(req.getTimeStamp().toString());
+				device.setDeviceId(req.getDeviceId());
+				device.setDeviceUuid(req.getDeviceUUID());
+				device.setDeviceType(req.getDeviceType());
+				device.setDeviceMac(req.getDeviceMac());
+				device.setDeviceIp(req.getDeviceIp());
+				device.setWebVersion(req.getWebVersion());
+				device.setCoreVersion(req.getCoreVersion());
+				device.setVersionDate(req.getVersionDate());
+				device.setChannelNum(req.getChannelNum());
+				device.setHttpDate(req.getHttpDate());
+				device.setHttpVersion(req.getHttpVersion());
+				deviceService.add(device);
+			}else{//update
+				device.setName(req.getName());
+				device.setTimestamp(req.getTimeStamp().toString());
+				device.setDeviceId(req.getDeviceId());
+				device.setDeviceUuid(req.getDeviceUUID());
+				device.setDeviceType(req.getDeviceType());
+				device.setDeviceMac(req.getDeviceMac());
+				device.setDeviceIp(req.getDeviceIp());
+				device.setWebVersion(req.getWebVersion());
+				device.setCoreVersion(req.getCoreVersion());
+				device.setVersionDate(req.getVersionDate());
+				device.setChannelNum(req.getChannelNum());
+				device.setHttpDate(req.getHttpDate());
+				device.setHttpVersion(req.getHttpVersion());
+				deviceService.update(device);
+			}
+			Long timestamp = System.currentTimeMillis()/1000L;
+			String session = req.getDeviceUUID()+"_"+Long.toString(timestamp);
+			redisUtil.set("DEVICE_"+device.getDeviceId(), session);
+			return String.format(
+					"{\"Name\":\"%s\",\"TimeStamp\":%s,\"Data\":{\"Session\":\"%s\",\"ServerVersion\":\"%s\"},\"Code\":%s,\"Message\":\"%s\"}", 
+					"registerResponse",
+					timestamp,
+					session,
+					"1.1.14",
+					1,
+					"SUCCESS");
+		} catch (Exception e) {
+			e.printStackTrace();
+			return String.format(
+					"{\"Name\":\"%s\",\"TimeStamp\":%s,\"Data\":{\"Session\":\"%s\",\"ServerVersion\":\"%s\"},\"Code\":%s,\"Message\":\"%s\"}", 
+					"registerResponse",
+					System.currentTimeMillis()/1000L,
+					"",
+					"1.1.14",
+					1,
+					"FAIL");
+		}
+	}
+
+	private StringBuffer getRequestJson(HttpServletRequest request) throws UnsupportedEncodingException, IOException {
+		BufferedReader br = new BufferedReader(new InputStreamReader((ServletInputStream)request.getInputStream(),"utf-8"));
+		StringBuffer sb = new StringBuffer("");
+		String temp;
+		while((temp = br.readLine()) != null) {
+			sb.append(temp);
+		}
+		br.close();
+		return sb;
 	}
 	
 	/**
@@ -45,7 +169,39 @@ public class CameraController {
 	 */
 	@RequestMapping("/keepalive")
 	public String keepalive(HttpServletRequest request){
-		return String.format("","");
+		try {
+			StringBuffer sb = getRequestJson(request);
+			System.out.println(sb.toString());
+			
+			KeepaliveRequest req = new KeepaliveRequest();
+			//组装请求
+			JSONObject jsonObject = JSON.parseObject(sb.toString());
+			req.setName(jsonObject.getString("Name"));
+			req.setTimeStamp(jsonObject.getLong("TimeStamp"));
+			req.setDeviceId(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceId"));
+			req.setDeviceUUID(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceUUID"));
+			req.setDeviceType(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getIntValue("DeviceType"));
+			req.setDeviceIp(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceIp"));
+			req.setDeviceMac(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceMac"));
+			req.setWebVersion(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("WebVersion"));
+			req.setCoreVersion(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("CoreVersion"));
+			req.setVersionDate(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("VersionDate"));
+			req.setChannelNo(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getIntValue("ChannelNo"));
+			req.setHttpDate(jsonObject.getJSONObject("Data").getString("HTTPDate"));
+			req.setHttpVersion(jsonObject.getJSONObject("Data").getString("HTTPVersion"));
+			req.setSession(jsonObject.getString("Session"));
+			req.setHeartbeatCount(jsonObject.getJSONObject("Data").getIntValue("HeartbeatCount"));
+			req.setCaptureCount(jsonObject.getJSONObject("Data").getIntValue("CaptureCount"));
+			
+			//设备心跳信息放入redis
+			redisUtil.set("DEVICE_"+req.getDeviceId(), req.getSession());
+			return String.format("{\"Name\" : \"heartbeatResponse\",\"TimeStamp\" : %s,\"Session\" : \"%s\",\"EventCount\":0,\"Code\" : 1,\"Message\" : \"\"}"
+					,System.currentTimeMillis()/1000L,req.getSession());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return String.format("{\"Name\" : \"heartbeatResponse\",\"TimeStamp\" : %s,\"Session\" : \"%s\",\"EventCount\":0,\"Code\" : 1,\"Message\" : \"%s\"}"
+					,System.currentTimeMillis()/1000L,"","心跳检测失败");
+		}
 	}
 	
 	/**
@@ -55,6 +211,287 @@ public class CameraController {
 	 */
 	@RequestMapping("/captureinfo")
 	public String captureinfo(HttpServletRequest request){
-		return String.format("","");
+		try {
+			StringBuffer sb = getRequestJson(request);
+			System.out.println(sb.toString());
+			//组装请求
+			JSONObject jsonObject = JSON.parseObject(sb.toString());
+			JSONObject dataObj = jsonObject.getJSONObject("Data");
+			if(dataObj == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+			JSONObject compareObj = dataObj.getJSONObject("CompareInfo");
+			if(compareObj == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+			JSONObject personInfo = compareObj.getJSONObject("PersonInfo");
+			if(personInfo == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+			String personId = personInfo.getString("PersonId");
+			if(StringUtils.isEmpty(personId)) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+			JSONObject personExtension = personInfo.getJSONObject("PersonExtension");
+			
+			CheckStudent checkStudent = new CheckStudent();
+			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
+			checkStudent.setCheckEnd(compareObj.getDate("CompareTime"));
+			checkStudent.setCheckStart(compareObj.getDate("CompareTime"));
+			checkStudent.setClassId(Long.parseLong(personExtension.getString("PersonData2")));
+			checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
+			checkStudent.setStudentId(Long.parseLong(personId));
+			checkStudent.setStudentName(personInfo.getString("PersonName"));
+			
+			checkStudentService.addCheck(checkStudent);
+			
+			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return null;
+		}
+	}
+	
+	/**
+	 * 获取名单列表
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/personList")
+	public ApiResult personList(@RequestBody PersonListRequest request){
+		try {
+			List<Device> deviceList = deviceService.list();
+			String url = "http://"+deviceList.get(0).getDeviceIp()+":8011/Request";
+			String data = "{\"Name\" : \"personListRequest\","
+					+ "\"Data\" :{\"Action\" : \"getPersonList\","
+					+ "\"PersonType\" : %s,"
+					+ "\"PageNo\":%s,"
+					+ "\"PageSize\":%s}}";
+			String result = HttpClientUtil.postJson(url, String.format(data, request.getPersonType(),request.getPageNo(),request.getPageSize()));
+			System.out.println(result);
+			//组装请求
+			JSONObject jsonObject = JSON.parseObject(result);
+			int code = jsonObject.getInteger("Code");
+			if(code != 1) return ApiResultUtils.ERROR(-1, "接口调用失败", null);
+			JSONObject jsonData = jsonObject.getJSONObject("Data");
+			PersonListRsp rsp = new PersonListRsp();
+			rsp.setPageNo(jsonData.getIntValue("PageNo"));
+			rsp.setPageSize(jsonData.getIntValue("PageSize"));
+			rsp.setPageCount(jsonData.getIntValue("PageCount"));
+			rsp.setTotalCount(jsonData.getIntValue("PersonCount"));
+			List<PersonListRsp.Person> personList = new ArrayList<>();
+			List<Long> ids = new ArrayList<>();
+			if(jsonData.getJSONArray("PersonList") != null){
+				JSONArray array = jsonData.getJSONArray("PersonList");
+				for(int i =0 ;i < array.size() ; i++){
+					JSONObject personJson = array.getJSONObject(i);
+					PersonListRsp.Person temp = new PersonListRsp().new Person();
+					temp.setPersonId(personJson.getString("PersonId"));
+					temp.setPersonName(personJson.getString("PersonName"));
+					personList.add(temp);
+					ids.add(Long.parseLong(personJson.getString("PersonId")));
+				}
+				//组装图片地址
+				List<CheckStudentPhoto> photoList = new ArrayList<>();
+				if(ids != null) photoList = checkStudentService.selectPhotoList(ids);
+				if(photoList != null){
+					Map<Long,CheckStudentPhoto> map = photoList.stream().collect(Collectors.toMap(e -> e.getStudentId(), e -> e));
+					for(PersonListRsp.Person temp : personList){
+						if(map.get(Long.parseLong(temp.getPersonId())) != null){
+							temp.setPicUrl(map.get(Long.parseLong(temp.getPersonId())).getPicUrl());
+						}
+					}
+				}
+			}
+			if(personList.size() > 0)rsp.setList(personList);
+			
+			
+			return ApiResultUtils.SUCCESS(rsp,null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "操作失败", null);
+		}
+	}
+	
+	/**
+	 * 新增
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/addPerson")
+	public ApiResult addPerson(MultipartFile uploadFile, HttpServletRequest request){
+		try {
+			String studentId = request.getParameter("studentId");
+			String type = request.getParameter("type");
+			//查询学生信息
+			StudentInfo req = new StudentInfo();
+			req.setId(Long.parseLong(studentId));
+			ApiResult tempDto = studentInfoService.getDetail(req, null);
+			if(tempDto.getData() == null){
+				return ApiResultUtils.ERROR(-1, "学生信息不存在", null);
+			}else{
+				req = (StudentInfo) tempDto.getData();
+			}
+			List<Device> deviceList = deviceService.list();
+			for(Device device : deviceList){
+				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String data = "{"
+							+	"\"Name\" : \"personListRequest\","
+							+	"\"Data\" :{"
+							+	"\"Action\" : \"addPerson\","
+							+	"\"PersonType\" : "+type+","
+							+	"\"PersonInfo\" :"
+							+	"{"
+							+	"\"PersonCover\":1,"
+							+	"\"PersonId\" : \""+req.getId()+"\","
+							+	"\"PersonName\":\""+req.getName()+"\","
+							+	"\"Sex\": "+(req.getSex().equals("女")? 2:1)+","
+							+	"\"IDCard\":\""+req.getStudentNumber()+"\","
+							+	"\"Nation\":\""+req.getNation()+"\","
+							+	"\"Birthday\":\""+req.getBirthday()+"\","
+							+	"\"Phone\":\""+req.getTelNumber()+"\","
+							+	"\"Address\":\""+req.getAddressNow()+"\","
+							+	"\"LimitTime\": 0,"
+							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
+							+	"\"PersonExtension\":{"
+							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
+							+	"\"PersonData2\":\""+req.getClassId()+"\""
+							+	"}"
+							+	"}}}";
+				String result = HttpClientUtil.postJson(url, data);
+				System.out.println(result);
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){//成功
+					checkStudentService.insertPhoto(req.getId(),uploadFile);
+				}
+			}
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "操作失败", null);
+		}
+	}
+	
+	
+	/**
+	 * 批量新增
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/addPersonList")
+	public ApiResult addPersonList(@RequestParam("files") MultipartFile[] files, HttpServletRequest request){
+		String type = request.getParameter("type");
+
+		//组装报文
+		for (MultipartFile file : files) {    //循环保存文件
+      	  //获取文件名
+          String fileName = file.getOriginalFilename().substring(0,file.getOriginalFilename().lastIndexOf("."));
+          System.out.println(fileName);
+		}
+		
+		List<Device> deviceList = deviceService.list();
+		for(Device device : deviceList){
+			String url = "http://"+device.getDeviceIp()+":8011/Request";
+		}
+		return null;
+	}
+	
+	
+	/**
+	 * 获取名单列表
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/updatePerson")
+	public ApiResult updatePerson(MultipartFile uploadFile, HttpServletRequest request){
+		try {
+			String studentId = request.getParameter("studentId");
+			String type = request.getParameter("type");
+			//查询学生信息
+			StudentInfo req = new StudentInfo();
+			req.setId(Long.parseLong(studentId));
+			ApiResult tempDto = studentInfoService.getDetail(req, null);
+			if(tempDto.getData() == null){
+				return ApiResultUtils.ERROR(-1, "学生信息不存在", null);
+			}else{
+				req = (StudentInfo) tempDto.getData();
+			}
+			List<Device> deviceList = deviceService.list();
+			for(Device device : deviceList){
+				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String data = "{"
+							+	"\"Name\" : \"personListRequest\","
+							+	"\"Data\" :{"
+							+	"\"Action\" : \"editPerson\","
+							+	"\"PersonType\" : "+type+","
+							+	"\"PersonInfo\" :"
+							+	"{"
+							+	"\"PersonId\" : \""+req.getId()+"\","
+							+	"\"PersonName\":\""+req.getName()+"\","
+							+	"\"Sex\": "+(req.getSex().equals("女")? 2:1)+","
+							+	"\"IDCard\":\""+req.getStudentNumber()+"\","
+							+	"\"Nation\":\""+req.getNation()+"\","
+							+	"\"Birthday\":\""+req.getBirthday()+"\","
+							+	"\"Phone\":\""+req.getTelNumber()+"\","
+							+	"\"Address\":\""+req.getAddressNow()+"\","
+							+	"\"LimitTime\": 0,"
+							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
+							+	"\"PersonExtension\":{"
+							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
+							+	"\"PersonData2\":\""+req.getClassId()+"\""
+							+	"}"
+							+	"},\"Result\":-1}}";
+				String result = HttpClientUtil.postJson(url, data);
+				System.out.println(result);
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){//成功
+					checkStudentService.updatePhoto(req.getId(),uploadFile);
+				}
+			}
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "操作失败", null);
+		}
+	}
+	
+	
+	/**
+	 * 获取名单列表
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/deletePerson")
+	public ApiResult deletePerson(@RequestBody AddPerson person){
+		try {
+			List<Device> deviceList = deviceService.list();
+			for(Device device : deviceList){
+				String url = "http://"+device.getDeviceIp()+":8011/Request";
+			  String data = "{"
+			  +	"\"Name\" : \"personListRequest\","
+				+"\"Data\" :"
+				+"{"
+				+"\"Action\" : \"deletePerson\","
+				+"\"PersonType\" : "+person.getPersonType()+","
+				+"\"PersonId\": \""+person.getStudentId()+"\""
+				+"}"
+				+"}";
+			  	String result = HttpClientUtil.postJson(url, data);
+				System.out.println(result);
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){//成功
+					checkStudentService.delete(person.getStudentId());
+				}
+			}
+				return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1,"操作失败",null);
+		}
 	}
 }
