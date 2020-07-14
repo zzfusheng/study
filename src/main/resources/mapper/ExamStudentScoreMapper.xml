@@ -590,4 +590,26 @@
     LIMIT #{beginLimit},
     #{pageSize}
   </select>
+
+  <select id="qryMobileScoreList" resultType="com.bjy.study.dto.rsp.MobileExamScoreResp">
+    SELECT
+    DISTINCT exam_id  as examId,creation_date as creationDate
+    FROM
+    exam_student_score
+    WHERE
+    school_id = #{record.schoolId}
+    and student_id=#{record.studentId}
+    and
+    is_delete=0
+
+    and
+    score_type=2
+    <if test="record.examId != null and record.examId != '' " >
+      AND exam_id = record.examId
+    </if>
+    ORDER BY
+    creation_date DESC
+    LIMIT #{beginLimit},
+    #{pageSize}
+  </select>
 </mapper>

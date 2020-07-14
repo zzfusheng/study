@@ -229,4 +229,23 @@ public class ExamStudentScoreController {
         }
     }
 
+
+    /**
+     * 家长端成绩历史分析列表
+     * @param req
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping("historyExamMobileList.json")
+    public ApiResult historyExamMobileList(@RequestBody ExamMoblieListReq req)
+    {
+        try {
+            return examStudentScoreService.historyExamMobileList(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
 }

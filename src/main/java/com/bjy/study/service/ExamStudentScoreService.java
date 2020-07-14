@@ -62,4 +62,6 @@ public interface ExamStudentScoreService {
     ApiResult queryanalyseList(ExamStudentScoreListQueryReq req, Long id);
 
 	ApiResult queryExamMobileList(ExamMoblieListReq req, Long id);
+
+    ApiResult historyExamMobileList(ExamMoblieListReq req, Long id);
 }

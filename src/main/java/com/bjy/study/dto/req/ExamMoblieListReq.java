@@ -43,4 +43,15 @@ public class ExamMoblieListReq implements Serializable {
     private  Long examId;
 
     private  Long schoolId;
+
+    public Integer getSubjectId() {
+        return subjectId;
+    }
+
+    public void setSubjectId(Integer subjectId) {
+        this.subjectId = subjectId;
+    }
+
+    //默认为0
+    private Integer subjectId;
 }

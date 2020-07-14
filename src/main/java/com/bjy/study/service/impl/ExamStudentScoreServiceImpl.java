@@ -1010,7 +1010,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 dto.setRankGradeList(scoreList3);
                 dto.setHighGradeList(scoreList5);
 
-                //班级总分平均分
+                //年级总分平均分
                 BigDecimal sumGradeTotal = dtoGradelist.stream().map(x -> new BigDecimal(x.getTotalScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
                 sumGradeTotal= sumGradeTotal.divide(new BigDecimal(dtoGradelist.size()),2,BigDecimal.ROUND_HALF_UP);
                 scoreList7.add(String.valueOf(sumGradeTotal));
@@ -1108,6 +1108,204 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
           headList.add(listResp);
       }
       return ApiResultUtils.SUCCESS(headList,req.getPageDto());
+    }
+
+    @Override
+    public ApiResult historyExamMobileList(ExamMoblieListReq req, Long operatorId) {
+        log.info("historyExamMobileList with params={},operatorId={}", req, operatorId);
+        Long schoolId= LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+        if(null==req.getStudentId()){
+            return  ApiResultUtils.ERROR(1003003, "学生id不存在",null);
+        }
+        req.setSchoolId(schoolId);
+        //找最近5次分数类型的考试
+        List<MobileExamScoreResp>  respList =examStudentScoreMapper.qryMobileScoreList(req,
+                0,5);
+        if(CollectionUtils.isEmpty(respList)){
+            return  ApiResultUtils.SUCCESS();
+        }
+
+        List<Long> subjectIds = new ArrayList<>();
+        List<IdAndNameDto> nameDtoList = new ArrayList<>();
+        //自己的分数
+        List<String> selfList = new ArrayList<>();
+        //班级最高分
+        List<String> maxClassList  =new ArrayList<>();
+        //年级最高分
+        List<String> maxGradeList  =new ArrayList<>();
+
+        //年级平均分
+        List<String> avgGradeList  =new ArrayList<>();
+        //班级排名
+        List<String> rankClassList  =new ArrayList<>();
+        //年级排名
+        List<String> rankGradeList  =new ArrayList<>();
+        for(MobileExamScoreResp resp:respList){
+            ExamSubjectExample examSubjectExample = new ExamSubjectExample();
+            ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
+            criteria.andExamIdEqualTo(resp.getExamId());
+            criteria.andIsDeleteEqualTo(0);
+            //考试科目为空
+            List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
+            if(CollectionUtils.isEmpty(subjectList)) {
+                continue;
+            }
+
+            for(ExamSubject examSubject:subjectList){
+                //获取他们的科目
+                if(!subjectIds.contains(examSubject.getSubjectId())){
+                    subjectIds.add(examSubject.getSubjectId());
+                    IdAndNameDto idAndNameDto = new IdAndNameDto();
+                    idAndNameDto.setName(examSubject.getSubjectName());
+                    idAndNameDto.setId(examSubject.getSubjectId());
+                    nameDtoList.add(idAndNameDto);
+                }
+            }
+            ExamStudentScoreExample exam = new ExamStudentScoreExample();
+            ExamStudentScoreExample.Criteria cri = exam.createCriteria();
+
+
+            cri.andSchoolIdEqualTo(schoolId);
+            cri.andExamIdEqualTo( resp.getExamId());
+            cri.andIsDeleteEqualTo(0);
+//        if(null!=req.getStudentId()){
+//            cri.andStudentIdEqualTo(req.getStudentId());
+//        }
+            //查询数据列表
+            List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
+            if(!CollectionUtils.isEmpty(dataList)){
+                //学生自己的分数
+                List<ExamStudentScore> scoreList= dataList.stream().filter(s->s.getStudentId().longValue()==req.getStudentId().longValue()).collect(Collectors.toList());
+
+                Map<Long,String> studentScoreMap = dataList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
+                ExamStudentScore score = scoreList.get(0);
+
+                //班级分数
+                List<ExamStudentScore> classScoreList= dataList.stream().filter(s->s.getClassId().longValue()==score.getClassId().longValue()).collect(Collectors.toList());
+
+                //年级分数
+                List<ExamStudentScore> gradeScoreList= dataList.stream().filter(s->s.getGradeId().longValue()==score.getGradeId().longValue()).collect(Collectors.toList());
+                List<StudentTotalScoreDto> classTotalList = new ArrayList<>();
+                List<StudentTotalScoreDto> gradeTotalList = new ArrayList<>();
+
+                //总分
+                if(0==req.getSubjectId()){
+                    //自己的总分
+                    BigDecimal sumSelf = scoreList.stream().map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    selfList.add(String.valueOf(sumSelf));
+                    //班级总分
+                    Map<Long,List<ExamStudentScore>> scoreMap= classScoreList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+                    for(Iterator ite = scoreMap.entrySet().iterator(); ite.hasNext();) {
+                        Map.Entry entry = (Map.Entry) ite.next();
+                        List<ExamStudentScore> classList = (List<ExamStudentScore>) entry.getValue();
+                        BigDecimal sum = classList.stream().map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                        StudentTotalScoreDto totalScoreDto = new StudentTotalScoreDto();
+                        totalScoreDto.setStudentId(classList.get(0).getStudentId());
+                        totalScoreDto.setTotalScore(String.valueOf(sum));
+                        classTotalList.add(totalScoreDto);
+                    }
+                    List<StudentTotalScoreDto>  dtolist= classTotalList.stream().sorted(Comparator.comparing(StudentTotalScoreDto::getTotalScore,Comparator.reverseOrder())).collect(Collectors.toList());
+                    List<Long> studentIdList = dtolist.stream().map(it->it.getStudentId()).collect(Collectors.toList());
+                    int i = studentIdList.indexOf(req.getStudentId())+1;
+                    //班级排名
+                    rankClassList.add(String.valueOf(i));
+                    //班级总分最高分
+                    maxClassList.add(dtolist.get(0).getTotalScore());
+
+                    //年级总分
+                    Map<Long,List<ExamStudentScore>> scoreGradeMap= gradeScoreList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+                    for(Iterator ite = scoreGradeMap.entrySet().iterator(); ite.hasNext();) {
+                        Map.Entry entry = (Map.Entry) ite.next();
+                        List<ExamStudentScore> gradeList = (List<ExamStudentScore>) entry.getValue();
+                        BigDecimal sumGrade = gradeList.stream().map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                        StudentTotalScoreDto totalScoreDto = new StudentTotalScoreDto();
+                        totalScoreDto.setStudentId(gradeList.get(0).getStudentId());
+                        totalScoreDto.setTotalScore(String.valueOf(sumGrade));
+                        gradeTotalList.add(totalScoreDto);
+                    }
+
+                    List<StudentTotalScoreDto>  dtoGradelist= gradeTotalList.stream().sorted(Comparator.comparing(StudentTotalScoreDto::getTotalScore,Comparator.reverseOrder())).collect(Collectors.toList());
+                    List<Long> studentIdsList = dtoGradelist.stream().map(it->it.getStudentId()).collect(Collectors.toList());
+                    int j = studentIdsList.indexOf(req.getStudentId())+1;
+                    //年级排名
+                    rankGradeList.add(String.valueOf(j));
+                    //年级总分最高分
+                    maxGradeList.add(dtoGradelist.get(0).getTotalScore());
+
+                    //年级总分平均分
+                    BigDecimal sumGradeTotal = dtoGradelist.stream().map(x -> new BigDecimal(x.getTotalScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    sumGradeTotal= sumGradeTotal.divide(new BigDecimal(dtoGradelist.size()),2,BigDecimal.ROUND_HALF_UP);
+                    avgGradeList.add(String.valueOf(sumGradeTotal));
+
+                }else{//单科目的
+                    //自己的总分
+                    BigDecimal sumSelf = scoreList.stream().filter(it->it.getSubjectId().longValue()==req.getSubjectId()).map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    selfList.add(String.valueOf(sumSelf));
+
+                    //班级总分
+                    Map<Long,List<ExamStudentScore>> scoreMap= classScoreList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+                    for(Iterator ite = scoreMap.entrySet().iterator(); ite.hasNext();) {
+                        Map.Entry entry = (Map.Entry) ite.next();
+                        List<ExamStudentScore> classList = (List<ExamStudentScore>) entry.getValue();
+                        BigDecimal sum = classList.stream().filter(x->x.getSubjectId().longValue()==req.getSubjectId()).map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                        StudentTotalScoreDto totalScoreDto = new StudentTotalScoreDto();
+                        totalScoreDto.setStudentId(classList.get(0).getStudentId());
+                        totalScoreDto.setTotalScore(String.valueOf(sum));
+                        classTotalList.add(totalScoreDto);
+                    }
+                    List<StudentTotalScoreDto>  dtolist= classTotalList.stream().sorted(Comparator.comparing(StudentTotalScoreDto::getTotalScore,Comparator.reverseOrder())).collect(Collectors.toList());
+                    List<Long> studentIdList = dtolist.stream().map(it->it.getStudentId()).collect(Collectors.toList());
+                    int i = studentIdList.indexOf(req.getStudentId())+1;
+                    //班级单科排名
+                    rankClassList.add(String.valueOf(i));
+                    //班级单科总分最高分
+                    maxClassList.add(dtolist.get(0).getTotalScore());
+
+                    //年级总分
+                    Map<Long,List<ExamStudentScore>> scoreGradeMap= gradeScoreList.stream().collect(Collectors.groupingBy(ExamStudentScore::getStudentId));
+                    for(Iterator ite = scoreGradeMap.entrySet().iterator(); ite.hasNext();) {
+                        Map.Entry entry = (Map.Entry) ite.next();
+                        List<ExamStudentScore> gradeList = (List<ExamStudentScore>) entry.getValue();
+                        BigDecimal sumGrade = gradeList.stream().filter(x->x.getSubjectId().longValue()==req.getSubjectId()).map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                        StudentTotalScoreDto totalScoreDto = new StudentTotalScoreDto();
+                        totalScoreDto.setStudentId(gradeList.get(0).getStudentId());
+                        totalScoreDto.setTotalScore(String.valueOf(sumGrade));
+                        gradeTotalList.add(totalScoreDto);
+                    }
+
+                    List<StudentTotalScoreDto>  dtoGradelist= gradeTotalList.stream().sorted(Comparator.comparing(StudentTotalScoreDto::getTotalScore,Comparator.reverseOrder())).collect(Collectors.toList());
+                    List<Long> studentIdsList = dtoGradelist.stream().map(it->it.getStudentId()).collect(Collectors.toList());
+                    int j = studentIdsList.indexOf(req.getStudentId())+1;
+                    //年级单科排名
+                    rankGradeList.add(String.valueOf(j));
+                    //年级单科总分最高分
+                    maxGradeList.add(dtoGradelist.get(0).getTotalScore());
+
+                    //年级单科平均分
+                    BigDecimal sumGradeTotal = dtoGradelist.stream().map(x -> new BigDecimal(x.getTotalScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
+                    sumGradeTotal= sumGradeTotal.divide(new BigDecimal(dtoGradelist.size()),2,BigDecimal.ROUND_HALF_UP);
+                    avgGradeList.add(String.valueOf(sumGradeTotal));
+                }
+
+
+            }
+
+
+        }
+        IdAndNameDto dto = new IdAndNameDto();
+        dto.setId(0L);
+        dto.setName("总分");
+        nameDtoList.add(dto);
+
+        HistoryExamListResp historyExamListResp = new HistoryExamListResp();
+        historyExamListResp.setNameDtoList(nameDtoList);
+        historyExamListResp.setSelfList(selfList);
+        historyExamListResp.setAvgGradeList(avgGradeList);
+        historyExamListResp.setMaxClassList(maxClassList);
+        historyExamListResp.setMaxGradeList(maxGradeList);
+        historyExamListResp.setRankClassList(rankClassList);
+        historyExamListResp.setRankGradeList(rankGradeList);
+        return ApiResultUtils.SUCCESS(historyExamListResp,null);
     }
 
 
