@@ -671,4 +671,46 @@ order by creation_date desc
     order by creation_date desc
   </select>
 
+
+  <select id="queryMobileCount" resultType="java.lang.Integer" >
+    SELECT
+    COUNT(1)
+    from behavior_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+    and
+    is_delete=0
+
+    <if test="record.studentId != null" >
+      and  student_id = #{record.studentId,jdbcType=BIGINT}
+    </if>
+    <if test="record.behaviorName != null and record.behaviorName != ''" >
+      and  detail_name= #{record.behaviorName,jdbcType=VARCHAR}
+    </if>
+
+    order by creation_date desc
+  </select>
+
+
+
+  <select id="queryMobileInfoList" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from behavior_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+    and
+    is_delete=0
+
+    <if test="record.studentId != null" >
+      and  student_id = #{record.studentId,jdbcType=BIGINT}
+    </if>
+    <if test="record.behaviorName != null and record.behaviorName != ''" >
+      and  detail_name= #{record.behaviorName,jdbcType=VARCHAR}
+    </if>
+
+    order by creation_date desc
+    LIMIT #{record.beginLimit},
+    #{record.pageSize}
+
+  </select>
+
 </mapper>

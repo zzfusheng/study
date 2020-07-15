@@ -11,10 +11,12 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.BehaviorInfoMapper;
 import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dao.TeacherMapper;
 import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.StudentInfoDto;
+import com.bjy.study.dto.rsp.MobileBehaviorInfoDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.BehaviorInfoService;
 import com.bjy.study.service.MessageService;
@@ -49,13 +51,18 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	@Autowired
 	private ClassesMapper classesMapper;
 
-	
-    
-    
-    
 
-    
-    /**
+	@Autowired
+	private TeacherMapper teacherMapper;
+
+
+
+
+
+
+
+
+	/**
 	 * 添加{操行记录表}数据
 	 * @param req {操行记录表}对象
 	 * @return 结果
@@ -232,8 +239,53 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 
 		return ApiResultUtils.SUCCESS(dataList, req.getPageDto());
 	}
-	
 
-	
-    
+
+	/**
+	 * 家长端操行记录
+	 * @param req
+	 * @param operatorId
+	 * @return
+	 */
+	@Override
+	public ApiResult behaviorInfolist(BehaviorInfoListQueryReq req, Long operatorId) {
+		log.info("queryList with params={},operatorId={}", req, operatorId);
+		Long schoolId = LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+		if(null==schoolId){
+			return ApiResultUtils.ERROR(1003003, "学校为空",null);
+		}
+		if(null==req.getStudentId()){
+			return ApiResultUtils.ERROR(1003003, "学生为空",null);
+		}
+		req.setSchoolId(schoolId);
+		int count = behaviorInfoMapper.queryMobileCount(req);
+		req.getPageDto().setCount(count);
+		int limit= (req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize();
+		req.setBeginLimit(limit);
+		int size=req.getPageDto().getPageSize();
+		req.setPageSize(size);
+		//查询数据列表
+		List<BehaviorInfo> dataList = behaviorInfoMapper.queryMobileInfoList(req);
+		List<MobileBehaviorInfoDto> infoDtoList = new ArrayList<>();
+		if(!CollectionUtils.isEmpty(dataList)){
+			for(BehaviorInfo info:dataList){
+				MobileBehaviorInfoDto infoDto=new MobileBehaviorInfoDto();
+				infoDto.setBehaviotTime(info.getBehaviorTime());
+				infoDto.setTypeName(info.getTypeName());
+				infoDto.setDetailName(info.getDetailName());
+				infoDto.setTeahcerComment(info.getTeacherComment());
+				Teacher teacher=teacherMapper.selectByPrimaryKey(info.getCreationBy());
+				if(null!=teacher){
+					infoDto.setTeahcerName(teacher.getName());
+				}else {
+					infoDto.setTeahcerName("无名");
+				}
+
+				infoDtoList.add(infoDto);
+			}
+		}
+		return ApiResultUtils.SUCCESS(infoDtoList,req.getPageDto());
+	}
+
+
 }

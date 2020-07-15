@@ -89,7 +89,9 @@ public class BehaviorInfoController {
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
 	}
-	
+
+
+
 
 	
 }

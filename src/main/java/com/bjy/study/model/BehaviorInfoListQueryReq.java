@@ -116,4 +116,25 @@ public class BehaviorInfoListQueryReq {
     private  Date startTime;
 
     private Date endTime;
+
+
+    public Long getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(Long studentId) {
+        this.studentId = studentId;
+    }
+
+    public String getBehaviorName() {
+        return behaviorName;
+    }
+
+    public void setBehaviorName(String behaviorName) {
+        this.behaviorName = behaviorName;
+    }
+
+    private  Long studentId;
+
+    private String behaviorName;
 }

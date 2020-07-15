@@ -41,4 +41,6 @@ public interface BehaviorInfoService {
 	 * @return
 	 */
 	ApiResult queryList(BehaviorInfoListQueryReq req, Long operatorId);
+
+	ApiResult behaviorInfolist(BehaviorInfoListQueryReq req, Long id);
 }

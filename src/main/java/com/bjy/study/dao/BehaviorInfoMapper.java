@@ -101,4 +101,8 @@ public interface BehaviorInfoMapper {
     List<BehaviorInfo> queryInfoList(@Param("record") BehaviorInfoListQueryReq req);
 
     int queryCount(@Param("record")BehaviorInfoListQueryReq req);
+
+    List<BehaviorInfo> queryMobileInfoList(@Param("record")BehaviorInfoListQueryReq req);
+
+    int queryMobileCount(@Param("record")BehaviorInfoListQueryReq req);
 }

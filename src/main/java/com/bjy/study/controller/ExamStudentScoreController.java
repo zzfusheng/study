@@ -194,58 +194,6 @@ public class ExamStudentScoreController {
     }
 
 
-    /**
-     * 家长端单次成绩分析
-     * @param req
-     * @return
-     */
-    @ResponseBody
-    @RequestMapping("analyseList.json")
-    public ApiResult analyseList(@RequestBody ExamStudentScoreListQueryReq req)
-    {
-        try {
-            return examStudentScoreService.queryanalyseList(req, LoginUtils.getParentCurrentUser().getParent().getId());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
-        }
-    }
-
-
-    /**
-     * 家长端成绩列表
-     * @param req
-     * @return
-     */
-    @ResponseBody
-    @RequestMapping("examMobileList.json")
-    public ApiResult examMobileList(@RequestBody ExamMoblieListReq req)
-    {
-        try {
-            return examStudentScoreService.queryExamMobileList(req, LoginUtils.getParentCurrentUser().getParent().getId());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
-        }
-    }
-
-
-    /**
-     * 家长端成绩历史分析列表
-     * @param req
-     * @return
-     */
-    @ResponseBody
-    @RequestMapping("historyExamMobileList.json")
-    public ApiResult historyExamMobileList(@RequestBody ExamMoblieListReq req)
-    {
-        try {
-            return examStudentScoreService.historyExamMobileList(req,LoginUtils.getParentCurrentUser().getParent().getId());
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
-        }
-    }
 
 
 }
