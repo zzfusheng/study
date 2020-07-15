@@ -1098,7 +1098,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
           for(ExamSubject examSubject:subjectList){
               String point=  studentScoreMap.get(examSubject.getSubjectId());
               singleScoreList.add(point);
-              scoreList.add(examSubject.getSubjectName()+":"+point);
+              scoreList.add(examSubject.getSubjectName()+"："+point);
 
           }
 
