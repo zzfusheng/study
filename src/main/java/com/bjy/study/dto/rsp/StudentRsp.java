@@ -28,4 +28,6 @@ public class StudentRsp implements Serializable{
 	private Long classId;
 	
 	private String className;
+	
+	private String photo;
 }

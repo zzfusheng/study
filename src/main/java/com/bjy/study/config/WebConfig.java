@@ -27,7 +27,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         		"/camera/register",
         		"/camera/keepalive",
         		"/camera/captureinfo",
-        		"/parent/login",
-        		"/parent/sendMessage"}, businessIntercepter);
+        		"/wx/parent/login",
+        		"/wx/parent/sendMessage"}, businessIntercepter);
     }
 }

@@ -141,6 +141,7 @@
         <result column="class_name" jdbcType="VARCHAR" property="className" />
         <result column="school_id" jdbcType="BIGINT" property="schoolId" />
         <result column="school_name" jdbcType="VARCHAR" property="schoolName" />
+        <result column="photo" jdbcType="VARCHAR" property="photo" />
     </resultMap>
     <select id="queryStudentsByAccount" resultMap="StudentMapr">
 		SELECT
@@ -154,7 +155,8 @@
 			cl.id as class_id,
 			cl.class_name,
 			sc.id as school_id,
-			sc.`name` as school_name
+			sc.`name` as school_name,
+			si.pic as photo
 		FROM
 			student_info si,
 			grade g,

@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
 
@@ -19,5 +20,7 @@ public interface CheckStudentService {
 	void updatePhoto(Long id, MultipartFile uploadFile) throws Exception;
 
 	void delete(Long studentId);
+
+	CheckStudent queryDetail(CheckStudentDetailReq req);
 
 }

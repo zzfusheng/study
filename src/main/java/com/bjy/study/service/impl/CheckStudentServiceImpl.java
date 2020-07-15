@@ -14,11 +14,15 @@ import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
 import com.bjy.study.dao.CheckStudentMapper;
 import com.bjy.study.dao.CheckStudentPhotoMapper;
+import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentExample;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.CheckStudentPhotoExample;
+import com.bjy.study.model.StudentInfo;
 import com.bjy.study.service.CheckStudentService;
+import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.OSSPlugin;
 
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +48,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	
 	@Autowired
 	private CheckStudentPhotoMapper checkStudentPhotoMapper;
+	
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
 	
 	@Autowired
 	private OSSPlugin ossPlugin;
@@ -129,5 +136,20 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		CheckStudentPhotoExample.Criteria cri = example.createCriteria();
 		cri.andStudentIdEqualTo(studentId);
 		checkStudentPhotoMapper.deleteByExample(example);
+	}
+
+	@Override
+	public CheckStudent queryDetail(CheckStudentDetailReq req) {
+		CheckStudentExample example = new CheckStudentExample();
+		CheckStudentExample.Criteria cri = example.createCriteria();
+		cri.andCheckDateEqualTo(req.getDate());
+		cri.andStudentIdEqualTo(LoginUtils.getParentCurrentUser().getCurrentStudent().getId());
+		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
+		if(result == null || result.size() <1 ) return null;
+		//查询学生头像
+		//查询数据列表
+        StudentInfo info = studentInfoMapper.selectByPrimaryKey(result.get(0).getStudentId());
+        result.get(0).setPhoto(info.getPic());
+		return result.get(0);
 	}
 }

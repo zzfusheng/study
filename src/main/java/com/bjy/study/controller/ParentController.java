@@ -27,7 +27,7 @@ import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
 
 @RestController
-@RequestMapping("/parent")
+@RequestMapping("/wx/parent")
 public class ParentController {
 	
 	@Autowired
