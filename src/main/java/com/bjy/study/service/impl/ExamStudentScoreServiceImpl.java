@@ -1107,6 +1107,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
               scoreList.add("总分："+String.valueOf(sum));
           }
          listResp.setScoreList(scoreList);
+          listResp.setType(type);
           headList.add(listResp);
       }
       return ApiResultUtils.SUCCESS(headList,req.getPageDto());

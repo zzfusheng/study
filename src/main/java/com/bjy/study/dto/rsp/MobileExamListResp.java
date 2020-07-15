@@ -54,4 +54,14 @@ public class MobileExamListResp implements Serializable {
     }
 
     private  Long schoolId;
+
+    public boolean isType() {
+        return type;
+    }
+
+    public void setType(boolean type) {
+        this.type = type;
+    }
+
+    private boolean type;
 }
