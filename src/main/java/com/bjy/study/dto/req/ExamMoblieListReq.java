@@ -53,5 +53,5 @@ public class ExamMoblieListReq implements Serializable {
     }
 
     //默认为0
-    private Integer subjectId;
+    private int subjectId;
 }

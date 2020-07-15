@@ -204,7 +204,7 @@ public class ExamStudentScoreController {
     public ApiResult analyseList(@RequestBody ExamStudentScoreListQueryReq req)
     {
         try {
-            return examStudentScoreService.queryanalyseList(req, LoginUtils.getCurrentUser().getId());
+            return examStudentScoreService.queryanalyseList(req, LoginUtils.getParentCurrentUser().getParent().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
@@ -222,7 +222,7 @@ public class ExamStudentScoreController {
     public ApiResult examMobileList(@RequestBody ExamMoblieListReq req)
     {
         try {
-            return examStudentScoreService.queryExamMobileList(req, LoginUtils.getCurrentUser().getId());
+            return examStudentScoreService.queryExamMobileList(req, LoginUtils.getParentCurrentUser().getParent().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
@@ -240,7 +240,7 @@ public class ExamStudentScoreController {
     public ApiResult historyExamMobileList(@RequestBody ExamMoblieListReq req)
     {
         try {
-            return examStudentScoreService.historyExamMobileList(req, LoginUtils.getCurrentUser().getId());
+            return examStudentScoreService.historyExamMobileList(req,LoginUtils.getParentCurrentUser().getParent().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);

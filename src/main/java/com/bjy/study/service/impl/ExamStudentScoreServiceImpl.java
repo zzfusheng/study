@@ -830,9 +830,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(null==req.getExamId()){
             return ApiResultUtils.ERROR(1003003, "考试为空",null);
         }
-        if(CollectionUtils.isEmpty(req.getClassList())){
-            return ApiResultUtils.ERROR(1003003, "无权限查看",null);
-        }
+//        if(CollectionUtils.isEmpty(req.getClassList())){
+//            return ApiResultUtils.ERROR(1003003, "无权限查看",null);
+//        }
 //       StudentInfo studentInfo =  studentInfoMapper.selectByPrimaryKey(req.getStudentId());
 //        if(null==studentInfo){
 //            return ApiResultUtils.ERROR(1003003, "学生信息为空",null);
@@ -893,7 +893,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(!CollectionUtils.isEmpty(dataList)){
             //学生自己的分数
            List<ExamStudentScore> scoreList= dataList.stream().filter(s->s.getStudentId().longValue()==req.getStudentId().longValue()).collect(Collectors.toList());
-            Map<Long,String> studentScoreMap = dataList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
+            Map<Long,String> studentScoreMap = scoreList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
             ExamStudentScore score = scoreList.get(0);
 
             //自己的分数
@@ -1054,6 +1054,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
       for(MobileExamScoreResp resp:respList){
           List<String> scoreList=  new ArrayList<>();
+          List<String> singleScoreList = new ArrayList<>();
           MobileExamListResp listResp = new MobileExamListResp();
           listResp.setCreationDate(resp.getCreationDate());
           listResp.setExamId(resp.getExamId());
@@ -1096,12 +1097,13 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
           Map<Long,String> studentScoreMap = dataList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
           for(ExamSubject examSubject:subjectList){
               String point=  studentScoreMap.get(examSubject.getSubjectId());
+              singleScoreList.add(point);
               scoreList.add(examSubject.getSubjectName()+":"+point);
 
           }
 
           if(!type){
-              BigDecimal sum = scoreList.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
+              BigDecimal sum = singleScoreList.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
               scoreList.add("总分："+String.valueOf(sum));
           }
          listResp.setScoreList(scoreList);
@@ -1150,6 +1152,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             if(CollectionUtils.isEmpty(subjectList)) {
                 continue;
             }
+            //判断是否算分数。false为分数制
+           boolean type = subjectList.stream().anyMatch(it->it.getScoreType()==1);
+            //等级制跳出
+            if(type){
+                continue;
+            }
 
             for(ExamSubject examSubject:subjectList){
                 //获取他们的科目
@@ -1177,7 +1185,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 //学生自己的分数
                 List<ExamStudentScore> scoreList= dataList.stream().filter(s->s.getStudentId().longValue()==req.getStudentId().longValue()).collect(Collectors.toList());
 
-                Map<Long,String> studentScoreMap = dataList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
+                Map<Long,String> studentScoreMap = scoreList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
                 ExamStudentScore score = scoreList.get(0);
 
                 //班级分数
