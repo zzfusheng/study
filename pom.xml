@@ -67,7 +67,7 @@
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <optional>true</optional>
-            <version>1.18.4</version>
+            <version>1.18.4</version><!--$NO-MVN-MAN-VER$-->
         </dependency>
         
         <!-- redis 依赖 -->

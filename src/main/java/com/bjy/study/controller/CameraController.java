@@ -230,6 +230,13 @@ public class CameraController {
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
 			JSONObject personExtension = personInfo.getJSONObject("PersonExtension");
 			
+			//图片
+			String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
+			byte[] picByte = Base64.decode(pic);
+			//上传图片
+			String url = checkStudentService.uploadImg(picByte);
+			
+			
 			CheckStudent checkStudent = new CheckStudent();
 			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
 			checkStudent.setCheckEnd(compareObj.getDate("CompareTime"));
@@ -238,6 +245,7 @@ public class CameraController {
 			checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
 			checkStudent.setStudentId(Long.parseLong(personId));
 			checkStudent.setStudentName(personInfo.getString("PersonName"));
+			checkStudent.setCheckStartPhoto(url);
 			
 			checkStudentService.addCheck(checkStudent);
 			

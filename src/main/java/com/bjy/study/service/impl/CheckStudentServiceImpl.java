@@ -1,5 +1,8 @@
 package com.bjy.study.service.impl;
 
+import java.io.ByteArrayInputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +46,8 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Value("${picture.accessKeySecret}")
 	private String accessKeySecret;
 	
+	private static final SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+	
 	@Autowired
 	private CheckStudentMapper checkStudentMapper;
 	
@@ -69,6 +74,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			CheckStudent record = new CheckStudent();
 			record.setId(cs.get(0).getId());
 			record.setCheckEnd(checkStudent.getCheckEnd());
+			record.setCheckEndPhoto(checkStudent.getCheckStartPhoto());
 			checkStudentMapper.updateByPrimaryKeySelective(record);
 		}
 	}
@@ -146,10 +152,24 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		cri.andStudentIdEqualTo(LoginUtils.getParentCurrentUser().getCurrentStudent().getId());
 		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
 		if(result == null || result.size() <1 ) return null;
-		//查询学生头像
-		//查询数据列表
-        StudentInfo info = studentInfoMapper.selectByPrimaryKey(result.get(0).getStudentId());
-        result.get(0).setPhoto(info.getPic());
 		return result.get(0);
+	}
+
+	@Override
+	public String uploadImg(byte[] picByte) throws Exception {
+        //获取文件后缀名
+		FileDTO input = new FileDTO();
+        input.setName(fmt.format(new Date(System.currentTimeMillis())));
+        input.setExt("jpg");
+        input.setStream(new ByteArrayInputStream(picByte));
+        String scene = "CHECK_PHOTO_UPLOAD";
+        Map config = new HashMap<>();
+		config.put("endpoint", endpoint);
+		config.put("bucketName", bucketName);
+		config.put("picLocation",picLocation);
+		config.put("accessKeyId", accessKeyId);
+		config.put("accessKeySecret", accessKeySecret);
+		FileVO fv = ossPlugin.upload(input,scene,config);
+		return fv.getUrl();
 	}
 }

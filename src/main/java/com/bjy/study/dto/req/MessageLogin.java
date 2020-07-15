@@ -24,6 +24,6 @@ public class MessageLogin {
 	public void validateLogin(){
 		Preconditions.checkArgument(null != phone, "号码不能为空");
 		Preconditions.checkArgument(null != message, "短信验证码不能为空");
-		Preconditions.checkArgument(null != imgCode, "校验码不能为空");
+		if(isWx != 1)Preconditions.checkArgument(null != imgCode, "校验码不能为空");
 	}
 }

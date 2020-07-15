@@ -20,6 +20,8 @@ public class BaseLoginUser implements Serializable{
 	
 	private String name;//用户姓名
 	
+	private String photo;//头像
+	
 	private Long roleId;//当前角色标识
 	
 	private String roleName;//当前角色

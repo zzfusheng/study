@@ -23,4 +23,6 @@ public interface CheckStudentService {
 
 	CheckStudent queryDetail(CheckStudentDetailReq req);
 
+	String uploadImg(byte[] picByte)throws Exception;
+
 }

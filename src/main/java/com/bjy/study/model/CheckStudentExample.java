@@ -681,6 +681,146 @@ public class CheckStudentExample {
             return (Criteria) this;
         }
 
+        public Criteria andCheckStartPhotoIsNull() {
+            addCriterion("check_start_photo is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoIsNotNull() {
+            addCriterion("check_start_photo is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoEqualTo(String value) {
+            addCriterion("check_start_photo =", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoNotEqualTo(String value) {
+            addCriterion("check_start_photo <>", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoGreaterThan(String value) {
+            addCriterion("check_start_photo >", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoGreaterThanOrEqualTo(String value) {
+            addCriterion("check_start_photo >=", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoLessThan(String value) {
+            addCriterion("check_start_photo <", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoLessThanOrEqualTo(String value) {
+            addCriterion("check_start_photo <=", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoLike(String value) {
+            addCriterion("check_start_photo like", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoNotLike(String value) {
+            addCriterion("check_start_photo not like", value, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoIn(List<String> values) {
+            addCriterion("check_start_photo in", values, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoNotIn(List<String> values) {
+            addCriterion("check_start_photo not in", values, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoBetween(String value1, String value2) {
+            addCriterion("check_start_photo between", value1, value2, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckStartPhotoNotBetween(String value1, String value2) {
+            addCriterion("check_start_photo not between", value1, value2, "checkStartPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoIsNull() {
+            addCriterion("check_end_photo is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoIsNotNull() {
+            addCriterion("check_end_photo is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoEqualTo(String value) {
+            addCriterion("check_end_photo =", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoNotEqualTo(String value) {
+            addCriterion("check_end_photo <>", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoGreaterThan(String value) {
+            addCriterion("check_end_photo >", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoGreaterThanOrEqualTo(String value) {
+            addCriterion("check_end_photo >=", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoLessThan(String value) {
+            addCriterion("check_end_photo <", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoLessThanOrEqualTo(String value) {
+            addCriterion("check_end_photo <=", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoLike(String value) {
+            addCriterion("check_end_photo like", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoNotLike(String value) {
+            addCriterion("check_end_photo not like", value, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoIn(List<String> values) {
+            addCriterion("check_end_photo in", values, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoNotIn(List<String> values) {
+            addCriterion("check_end_photo not in", values, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoBetween(String value1, String value2) {
+            addCriterion("check_end_photo between", value1, value2, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
+        public Criteria andCheckEndPhotoNotBetween(String value1, String value2) {
+            addCriterion("check_end_photo not between", value1, value2, "checkEndPhoto");
+            return (Criteria) this;
+        }
+
         public Criteria andCheckDateIsNull() {
             addCriterion("check_date is null");
             return (Criteria) this;

@@ -226,18 +226,19 @@ public class UserController {
 	public ApiResult messageLogin(@RequestBody MessageLogin loginMsg,HttpServletRequest request, HttpServletResponse response){
 		try {
 			loginMsg.validateLogin();
-			//获取校验码
 			HttpSession session = request.getSession();
-			Object obj = session.getAttribute(ImgValidateCodeUtil.RANDOMCODEKEY);
-			if(obj == null){
-				return ApiResultUtils.ERROR(-4,"校验码超时，请重新登录！",null);
-			}
-			String imgCode = (String) obj;
-			//验证校验码
-			if(!imgCode.equals(loginMsg.getImgCode())){
-				return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
-			}
-			
+			if(loginMsg.getIsWx() != 1){
+				//获取校验码
+				Object obj = session.getAttribute(ImgValidateCodeUtil.RANDOMCODEKEY);
+				if(obj == null){
+					return ApiResultUtils.ERROR(-4,"校验码超时，请重新登录！",null);
+				}
+				String imgCode = (String) obj;
+				//验证校验码
+				if(!imgCode.equals(loginMsg.getImgCode())){
+					return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
+				}
+			}	
 			Object rdCode = redisUtil.get("LOGIN_CODE_"+loginMsg.getPhone());
 			if(rdCode == null){
 				return ApiResultUtils.ERROR(-2,"验证码超时或未发送，请重新发送！",null);
