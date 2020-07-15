@@ -564,7 +564,7 @@
     is_delete=0
 
     <if test="record.examId != null and record.examId != '' " >
-      AND exam_id = record.examId
+      AND exam_id = #{record.examId}
     </if>
 
   </select>
@@ -583,7 +583,7 @@
     is_delete=0
 
     <if test="record.examId != null and record.examId != '' " >
-      AND exam_id = record.examId
+      AND exam_id =  #{record.examId}
     </if>
     ORDER BY
     creation_date DESC
