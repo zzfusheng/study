@@ -893,6 +893,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         if(!CollectionUtils.isEmpty(dataList)){
             //学生自己的分数
            List<ExamStudentScore> scoreList= dataList.stream().filter(s->s.getStudentId().longValue()==req.getStudentId().longValue()).collect(Collectors.toList());
+           if(CollectionUtils.isEmpty(scoreList)){
+               return  ApiResultUtils.SUCCESS(dto,null);
+           }
             Map<Long,String> studentScoreMap = scoreList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
             ExamStudentScore score = scoreList.get(0);
 
