@@ -1,5 +1,6 @@
 package com.bjy.study.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import javax.servlet.http.Cookie;
@@ -15,12 +16,17 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.Conf;
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dto.ParentLoginUser;
 import com.bjy.study.dto.req.ParentLoginReq;
+import com.bjy.study.dto.req.ParentMessageReq;
+import com.bjy.study.dto.req.TeacherAcademicListReq;
 import com.bjy.study.dto.rsp.StudentRsp;
 import com.bjy.study.model.Parent;
 import com.bjy.study.service.MessageService;
+import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.service.ParentService;
+import com.bjy.study.service.TeacherAcademicService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
@@ -38,6 +44,12 @@ public class ParentController {
 	
 	@Autowired
 	private ParentService parentService;
+	
+	@Autowired
+	private MessageStudentService messageStudentService;
+	
+	@Autowired
+	private TeacherAcademicService teacherAcademicService;
 	
 
 	@PostMapping("/sendMessage")
@@ -130,4 +142,24 @@ public class ParentController {
 		redisUtil.remove(String.format(Conf.WX_P_LOGIN_KEY, loginUser.getParent().getId()));
 		return ApiResultUtils.SUCCESS();
 	}
+	
+	@PostMapping("/messageList")
+	public ApiResult messageList(@RequestBody ParentMessageReq req){
+		return ApiResultUtils.SUCCESS(messageStudentService.queryListByParentAcount(req),req.getPageDto());
+	}
+	
+	@PostMapping("/academic")
+	public ApiResult messageList(){
+		TeacherAcademicListReq req = new TeacherAcademicListReq();
+		req.setSchoolId(LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId());
+		List<Long> ids = new ArrayList<>();
+		ids.add(LoginUtils.getParentCurrentUser().getCurrentStudent().getClassId());
+		req.setClassIds(ids);
+		PageDto pageDto = new PageDto();
+		pageDto.setPageNum(1);
+		pageDto.setPageSize(1000);
+		req.setPageDto(pageDto);
+		return ApiResultUtils.SUCCESS(teacherAcademicService.list(req),null);
+	}
+	
 }

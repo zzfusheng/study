@@ -17,6 +17,7 @@ import com.bjy.study.dao.MessageStudentMapper;
 import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.MessageReq;
+import com.bjy.study.dto.req.ParentMessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageStudentExample;
@@ -98,6 +99,29 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 			}
 		}
 		return list;
+	}
+
+	@Override
+	public List<MessageStudent> queryListByParentAcount(ParentMessageReq req) {
+		MessageStudentExample example = new MessageStudentExample();
+		MessageStudentExample.Criteria cri = example.createCriteria();
+//		cri.andPhoneEqualTo(LoginUtils.getParentCurrentUser().getParent().getTel());
+		cri.andStudentIdEqualTo(LoginUtils.getParentCurrentUser().getCurrentStudent().getId());
+		if(StringUtils.isNotEmpty(req.getMessage()))cri.andMsgLike("%"+req.getMessage()+"%");
+		
+		//查询数据总数
+        int rowNum = messageStudentMapper.countByExample(example);
+        if(req.getPageDto() == null) req.setPageDto(new PageDto());
+        int beginNum = (req.getPageDto().getPageNum() - 1) * (req.getPageDto().getPageSize());
+        int pageSize = req.getPageDto().getPageSize();
+        example.setLimitStart(beginNum);
+        example.setLimitEnd(pageSize);
+		
+		List<MessageStudent> result = messageStudentMapper.selectByExample(example);
+		PageDto pageDto = req.getPageDto();
+        pageDto.setCount(rowNum);
+        pageDto.setCurPageCount(result == null ? 0 : result.size());
+		return result;
 	}
 
 }
