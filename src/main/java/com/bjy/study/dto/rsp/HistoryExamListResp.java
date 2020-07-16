@@ -75,4 +75,14 @@ public class HistoryExamListResp implements Serializable {
 
     private List<String> rankGradeList;
 
+    public List<String> getNameList() {
+        return nameList;
+    }
+
+    public void setNameList(List<String> nameList) {
+        this.nameList = nameList;
+    }
+
+    private  List<String> nameList;
+
 }

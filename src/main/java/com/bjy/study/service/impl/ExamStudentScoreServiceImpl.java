@@ -1146,6 +1146,8 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         List<String> rankClassList  =new ArrayList<>();
         //年级排名
         List<String> rankGradeList  =new ArrayList<>();
+        //考试名称
+        List<String> nameList  =new ArrayList<>();
         for(MobileExamScoreResp resp:respList){
             ExamSubjectExample examSubjectExample = new ExamSubjectExample();
             ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
@@ -1188,9 +1190,13 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             if(!CollectionUtils.isEmpty(dataList)){
                 //学生自己的分数
                 List<ExamStudentScore> scoreList= dataList.stream().filter(s->s.getStudentId().longValue()==req.getStudentId().longValue()).collect(Collectors.toList());
+                if(CollectionUtils.isEmpty(scoreList)){
+                    continue;
+                }
 
                 Map<Long,String> studentScoreMap = scoreList.stream().collect(Collectors.toMap(ExamStudentScore::getSubjectId,ExamStudentScore::getStudentScore));
                 ExamStudentScore score = scoreList.get(0);
+                nameList.add(score.getExamName());
 
                 //班级分数
                 List<ExamStudentScore> classScoreList= dataList.stream().filter(s->s.getClassId().longValue()==score.getClassId().longValue()).collect(Collectors.toList());
@@ -1317,6 +1323,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         historyExamListResp.setMaxGradeList(maxGradeList);
         historyExamListResp.setRankClassList(rankClassList);
         historyExamListResp.setRankGradeList(rankGradeList);
+        historyExamListResp.setNameList(nameList);
         return ApiResultUtils.SUCCESS(historyExamListResp,null);
     }
 
