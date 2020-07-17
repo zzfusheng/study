@@ -612,4 +612,37 @@
     LIMIT #{beginLimit},
     #{pageSize}
   </select>
+
+
+
+    <select id="qryHistoryMobileScoreList" resultType="java.lang.Long">
+        SELECT
+            DISTINCT exam_id
+        FROM
+            exam_student_score
+        WHERE
+                exam_id not in(
+
+                SELECT
+                    DISTINCT exam_id
+                FROM
+                    exam_student_score
+                WHERE
+                    school_id = #{record.schoolId}
+                  and student_id=#{record.studentId}
+                  and  is_delete=0
+                  and
+                    score_type=1
+            )
+          AND
+            school_id = #{record.schoolId}
+          and student_id=#{record.studentId}
+          and  is_delete=0
+        ORDER BY
+            exam_id DESC
+        LIMIT #{beginLimit},
+        #{pageSize}
+    </select>
+
+
 </mapper>

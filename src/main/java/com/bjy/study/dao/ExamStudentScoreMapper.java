@@ -106,4 +106,7 @@ public interface ExamStudentScoreMapper {
 
     List<MobileExamScoreResp> qryMobileScoreList(@Param("record")ExamMoblieListReq req, @Param("beginLimit") int beginLimit,
                                                  @Param("pageSize") int pageSize);
+
+    List<Long> qryHistoryMobileScoreList(@Param("record")ExamMoblieListReq req, @Param("beginLimit") int beginLimit,
+                                                        @Param("pageSize") int pageSize);
 }

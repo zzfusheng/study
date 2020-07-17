@@ -1125,7 +1125,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         }
         req.setSchoolId(schoolId);
         //找最近5次分数类型的考试
-        List<MobileExamScoreResp>  respList =examStudentScoreMapper.qryMobileScoreList(req,
+        List<Long>  respList =examStudentScoreMapper.qryHistoryMobileScoreList(req,
                 0,5);
         if(CollectionUtils.isEmpty(respList)){
             return  ApiResultUtils.SUCCESS();
@@ -1148,10 +1148,10 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
         List<String> rankGradeList  =new ArrayList<>();
         //考试名称
         List<String> nameList  =new ArrayList<>();
-        for(MobileExamScoreResp resp:respList){
+        for(Long examId:respList){
             ExamSubjectExample examSubjectExample = new ExamSubjectExample();
             ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
-            criteria.andExamIdEqualTo(resp.getExamId());
+            criteria.andExamIdEqualTo(examId);
             criteria.andIsDeleteEqualTo(0);
             //考试科目为空
             List<ExamSubject> subjectList = examSubjectMapper.selectByExample(examSubjectExample);
@@ -1180,7 +1180,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
 
             cri.andSchoolIdEqualTo(schoolId);
-            cri.andExamIdEqualTo( resp.getExamId());
+            cri.andExamIdEqualTo(examId);
             cri.andIsDeleteEqualTo(0);
 //        if(null!=req.getStudentId()){
 //            cri.andStudentIdEqualTo(req.getStudentId());
