@@ -14,7 +14,7 @@ public class Conf {
     
     public static final String LOGIN_HTML_URL="http://116.196.82.30/login";
     
-    public static final String WX_LOGIN_HTML_URL="http://116.196.82.30/wxlogin";
+    public static final String WX_LOGIN_HTML_URL="http://116.196.82.30/app/dist/index.html#/login";
 	
     //短信登录话术
     public static final String LOGIN_MSG="动态密码：%s，用途：密码登录，切勿泄露！有效时间5分钟！";

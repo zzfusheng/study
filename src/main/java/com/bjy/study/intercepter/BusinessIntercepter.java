@@ -38,6 +38,7 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
         throws Exception {
 		
 		String isWx = request.getHeader("isWX");
+		String teacher_wx = request.getHeader("login_wx");
 		if("wxgzh".equals(isWx)){
 			LoginUtils.setParentCurrentUser(null);
 			//登录信息放入缓存并设置session
@@ -45,14 +46,14 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 			Object obj = session.getAttribute(Conf.REDIS_WX_LOGIN_KEY);
 			if(obj == null){
 				response.setContentType("text/html;charset=utf-8");
-				returnAjaxNologinResponse(response);
+				returnAjaxNoWXloginResponse(response);
 				return false;
 			}else{
 				String userId = CryptoUtil.decode(obj.toString());
 				LoginUtils.initParentCurrentUser(redisTemplate, String.format(Conf.WX_P_LOGIN_KEY, userId));
 				if(LoginUtils.getParentCurrentUser() == null){
 					response.setContentType("text/html;charset=utf-8");
-					returnAjaxNologinResponse(response);
+					returnAjaxNoWXloginResponse(response);
 					return false;
 				}
 				return true;
@@ -90,7 +91,11 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 			if(obj == null){
 				response.setContentType("text/html;charset=utf-8");
 	//            response.sendRedirect(Conf.LOGIN_HTML_URL);
-				returnAjaxNologinResponse(response);
+				if(teacher_wx != null && teacher_wx.equals("1")){
+					returnAjaxNoWXloginResponse(response);
+				}else{
+					returnAjaxNologinResponse(response);
+				}
 				return false;
 			}else{
 				String userId = CryptoUtil.decode(obj.toString());
@@ -98,7 +103,11 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 				if(LoginUtils.getCurrentUser() == null){
 					response.setContentType("text/html;charset=utf-8");
 	//				response.sendRedirect( Conf.LOGIN_HTML_URL);
-					returnAjaxNologinResponse(response);
+					if(teacher_wx != null && teacher_wx.equals("1")){
+						returnAjaxNoWXloginResponse(response);
+					}else{
+						returnAjaxNologinResponse(response);
+					}
 					return false;
 				}
 				return true;
@@ -162,4 +171,31 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 			}
 		}
     }
+    
+    /**
+     * 为登陆提示，ajax返回
+     * 
+     * @param response
+     */
+    private void returnAjaxNoWXloginResponse(HttpServletResponse response) {
+        response.setStatus(401);
+        response.setCharacterEncoding("UTF-8");
+		response.setContentType("application/json");
+		PrintWriter pWriter = null;
+		Map<String,String> result = new HashMap<>();
+		result.put("redirectUrl", Conf.WX_LOGIN_HTML_URL);
+		try {
+			pWriter = response.getWriter();
+			pWriter.write(JSON.toJSONString(ApiResultUtils.ERROR(-101, "重新登录", result, null)));
+		} catch (IOException e) {
+			e.printStackTrace();
+		} finally {
+			if (pWriter != null) {
+				pWriter.flush();
+				pWriter.close();
+			}
+		}
+    }
+    
+    
 }
