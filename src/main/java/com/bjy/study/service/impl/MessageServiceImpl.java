@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
 
 import com.alibaba.fastjson.JSONObject;
+import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageSystem;
 import com.bjy.study.util.HttpClientUtil;
 import com.bjy.study.util.LoginUtils;
@@ -218,6 +219,11 @@ public class MessageServiceImpl implements MessageService {
 
 		}
 		return  true;
+	}
+
+	@Override
+	public List<MessageStudent> userMessageList(UserMessageReq req) {
+		return messageStudentService.userMessageList(req);
 	}
 
 

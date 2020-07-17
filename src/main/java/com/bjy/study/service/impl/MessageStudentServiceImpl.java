@@ -19,6 +19,7 @@ import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.ParentMessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
+import com.bjy.study.dto.req.UserMessageReq;
 import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageStudentExample;
 import com.bjy.study.service.MessageStudentService;
@@ -122,6 +123,35 @@ public class MessageStudentServiceImpl implements MessageStudentService {
         pageDto.setCount(rowNum);
         pageDto.setCurPageCount(result == null ? 0 : result.size());
 		return result;
+	}
+
+	@Override
+	public List<MessageStudent> userMessageList(UserMessageReq req) {
+		MessageStudentExample example = new MessageStudentExample();
+		MessageStudentExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		cri.andUserIdEqualTo(LoginUtils.getCurrentUser().getId());
+		if(StringUtils.isNotEmpty(req.getMessage())) cri.andMsgLike("%"+req.getMessage()+"%");
+		int count = messageStudentMapper.countByExample(example);
+		if(req.getPageDto() == null) req.setPageDto( new PageDto());
+		req.getPageDto().setCount(count);
+		example.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
+		example.setLimitEnd(req.getPageDto().getPageSize());
+		example.setOrderByClause(" send_time desc ");
+		List<MessageStudent> list = messageStudentMapper.selectByExample(example);
+		if(!CollectionUtils.isEmpty(list)){
+			for(MessageStudent info:list){
+				info.setPhone(info.getPhone().substring(0,3)+"****"+info.getPhone().substring(7, info.getPhone().length()));
+				Classes classes = classesMapper.selectByPrimaryKey(info.getClassesId());
+				if(null!=classes){
+					info.setClassesName(classes.getClassName());
+				}else {
+					info.setClassesName("未知班级");
+				}
+			}
+		}
+		req.getPageDto().setCurPageCount(list.size());
+		return list;
 	}
 
 }

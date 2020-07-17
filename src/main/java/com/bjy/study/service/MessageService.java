@@ -1,13 +1,13 @@
 package com.bjy.study.service;
 
 
-import com.bjy.study.common.ApiResult;
-import com.bjy.study.dto.req.MessageExamReq;
+import java.util.List;
+
 import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.SendExamMessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
-
-import java.util.List;
+import com.bjy.study.dto.req.UserMessageReq;
+import com.bjy.study.model.MessageStudent;
 
 public interface MessageService {
 
@@ -20,4 +20,6 @@ public interface MessageService {
 	void sendList(List<SendMessageReq> sendList);
 
 	boolean sendExamMessageList(List<SendExamMessageReq> sendList);
+
+	List<MessageStudent> userMessageList(UserMessageReq req);
 }

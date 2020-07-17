@@ -6,8 +6,11 @@ import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.dto.req.CheckStudentDetailReq;
+import com.bjy.study.dto.req.CheckStudentListReq;
+import com.bjy.study.dto.rsp.CheckStudentListRsp;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
+import com.bjy.study.model.StudentLeave;
 
 public interface CheckStudentService {
 
@@ -24,5 +27,9 @@ public interface CheckStudentService {
 	CheckStudent queryDetail(CheckStudentDetailReq req);
 
 	String uploadImg(byte[] picByte)throws Exception;
+
+	List<CheckStudentListRsp> list(CheckStudentListReq req);
+
+	void leave(StudentLeave req);
 
 }

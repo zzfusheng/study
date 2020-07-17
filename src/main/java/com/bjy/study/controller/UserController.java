@@ -30,6 +30,7 @@ import com.bjy.study.dto.req.UserRegistReq;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.Menu;
 import com.bjy.study.model.Role;
+import com.bjy.study.model.School;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClasses;
 import com.bjy.study.model.UserRole;
@@ -38,6 +39,7 @@ import com.bjy.study.service.GradeService;
 import com.bjy.study.service.MenuService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.RoleService;
+import com.bjy.study.service.SchoolService;
 import com.bjy.study.service.UserClassesService;
 import com.bjy.study.service.UserRoleService;
 import com.bjy.study.service.UserService;
@@ -75,6 +77,9 @@ public class UserController {
 	
 	@Autowired
 	private UserRoleService userRoleService;
+	
+	@Autowired
+	private SchoolService schoolService;
 	
 	
 	
@@ -362,6 +367,8 @@ public class UserController {
 		loginUser.setSchoolId(qryUser.getSchoolId());
 		loginUser.setAccount(qryUser.getAccount());
 		loginUser.setName(qryUser.getName());
+		List<School> schools = schoolService.qryById(qryUser.getSchoolId());
+		if(schools != null && schools.size() > 0 )loginUser.setSchoolName(schools.get(0).getName());
 		
 		//查询用户角色
 		List<UserRole> userRoleList = userRoleService.qryRoleByUserId(loginUser.getId());

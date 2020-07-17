@@ -16,6 +16,8 @@ public class BaseLoginUser implements Serializable{
 	
 	private Long schoolId;//学校Id
 	
+	private String schoolName;//学校名称
+	
 	private String account;//用户账号
 	
 	private String name;//用户姓名

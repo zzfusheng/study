@@ -890,6 +890,126 @@ public class CheckStudentExample {
             addCriterion("check_date not between", value1, value2, "checkDate");
             return (Criteria) this;
         }
+
+        public Criteria andConditionStartIsNull() {
+            addCriterion("condition_start is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartIsNotNull() {
+            addCriterion("condition_start is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartEqualTo(Integer value) {
+            addCriterion("condition_start =", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartNotEqualTo(Integer value) {
+            addCriterion("condition_start <>", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartGreaterThan(Integer value) {
+            addCriterion("condition_start >", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartGreaterThanOrEqualTo(Integer value) {
+            addCriterion("condition_start >=", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartLessThan(Integer value) {
+            addCriterion("condition_start <", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartLessThanOrEqualTo(Integer value) {
+            addCriterion("condition_start <=", value, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartIn(List<Integer> values) {
+            addCriterion("condition_start in", values, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartNotIn(List<Integer> values) {
+            addCriterion("condition_start not in", values, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartBetween(Integer value1, Integer value2) {
+            addCriterion("condition_start between", value1, value2, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionStartNotBetween(Integer value1, Integer value2) {
+            addCriterion("condition_start not between", value1, value2, "conditionStart");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndIsNull() {
+            addCriterion("condition_end is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndIsNotNull() {
+            addCriterion("condition_end is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndEqualTo(Integer value) {
+            addCriterion("condition_end =", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndNotEqualTo(Integer value) {
+            addCriterion("condition_end <>", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndGreaterThan(Integer value) {
+            addCriterion("condition_end >", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndGreaterThanOrEqualTo(Integer value) {
+            addCriterion("condition_end >=", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndLessThan(Integer value) {
+            addCriterion("condition_end <", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndLessThanOrEqualTo(Integer value) {
+            addCriterion("condition_end <=", value, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndIn(List<Integer> values) {
+            addCriterion("condition_end in", values, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndNotIn(List<Integer> values) {
+            addCriterion("condition_end not in", values, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndBetween(Integer value1, Integer value2) {
+            addCriterion("condition_end between", value1, value2, "conditionEnd");
+            return (Criteria) this;
+        }
+
+        public Criteria andConditionEndNotBetween(Integer value1, Integer value2) {
+            addCriterion("condition_end not between", value1, value2, "conditionEnd");
+            return (Criteria) this;
+        }
     }
 
     /**
