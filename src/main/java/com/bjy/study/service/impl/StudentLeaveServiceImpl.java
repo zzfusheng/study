@@ -89,14 +89,19 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 		StudentLeaveExample example = new StudentLeaveExample();
 		StudentLeaveExample.Criteria cri = example.createCriteria();
 		cri.andClassIdEqualTo(req.getClassId());
-		cri.andStartTimeLessThanOrEqualTo(req.getStartTime());
-		cri.andEndTimeGreaterThanOrEqualTo(req.getStartTime());
+		cri.andStartTimeGreaterThanOrEqualTo(req.getStartTime());
+		cri.andStartTimeLessThanOrEqualTo(req.getEndTime());
 		
 		StudentLeaveExample.Criteria cri2 = example.createCriteria();
 		cri2.andClassIdEqualTo(req.getClassId());
+		cri2.andEndTimeGreaterThanOrEqualTo(req.getStartTime());
 		cri2.andStartTimeLessThanOrEqualTo(req.getEndTime());
-		cri2.andEndTimeGreaterThanOrEqualTo(req.getEndTime());
 		example.or(cri2);
+		
+		StudentLeaveExample.Criteria cri3 = example.createCriteria();
+		cri3.andClassIdEqualTo(req.getClassId());
+		cri3.andStartTimeLessThanOrEqualTo(req.getStartTime());
+		cri3.andEndTimeGreaterThanOrEqualTo(req.getEndTime());
 		example.setOrderByClause("create_time desc");
 		
 		int rows = studentLeaveMapper.countByExample(example);
