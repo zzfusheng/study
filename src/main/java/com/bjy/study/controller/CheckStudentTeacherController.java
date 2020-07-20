@@ -24,6 +24,6 @@ public class CheckStudentTeacherController {
 	@PostMapping("/list")
 	public ApiResult list(@RequestBody CheckStudentListReq req){
 		List<CheckStudentListRsp> result = checkStudentService.list(req);
-		return ApiResultUtils.SUCCESS(result, null);
+		return ApiResultUtils.SUCCESS(result, req.getPageDto());
 	}
 }

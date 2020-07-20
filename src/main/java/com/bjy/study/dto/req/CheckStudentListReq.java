@@ -2,6 +2,8 @@ package com.bjy.study.dto.req;
 
 import java.util.List;
 
+import com.bjy.study.common.PageDto;
+
 import lombok.Data;
 
 @Data
@@ -12,5 +14,7 @@ public class CheckStudentListReq {
 	private List<Long> classId;
 	
 	private Integer status;
+	
+	private PageDto pageDto;
 	
 }

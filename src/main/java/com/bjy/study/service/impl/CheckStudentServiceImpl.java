@@ -20,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.CheckStudentMapper;
 import com.bjy.study.dao.CheckStudentPhotoMapper;
 import com.bjy.study.dao.StudentInfoMapper;
@@ -208,7 +209,19 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		studentCri.andClassIdIn(req.getClassId());
 		studentCri.andIsDeleteEqualTo(0);
 		studentCri.andIsFinishEqualTo(0);
+		
+		if(req.getPageDto() == null){
+			req.setPageDto( new PageDto());
+			req.getPageDto().setPageNum(1);
+			req.getPageDto().setPageSize(100);
+		}
+		int rows = studentInfoMapper.countByExample(studentExample);
+		req.getPageDto().setCount(rows);
+		studentExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+		studentExample.setLimitEnd(req.getPageDto().getPageSize());
+		
 		List<StudentInfo> studentList = studentInfoMapper.selectByExample(studentExample);
+		req.getPageDto().setCurPageCount(studentList != null? studentList.size():0);
 		
 		if(studentList == null || studentList.size() <1) return null;
 		

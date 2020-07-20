@@ -38,6 +38,6 @@ public class StudentLeaveController {
 	@PostMapping("/list")
 	public ApiResult list(@RequestBody StudentLeave req){
 		List<StudentLeave> list = studentLeaveService.listByClassId(req);
-		return ApiResultUtils.SUCCESS(list,null);
+		return ApiResultUtils.SUCCESS(list,req.getPageDto());
 	}
 }
