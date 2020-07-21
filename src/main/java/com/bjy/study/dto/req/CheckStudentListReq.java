@@ -13,6 +13,8 @@ public class CheckStudentListReq {
 	
 	private List<Long> classId;
 	
+	private String name;
+	
 	private Integer status;
 	
 	private PageDto pageDto;

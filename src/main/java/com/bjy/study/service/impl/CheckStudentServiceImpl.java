@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
@@ -209,6 +210,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		studentCri.andClassIdIn(req.getClassId());
 		studentCri.andIsDeleteEqualTo(0);
 		studentCri.andIsFinishEqualTo(0);
+		if(StringUtils.isNotEmpty(req.getName())) studentCri.andNameEqualTo(req.getName());
 		
 		if(req.getPageDto() == null){
 			req.setPageDto( new PageDto());
