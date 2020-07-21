@@ -285,15 +285,26 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			String start=formater.format(req.getStartTime());
 			String end =formater.format(req.getEndTime());
 			if(start.equals(end)){
-				CheckStudent checkStudent = new CheckStudent();
-				checkStudent.setCheckDate(start);
-				checkStudent.setClassId(req.getClassId());
-				checkStudent.setSchoolId(req.getSchoolId());
-				checkStudent.setStudentId(req.getStudentId());
-				checkStudent.setStudentName(req.getStudentName());
-				checkStudent.setConditionEnd(3);
-				checkStudent.setConditionStart(3);
-				checkStudentMapper.insert(checkStudent);
+				CheckStudentExample example = new CheckStudentExample();
+				CheckStudentExample.Criteria cri = example.createCriteria();
+				cri.andCheckDateEqualTo(start);
+				cri.andStudentIdEqualTo(req.getStudentId());
+				List<CheckStudent> cs = checkStudentMapper.selectByExample(example);
+				if(cs != null && cs.size() > 0){//update
+					cs.get(0).setConditionEnd(3);
+					cs.get(0).setConditionStart(3);
+					checkStudentMapper.updateByPrimaryKeySelective(cs.get(0));
+				}else{
+					CheckStudent checkStudent = new CheckStudent();
+					checkStudent.setCheckDate(start);
+					checkStudent.setClassId(req.getClassId());
+					checkStudent.setSchoolId(req.getSchoolId());
+					checkStudent.setStudentId(req.getStudentId());
+					checkStudent.setStudentName(req.getStudentName());
+					checkStudent.setConditionEnd(3);
+					checkStudent.setConditionStart(3);
+					checkStudentMapper.insert(checkStudent);
+				}
 			}else{
 				Date d1=formater.parse(start);
 				Date d2=formater.parse(end);
@@ -302,15 +313,26 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 				for(int i = 0 ; i <= daysBetween ;i ++){
 					calendar.setTime(d1);
 					calendar.add(calendar.DATE,1*i);
-					CheckStudent checkStudent = new CheckStudent();
-					checkStudent.setCheckDate(formater.format(calendar.getTime()));
-					checkStudent.setClassId(req.getClassId());
-					checkStudent.setSchoolId(req.getSchoolId());
-					checkStudent.setStudentId(req.getStudentId());
-					checkStudent.setStudentName(req.getStudentName());
-					checkStudent.setConditionEnd(3);
-					checkStudent.setConditionStart(3);
-					checkStudentMapper.insert(checkStudent);
+					CheckStudentExample example = new CheckStudentExample();
+					CheckStudentExample.Criteria cri = example.createCriteria();
+					cri.andCheckDateEqualTo(formater.format(calendar.getTime()));
+					cri.andStudentIdEqualTo(req.getStudentId());
+					List<CheckStudent> cs = checkStudentMapper.selectByExample(example);
+					if(cs != null && cs.size() > 0){//update
+						cs.get(0).setConditionEnd(3);
+						cs.get(0).setConditionStart(3);
+						checkStudentMapper.updateByPrimaryKeySelective(cs.get(0));
+					}else{
+						CheckStudent checkStudent = new CheckStudent();
+						checkStudent.setCheckDate(formater.format(calendar.getTime()));
+						checkStudent.setClassId(req.getClassId());
+						checkStudent.setSchoolId(req.getSchoolId());
+						checkStudent.setStudentId(req.getStudentId());
+						checkStudent.setStudentName(req.getStudentName());
+						checkStudent.setConditionEnd(3);
+						checkStudent.setConditionStart(3);
+						checkStudentMapper.insert(checkStudent);
+					}
 				}
 			}
 		} catch (ParseException e) {
