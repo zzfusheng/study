@@ -13,6 +13,10 @@ public class CheckStudentListReq {
 	
 	private List<Long> classId;
 	
+	private Long gradeId;
+	
+	private Long classPcId;
+	
 	private String name;
 	
 	private Integer status;

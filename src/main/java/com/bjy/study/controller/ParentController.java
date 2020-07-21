@@ -1,6 +1,7 @@
 package com.bjy.study.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.servlet.http.Cookie;
@@ -8,6 +9,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,10 +25,12 @@ import com.bjy.study.dto.req.ParentMessageReq;
 import com.bjy.study.dto.req.TeacherAcademicListReq;
 import com.bjy.study.dto.rsp.StudentRsp;
 import com.bjy.study.model.Parent;
+import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.service.ParentService;
 import com.bjy.study.service.TeacherAcademicService;
+import com.bjy.study.service.WeixinOpenidService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
@@ -50,6 +54,9 @@ public class ParentController {
 	
 	@Autowired
 	private TeacherAcademicService teacherAcademicService;
+	
+	@Autowired
+	private WeixinOpenidService weixinOpenidService;
 	
 
 	@PostMapping("/sendMessage")
@@ -116,6 +123,17 @@ public class ParentController {
 			cname.setPath("/");
 			response.addCookie(cname);
 			redisUtil.remove("PARENT_LOGIN_CODE_"+req.getAccount());
+			
+			if(StringUtils.isNotEmpty(req.getOpenId())){
+				//绑定openId和用户
+				WeixinOpenid wo = new WeixinOpenid();
+				wo.setAccount(req.getAccount());
+				wo.setCreateTime(new Date());
+				wo.setType(1);
+				wo.setOpenId(req.getOpenId());
+				weixinOpenidService.add(wo);
+			}
+			
 			return ApiResultUtils.SUCCESS(loginUser,null);
 		} catch (Exception e) {
 			e.printStackTrace();

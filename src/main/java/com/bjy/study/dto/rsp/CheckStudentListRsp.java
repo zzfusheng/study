@@ -14,6 +14,7 @@ public class CheckStudentListRsp {
     private String pinyin;
     private Long gradeId;
     private Long classId;
+    private String className;
     private String telNumber;
     private String pic;
     private Date checkStart;

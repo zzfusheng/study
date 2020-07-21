@@ -32,4 +32,6 @@ public interface CheckStudentService {
 
 	void leave(StudentLeave req);
 
+	List<CheckStudentListRsp> listPc(CheckStudentListReq req);
+
 }
