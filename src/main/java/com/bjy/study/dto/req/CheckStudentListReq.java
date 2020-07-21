@@ -11,7 +11,7 @@ public class CheckStudentListReq {
 	
 	private String date;
 	
-	private List<Long> classId;
+	private Long classId;
 	
 	private Long gradeId;
 	

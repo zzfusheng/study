@@ -212,7 +212,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		List<CheckStudentListRsp> rsp = new ArrayList<>();
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria studentCri = studentExample.createCriteria();
-		studentCri.andClassIdIn(req.getClassId());
+		studentCri.andClassIdEqualTo(req.getClassId());
 		studentCri.andIsDeleteEqualTo(0);
 		studentCri.andIsFinishEqualTo(0);
 		if(StringUtils.isNotEmpty(req.getName())) studentCri.andNameEqualTo(req.getName());
