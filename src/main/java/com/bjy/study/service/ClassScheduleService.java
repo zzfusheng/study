@@ -6,7 +6,7 @@ import com.bjy.study.model.ClassSchedule;
 
 public interface ClassScheduleService {
 
-    void add(ClassSchedule req);
+    ApiResult add(ClassSchedule req);
 
     ApiResult queryList(ClassScheduleReq req, Long id);
 

@@ -35,7 +35,7 @@ public class ClassScheduleServicImpl implements ClassScheduleService {
      * @param req
      */
     @Override
-    public void add(ClassSchedule req) {
+    public ApiResult add(ClassSchedule req) {
 
         ClassScheduleExample example = new ClassScheduleExample();
         ClassScheduleExample.Criteria criteria = example.createCriteria();
@@ -54,6 +54,7 @@ public class ClassScheduleServicImpl implements ClassScheduleService {
            classSchedule.setPic(req.getPic());
            classScheduleMapper.updateByExampleSelective(classSchedule,example);
        }
+       return ApiResultUtils.SUCCESS(req,null);
     }
 
     @Override

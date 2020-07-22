@@ -101,12 +101,11 @@ public class ClassScheduleController {
             req.setPic(fv.getUrl());
             req.setPicName(name);
             req.setUpdateBy(LoginUtils.getCurrentUser().getId());
-            classScheduleService.add(req);
+           return classScheduleService.add(req);
         }catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003001, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
         }
-        return ApiResultUtils.SUCCESS();
     }
 
 
