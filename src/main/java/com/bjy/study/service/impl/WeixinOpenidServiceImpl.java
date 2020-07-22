@@ -34,6 +34,9 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 		WeixinOpenid result = queryDetail(wo);
 		if(result == null){
 			weixinOpenidMapper.insert(wo);
+		}else{
+			result.setAccount(wo.getAccount());
+			weixinOpenidMapper.updateByPrimaryKeySelective(result);
 		}
 	}
 }
