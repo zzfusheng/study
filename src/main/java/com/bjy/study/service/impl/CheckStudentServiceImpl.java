@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
@@ -20,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.CheckStudentMapper;
 import com.bjy.study.dao.CheckStudentPhotoMapper;
 import com.bjy.study.dao.StudentInfoMapper;
@@ -30,10 +32,12 @@ import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentExample;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.CheckStudentPhotoExample;
+import com.bjy.study.model.Classes;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
 import com.bjy.study.service.CheckStudentService;
+import com.bjy.study.service.ClassesService;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.OSSPlugin;
 
@@ -70,6 +74,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	
 	@Autowired
 	private OSSPlugin ossPlugin;
+	
+	@Autowired
+	private ClassesService classesService;
 
 	@Override
 	public void addCheck(CheckStudent checkStudent) {
@@ -208,7 +215,20 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		studentCri.andClassIdEqualTo(req.getClassId());
 		studentCri.andIsDeleteEqualTo(0);
 		studentCri.andIsFinishEqualTo(0);
+		if(StringUtils.isNotEmpty(req.getName())) studentCri.andNameEqualTo(req.getName());
+		
+		if(req.getPageDto() == null){
+			req.setPageDto( new PageDto());
+			req.getPageDto().setPageNum(1);
+			req.getPageDto().setPageSize(100);
+		}
+		int rows = studentInfoMapper.countByExample(studentExample);
+		req.getPageDto().setCount(rows);
+		studentExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+		studentExample.setLimitEnd(req.getPageDto().getPageSize());
+		
 		List<StudentInfo> studentList = studentInfoMapper.selectByExample(studentExample);
+		req.getPageDto().setCurPageCount(studentList != null? studentList.size():0);
 		
 		if(studentList == null || studentList.size() <1) return null;
 		
@@ -265,25 +285,18 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			String start=formater.format(req.getStartTime());
 			String end =formater.format(req.getEndTime());
 			if(start.equals(end)){
-				CheckStudent checkStudent = new CheckStudent();
-				checkStudent.setCheckDate(start);
-				checkStudent.setClassId(req.getClassId());
-				checkStudent.setSchoolId(req.getSchoolId());
-				checkStudent.setStudentId(req.getStudentId());
-				checkStudent.setStudentName(req.getStudentName());
-				checkStudent.setConditionEnd(3);
-				checkStudent.setConditionStart(3);
-				checkStudentMapper.insert(checkStudent);
-			}else{
-				Date d1=formater.parse(start);
-				Date d2=formater.parse(end);
-				long daysBetween=(d2.getTime()-d1.getTime()+1000000)/(60*60*24*1000);
-				Calendar   calendar = new GregorianCalendar(); 
-				for(int i = 0 ; i <= daysBetween ;i ++){
-					calendar.setTime(d1);
-					calendar.add(calendar.DATE,1*i);
+				CheckStudentExample example = new CheckStudentExample();
+				CheckStudentExample.Criteria cri = example.createCriteria();
+				cri.andCheckDateEqualTo(start);
+				cri.andStudentIdEqualTo(req.getStudentId());
+				List<CheckStudent> cs = checkStudentMapper.selectByExample(example);
+				if(cs != null && cs.size() > 0){//update
+					cs.get(0).setConditionEnd(3);
+					cs.get(0).setConditionStart(3);
+					checkStudentMapper.updateByPrimaryKeySelective(cs.get(0));
+				}else{
 					CheckStudent checkStudent = new CheckStudent();
-					checkStudent.setCheckDate(formater.format(calendar.getTime()));
+					checkStudent.setCheckDate(start);
 					checkStudent.setClassId(req.getClassId());
 					checkStudent.setSchoolId(req.getSchoolId());
 					checkStudent.setStudentId(req.getStudentId());
@@ -292,9 +305,113 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 					checkStudent.setConditionStart(3);
 					checkStudentMapper.insert(checkStudent);
 				}
+			}else{
+				Date d1=formater.parse(start);
+				Date d2=formater.parse(end);
+				long daysBetween=(d2.getTime()-d1.getTime()+1000000)/(60*60*24*1000);
+				Calendar   calendar = new GregorianCalendar(); 
+				for(int i = 0 ; i <= daysBetween ;i ++){
+					calendar.setTime(d1);
+					calendar.add(calendar.DATE,1*i);
+					CheckStudentExample example = new CheckStudentExample();
+					CheckStudentExample.Criteria cri = example.createCriteria();
+					cri.andCheckDateEqualTo(formater.format(calendar.getTime()));
+					cri.andStudentIdEqualTo(req.getStudentId());
+					List<CheckStudent> cs = checkStudentMapper.selectByExample(example);
+					if(cs != null && cs.size() > 0){//update
+						cs.get(0).setConditionEnd(3);
+						cs.get(0).setConditionStart(3);
+						checkStudentMapper.updateByPrimaryKeySelective(cs.get(0));
+					}else{
+						CheckStudent checkStudent = new CheckStudent();
+						checkStudent.setCheckDate(formater.format(calendar.getTime()));
+						checkStudent.setClassId(req.getClassId());
+						checkStudent.setSchoolId(req.getSchoolId());
+						checkStudent.setStudentId(req.getStudentId());
+						checkStudent.setStudentName(req.getStudentName());
+						checkStudent.setConditionEnd(3);
+						checkStudent.setConditionStart(3);
+						checkStudentMapper.insert(checkStudent);
+					}
+				}
 			}
 		} catch (ParseException e) {
 			e.printStackTrace();
 		}
+	}
+
+	@Override
+	public List<CheckStudentListRsp> listPc(CheckStudentListReq req) {
+		List<CheckStudentListRsp> rsp = new ArrayList<>();
+		StudentInfoExample studentExample = new StudentInfoExample();
+		StudentInfoExample.Criteria studentCri = studentExample.createCriteria();
+		studentCri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		if(req.getGradeId() != null) studentCri.andGradeIdEqualTo(req.getGradeId());
+		if(req.getClassPcId() != null)studentCri.andClassIdEqualTo(req.getClassPcId());
+		studentCri.andIsDeleteEqualTo(0);
+		studentCri.andIsFinishEqualTo(0);
+		if(StringUtils.isNotEmpty(req.getName())) studentCri.andNameEqualTo(req.getName());
+		
+		if(req.getPageDto() == null){
+			req.setPageDto( new PageDto());
+		}
+		int rows = studentInfoMapper.countByExample(studentExample);
+		req.getPageDto().setCount(rows);
+		studentExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+		studentExample.setLimitEnd(req.getPageDto().getPageSize());
+		
+		List<StudentInfo> studentList = studentInfoMapper.selectByExample(studentExample);
+		req.getPageDto().setCurPageCount(studentList != null? studentList.size():0);
+		
+		if(studentList == null || studentList.size() <1) return null;
+		
+		List<Long> ids = new ArrayList<>();
+		for(StudentInfo temp : studentList){
+			ids.add(temp.getId());
+		}
+		
+		CheckStudentExample example = new CheckStudentExample();
+		CheckStudentExample.Criteria cri = example.createCriteria();
+		cri.andCheckDateEqualTo(req.getDate());
+		cri.andStudentIdIn(ids);
+		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
+		
+		List<Classes> classeList = classesService.list(null);
+		Map<Long,Classes> mapClass = classeList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e ));
+		
+		Map<Long,CheckStudent> map = result.stream().collect(Collectors.toMap(e -> e.getStudentId(), e -> e ));
+		for(StudentInfo temp : studentList){
+			CheckStudentListRsp tempRsp = new CheckStudentListRsp();
+			tempRsp.setClassId(temp.getClassId());
+			tempRsp.setGradeId(temp.getGradeId());
+			tempRsp.setId(temp.getId());
+			tempRsp.setName(temp.getName());
+			tempRsp.setPic(temp.getPic());
+			tempRsp.setPinyin(temp.getPinyin());
+			tempRsp.setStudentNo(temp.getStudentNo());
+			tempRsp.setStudentNumber(temp.getStudentNumber());
+			tempRsp.setTelNumber(temp.getTelNumber());
+			
+			Classes tempClass = mapClass.get(temp.getClassId());
+			if(tempClass != null) tempRsp.setClassName(tempClass.getClassName());
+			
+			CheckStudent cs = map.get(temp.getId());
+			if(cs == null){
+				tempRsp.setCheckDate(req.getDate());
+				tempRsp.setCheckStart(null);
+				tempRsp.setCheckEnd(null);
+				tempRsp.setConditionEnd(4);
+				tempRsp.setConditionStart(4);
+			}else{
+				tempRsp.setCheckDate(cs.getCheckDate());
+				tempRsp.setCheckEnd(cs.getCheckEnd());
+				tempRsp.setCheckStart(cs.getCheckStart());
+				tempRsp.setConditionEnd(cs.getConditionEnd());
+				tempRsp.setConditionStart(cs.getConditionStart());
+			}
+			rsp.add(tempRsp);
+		}
+		
+		return rsp;
 	}
 }

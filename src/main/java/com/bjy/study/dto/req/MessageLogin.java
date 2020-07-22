@@ -17,6 +17,8 @@ public class MessageLogin {
 	
 	private int isWx;
 	
+	private String openId;
+	
 	public void validateSendMsg(){
 		Preconditions.checkArgument(null != phone, "号码不能为空");
 	}

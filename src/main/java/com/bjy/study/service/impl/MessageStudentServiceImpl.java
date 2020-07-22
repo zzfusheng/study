@@ -3,28 +3,32 @@ package com.bjy.study.service.impl;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.bjy.study.dao.ClassesMapper;
-import com.bjy.study.model.Classes;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import com.bjy.study.common.PageDto;
+import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.MessageStudentMapper;
+import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.BaseLoginUser;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.MessageReq;
 import com.bjy.study.dto.req.ParentMessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.UserMessageReq;
+import com.bjy.study.model.Classes;
 import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageStudentExample;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.util.LoginUtils;
-import org.springframework.util.CollectionUtils;
 
 @Service
 public class MessageStudentServiceImpl implements MessageStudentService {
@@ -34,6 +38,9 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 
 	@Autowired
 	private ClassesMapper classesMapper;
+	
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
 
 	
 	@Override
@@ -139,6 +146,8 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 		example.setLimitEnd(req.getPageDto().getPageSize());
 		example.setOrderByClause(" send_time desc ");
 		List<MessageStudent> list = messageStudentMapper.selectByExample(example);
+		
+		List<Long> ids = new ArrayList<>();
 		if(!CollectionUtils.isEmpty(list)){
 			for(MessageStudent info:list){
 				info.setPhone(info.getPhone().substring(0,3)+"****"+info.getPhone().substring(7, info.getPhone().length()));
@@ -148,6 +157,18 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 				}else {
 					info.setClassesName("未知班级");
 				}
+				ids.add(info.getStudentId());
+			}
+		}
+		if(ids.size() > 0){
+			StudentInfoExample stuExample = new StudentInfoExample();
+			StudentInfoExample.Criteria stuCri = stuExample.createCriteria();
+			stuCri.andIdIn(ids);
+			List<StudentInfo> stuList = studentInfoMapper.selectByExample(stuExample);
+			Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(),e -> e));
+			for(MessageStudent info:list){
+				StudentInfo temp = mapStu.get(info.getStudentId());
+				if(temp != null) info.setPhoto(temp.getPic());
 			}
 		}
 		req.getPageDto().setCurPageCount(list.size());

@@ -55,10 +55,12 @@ public class TeacherAcademicServiceImpl implements TeacherAcademicService {
 		if(rowNum == 0){
 			return null;
 		}
+		if(req.getClassIds() != null && req.getClassIds().size() ==0) req.setClassIds(null); 
 		List<TeacherAcademic> dataList = teacherAcademicMapper.selectByClassIds(req.getClassIds(),beginNum,pageSize);
 		PageDto pageDto = req.getPageDto();
         pageDto.setCount(rowNum);
         pageDto.setCurPageCount(dataList == null ? 0 : dataList.size()); 
 		return dataList;
 	}
+
 }

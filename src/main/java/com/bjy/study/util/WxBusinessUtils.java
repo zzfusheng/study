@@ -1,0 +1,82 @@
+package com.bjy.study.util;
+
+import java.io.IOException;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.http.client.ClientProtocolException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.stereotype.Service;
+
+import com.alibaba.fastjson.JSONObject;
+
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 微信公众号接口
+ * @author wanghuan
+ *
+ */
+@Slf4j
+@Service
+@PropertySource(value = {"classpath:application.properties"})
+public class WxBusinessUtils {
+
+	
+	@Value("${wx.appKey}")
+    private String appId;
+
+	@Value("${wx.AppSecret}")
+    private String secret;
+	
+	@Autowired
+	private RedisUtil redisUtil;
+	
+	// 获取token
+    private String getAccessToken() {
+        //从redis获取ACCESS_TOKEN
+        Object access_token = redisUtil.get("ACCESS_TOKEN");
+        if (access_token != null) {
+            return access_token.toString();
+        }
+        String grant_type = "client_credential";// 获取access_token填写client_credential
+        // 这个url链接地址和参数皆不能变
+        String url = "https://api.weixin.qq.com/cgi-bin/token?grant_type=" + grant_type + "&appid=" + appId + "&secret="
+                + secret; // 访问链接
+        try {
+        	String result = HttpClientUtil.get(url);
+            if(StringUtils.isEmpty(result)) return null;
+            JSONObject jsonObject = JSONObject.parseObject(result);
+            Object obj = jsonObject.get("errcode");
+            if(obj != null) throw new Exception("token获取失败:"+obj.toString());
+            access_token = jsonObject.getString("access_token");
+            long expireTime = jsonObject.getLong("expires_in");
+            redisUtil.set("ACCESS_TOKEN", access_token, expireTime);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return access_token.toString();
+    }
+    
+    public String getOpenIdByCode(String code){
+    	//地址
+    	String url="https://api.weixin.qq.com/sns/oauth2/access_token?appid="+appId+"&secret="+secret+"&code="+code+"&grant_type=authorization_code";
+    	try {
+			String result = HttpClientUtil.get(url);
+			if(StringUtils.isEmpty(result)) return null;
+            JSONObject jsonObject = JSONObject.parseObject(result);
+            Object obj = jsonObject.get("errcode");
+            if(obj != null) throw new Exception("openId获取失败:"+obj.toString());
+            String openId = jsonObject.getString("openid");
+            String access_token = jsonObject.getString("access_token");
+            long expireTime = jsonObject.getLong("expires_in");
+            redisUtil.set("ACCESS_TOKEN", access_token, expireTime);
+            return openId;
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return null;
+		}
+    }
+}

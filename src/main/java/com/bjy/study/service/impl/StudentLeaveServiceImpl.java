@@ -5,10 +5,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dao.StudentLeaveMapper;
 import com.bjy.study.dto.req.MessageReceiver;
@@ -71,9 +73,10 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 			temp.setClassesName(req.getClassName());
 			temp.setGreadeId(req.getGradeId());
 			temp.setGreadeName(req.getGradeName());
-			temp.setStudentNo(req.getStudentNo());
+			temp.setStudentNo(req.getStudentNo() == null?"":req.getStudentNo());
 			temp.setMobile(list.get(0).getTelNumber());
 			temp.setName(req.getStudentName());
+			temp.setId(req.getStudentId());
 			receivers.add(temp);
 			message.setReceiver(receivers);
 			messageService.send(message);
@@ -87,17 +90,37 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 		StudentLeaveExample example = new StudentLeaveExample();
 		StudentLeaveExample.Criteria cri = example.createCriteria();
 		cri.andClassIdEqualTo(req.getClassId());
-		cri.andStartTimeLessThanOrEqualTo(req.getStartTime());
-		cri.andEndTimeGreaterThanOrEqualTo(req.getStartTime());
+		cri.andStartTimeGreaterThanOrEqualTo(req.getStartTime());
+		cri.andStartTimeLessThanOrEqualTo(req.getEndTime());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri.andStudentNameEqualTo(req.getStudentName());
 		
 		StudentLeaveExample.Criteria cri2 = example.createCriteria();
 		cri2.andClassIdEqualTo(req.getClassId());
+		cri2.andEndTimeGreaterThanOrEqualTo(req.getStartTime());
 		cri2.andStartTimeLessThanOrEqualTo(req.getEndTime());
-		cri2.andEndTimeGreaterThanOrEqualTo(req.getEndTime());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri2.andStudentNameEqualTo(req.getStudentName());
 		example.or(cri2);
 		
+		StudentLeaveExample.Criteria cri3 = example.createCriteria();
+		cri3.andClassIdEqualTo(req.getClassId());
+		cri3.andStartTimeLessThanOrEqualTo(req.getStartTime());
+		cri3.andEndTimeGreaterThanOrEqualTo(req.getEndTime());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri3.andStudentNameEqualTo(req.getStudentName());
+		example.or(cri3);
 		
 		example.setOrderByClause("create_time desc");
+		
+		int rows = studentLeaveMapper.countByExample(example);
+		
+		if(req.getPageDto() == null){
+			req.setPageDto(new PageDto());
+			req.getPageDto().setPageNum(1);
+			req.getPageDto().setPageSize(100);
+		}
+		req.getPageDto().setCount(rows);
+		example.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+		example.setLimitEnd(req.getPageDto().getPageSize());
+		
 		return studentLeaveMapper.selectByExample(example);
 	}
 }

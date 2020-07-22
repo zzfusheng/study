@@ -1,6 +1,7 @@
 package com.bjy.study.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ import com.bjy.study.model.School;
 import com.bjy.study.model.User;
 import com.bjy.study.model.UserClasses;
 import com.bjy.study.model.UserRole;
+import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.GradeService;
 import com.bjy.study.service.MenuService;
@@ -43,6 +45,7 @@ import com.bjy.study.service.SchoolService;
 import com.bjy.study.service.UserClassesService;
 import com.bjy.study.service.UserRoleService;
 import com.bjy.study.service.UserService;
+import com.bjy.study.service.WeixinOpenidService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.ImgValidateCodeUtil;
@@ -81,7 +84,8 @@ public class UserController {
 	@Autowired
 	private SchoolService schoolService;
 	
-	
+	@Autowired
+	private WeixinOpenidService weixinOpenidService;
 	
 	@Autowired
 	private RedisUtil redisUtil;
@@ -267,6 +271,17 @@ public class UserController {
 			cname.setPath("/");
 			response.addCookie(cname);
 			redisUtil.remove("LOGIN_CODE_"+loginMsg.getPhone());
+			
+			if(!StringUtils.isEmpty(loginMsg.getOpenId())){
+				//绑定openId和用户
+				WeixinOpenid wo = new WeixinOpenid();
+				wo.setAccount(loginMsg.getPhone());
+				wo.setCreateTime(new Date());
+				wo.setType(2);
+				wo.setOpenId(loginMsg.getOpenId());
+				weixinOpenidService.add(wo);
+			}
+			
 			return ApiResultUtils.SUCCESS(loginUser,null);
 		} catch (Exception e) {
 			e.printStackTrace();

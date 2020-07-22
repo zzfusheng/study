@@ -450,4 +450,16 @@ public class MessageStudent {
     public void setSendTime(Date sendTime) {
         this.sendTime = sendTime;
     }
+    
+    private String photo;
+
+	public String getPhoto() {
+		return photo;
+	}
+
+	public void setPhoto(String photo) {
+		this.photo = photo;
+	}
+    
+    
 }
