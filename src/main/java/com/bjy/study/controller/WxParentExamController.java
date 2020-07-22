@@ -1,11 +1,13 @@
 package com.bjy.study.controller;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.ClassScheduleReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.dto.req.ExamMoblieListReq;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 import com.bjy.study.service.BehaviorInfoService;
+import com.bjy.study.service.ClassScheduleService;
 import com.bjy.study.service.ExamService;
 import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.util.ApiResultUtils;
@@ -31,6 +33,8 @@ public class WxParentExamController {
     private BehaviorInfoService behaviorInfoService;
 
 
+    @Autowired
+    ClassScheduleService classScheduleService;
 
 
     /**
@@ -118,5 +122,18 @@ public class WxParentExamController {
     }
 
 
+
+
+    @ResponseBody
+    @RequestMapping("classSchedule.json")
+    public ApiResult classSchedule()
+    {
+        try {
+            return classScheduleService.classScheduleDetail();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
 
 }
