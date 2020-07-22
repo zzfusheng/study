@@ -15,7 +15,6 @@ import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -32,10 +31,12 @@ import com.bjy.study.dto.camera.KeepaliveRequest;
 import com.bjy.study.dto.camera.PersonListRequest;
 import com.bjy.study.dto.camera.PersonListRsp;
 import com.bjy.study.dto.camera.RegisterRequest;
+import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.StudentInfo;
+import com.bjy.study.service.AttendanceStandardsService;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.DeviceService;
 import com.bjy.study.service.StudentInfoService;
@@ -64,6 +65,9 @@ public class CameraController {
 	private  CheckStudentService checkStudentService;
 	
 	private static final SimpleDateFormat sdfYYYYMMDD = new SimpleDateFormat("yyyyMMdd");
+	
+	@Autowired
+	 private AttendanceStandardsService attendanceStandardsService;
 	
 	@Autowired
 	private RedisUtil redisUtil;
@@ -237,6 +241,11 @@ public class CameraController {
 			String url = checkStudentService.uploadImg(picByte);
 			
 			
+			Long gradeId = Long.parseLong(personExtension.getString("PersonData3"));
+			AttendanceStandards standards = new AttendanceStandards();
+			standards.setGradeId(gradeId);
+			AttendanceStandards attStandards = attendanceStandardsService.detail(standards);
+			
 			CheckStudent checkStudent = new CheckStudent();
 			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
 			checkStudent.setCheckEnd(compareObj.getDate("CompareTime"));
@@ -247,7 +256,7 @@ public class CameraController {
 			checkStudent.setStudentName(personInfo.getString("PersonName"));
 			checkStudent.setCheckStartPhoto(url);
 			
-			checkStudentService.addCheck(checkStudent);
+			checkStudentService.addCheck(checkStudent,attStandards);
 			
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 

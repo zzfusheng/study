@@ -22,8 +22,8 @@ public class AttendanceStandardsController {
 	
 	 @RequestMapping("/add")
 	 public ApiResult add(@RequestBody AttendanceStandards req){
-		 if(req == null || req.getGradeId() == null || StringUtils.isEmpty(req.getBeginTime()) || 
-				 StringUtils.isEmpty(req.getEndTime())){
+		 if(req == null || req.getGradeId() == null || req.getBeginTime()!= null || 
+				 req.getEndTime() != null){
 			 return ApiResultUtils.ERROR(-1, "参数不全，添加失败！", null);
 		 }
 		 attendanceStandardsService.add(req);
@@ -32,8 +32,8 @@ public class AttendanceStandardsController {
 	 
 	 @RequestMapping("/update")
 	 public ApiResult update(@RequestBody AttendanceStandards req){
-		 if(req == null || req.getGradeId() == null || StringUtils.isEmpty(req.getBeginTime()) || 
-				 StringUtils.isEmpty(req.getEndTime()) || req.getId() == null){
+		 if(req == null || req.getGradeId() == null || req.getBeginTime()!= null || 
+				 req.getEndTime() != null || req.getId() == null){
 			 return ApiResultUtils.ERROR(-1, "参数不全，修改失败！", null);
 		 }
 		 attendanceStandardsService.update(req);
