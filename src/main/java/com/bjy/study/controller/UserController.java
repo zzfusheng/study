@@ -234,7 +234,7 @@ public class UserController {
 	@PostMapping("/loginMessage")
 	public ApiResult messageLogin(@RequestBody MessageLogin loginMsg,HttpServletRequest request, HttpServletResponse response){
 		try {
-			loginMsg.validateLogin();
+//			loginMsg.validateLogin();
 			HttpSession session = request.getSession();
 			if(loginMsg.getIsWx() != 1){
 				//获取校验码
