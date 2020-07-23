@@ -8,13 +8,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.dto.req.CheckStudentListReq;
 import com.bjy.study.dto.rsp.CheckStudentListRsp;
+import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.StudentLeave;
 
 public interface CheckStudentService {
 
-	void addCheck(CheckStudent checkStudent);
+	void addCheck(CheckStudent checkStudent, AttendanceStandards attStandards);
 
 	void insertPhoto(Long id, MultipartFile uploadFile) throws Exception;
 

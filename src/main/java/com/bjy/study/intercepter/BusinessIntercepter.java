@@ -38,12 +38,15 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
         throws Exception {
 		
 		String isWx = request.getHeader("isWX");
-		String teacher_wx = request.getHeader("login_wx");
+		String teacher_wx = request.getHeader("loginWx");
+		log.info("isWx:"+isWx);
+		log.info("teacher_wx:"+teacher_wx);
 		if("wxgzh".equals(isWx)){
 			LoginUtils.setParentCurrentUser(null);
 			//登录信息放入缓存并设置session
 			HttpSession session = request.getSession();
 			Object obj = session.getAttribute(Conf.REDIS_WX_LOGIN_KEY);
+			System.out.println("session:"+obj);
 			if(obj == null){
 				response.setContentType("text/html;charset=utf-8");
 				returnAjaxNoWXloginResponse(response);

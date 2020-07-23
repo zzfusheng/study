@@ -36,6 +36,7 @@ import com.bjy.study.model.Classes;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
+import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.util.LoginUtils;
@@ -63,6 +64,8 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	
 	private static final SimpleDateFormat formater = new SimpleDateFormat("yyyyMMdd");
 	
+	private static final SimpleDateFormat fmtHHmm = new SimpleDateFormat("HHmm");
+	
 	@Autowired
 	private CheckStudentMapper checkStudentMapper;
 	
@@ -79,7 +82,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	private ClassesService classesService;
 
 	@Override
-	public void addCheck(CheckStudent checkStudent) {
+	public void addCheck(CheckStudent checkStudent,AttendanceStandards attStandards) {
 		try {
 			CheckStudentExample example = new CheckStudentExample();
 			CheckStudentExample.Criteria cri = example.createCriteria();
@@ -88,7 +91,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			List<CheckStudent> cs = checkStudentMapper.selectByExample(example);
 			if(cs == null || cs.size() <1){//新增
 				checkStudent.setCheckEnd(null);
-				String startTime = formater.format(new Date())+"080000000";
+				String startTime = formater.format(new Date())+(attStandards == null? "080000000" : (fmtHHmm.format(attStandards.getBeginTime())+"00000"));
 				if(checkStudent.getCheckStart().before(fmt.parse(startTime))){
 					checkStudent.setConditionStart(1);//正常
 				}else{
@@ -100,7 +103,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 				record.setId(cs.get(0).getId());
 				record.setCheckEnd(checkStudent.getCheckEnd());
 				record.setCheckEndPhoto(checkStudent.getCheckStartPhoto());
-				String startTime = formater.format(new Date())+"170000000";
+				String startTime =formater.format(new Date())+(attStandards == null? "170000000" : (fmtHHmm.format(attStandards.getEndTime())+"00000"));
 				if(record.getCheckEnd().before(fmt.parse(startTime))){
 					record.setConditionEnd(2);//早退
 				}else{

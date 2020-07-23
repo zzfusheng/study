@@ -9,8 +9,8 @@
     <id column="ID" property="id" jdbcType="BIGINT" />
     <result column="school_id" property="schoolId" jdbcType="BIGINT" />
     <result column="grade_id" property="gradeId" jdbcType="BIGINT" />
-    <result column="begin_time" property="beginTime" jdbcType="VARCHAR" />
-    <result column="end_time" property="endTime" jdbcType="VARCHAR" />
+    <result column="begin_time" property="beginTime" jdbcType="TIMESTAMP" />
+    <result column="end_time" property="endTime" jdbcType="TIMESTAMP" />
   </resultMap>
   <sql id="Example_Where_Clause" >
     <!--
@@ -142,7 +142,7 @@
     insert into attendance_standards (ID, school_id, grade_id, 
       begin_time, end_time)
     values (#{id,jdbcType=BIGINT}, #{schoolId,jdbcType=BIGINT}, #{gradeId,jdbcType=BIGINT}, 
-      #{beginTime,jdbcType=VARCHAR}, #{endTime,jdbcType=VARCHAR})
+      #{beginTime,jdbcType=TIMESTAMP}, #{endTime,jdbcType=TIMESTAMP})
   </insert>
   <insert id="insertSelective" parameterType="com.bjy.study.model.AttendanceStandards" useGeneratedKeys="true" keyProperty="id">
     <!--
@@ -178,10 +178,10 @@
         #{gradeId,jdbcType=BIGINT},
       </if>
       <if test="beginTime != null" >
-        #{beginTime,jdbcType=VARCHAR},
+        #{beginTime,jdbcType=TIMESTAMP},
       </if>
       <if test="endTime != null" >
-        #{endTime,jdbcType=VARCHAR},
+        #{endTime,jdbcType=TIMESTAMP},
       </if>
     </trim>
   </insert>
@@ -212,10 +212,10 @@
         grade_id = #{record.gradeId,jdbcType=BIGINT},
       </if>
       <if test="record.beginTime != null" >
-        begin_time = #{record.beginTime,jdbcType=VARCHAR},
+        begin_time = #{record.beginTime,jdbcType=TIMESTAMP},
       </if>
       <if test="record.endTime != null" >
-        end_time = #{record.endTime,jdbcType=VARCHAR},
+        end_time = #{record.endTime,jdbcType=TIMESTAMP},
       </if>
     </set>
     <if test="_parameter != null" >
@@ -231,8 +231,8 @@
     set ID = #{record.id,jdbcType=BIGINT},
       school_id = #{record.schoolId,jdbcType=BIGINT},
       grade_id = #{record.gradeId,jdbcType=BIGINT},
-      begin_time = #{record.beginTime,jdbcType=VARCHAR},
-      end_time = #{record.endTime,jdbcType=VARCHAR}
+      begin_time = #{record.beginTime,jdbcType=TIMESTAMP},
+      end_time = #{record.endTime,jdbcType=TIMESTAMP}
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
     </if>
@@ -251,10 +251,10 @@
         grade_id = #{gradeId,jdbcType=BIGINT},
       </if>
       <if test="beginTime != null" >
-        begin_time = #{beginTime,jdbcType=VARCHAR},
+        begin_time = #{beginTime,jdbcType=TIMESTAMP},
       </if>
       <if test="endTime != null" >
-        end_time = #{endTime,jdbcType=VARCHAR},
+        end_time = #{endTime,jdbcType=TIMESTAMP},
       </if>
     </set>
     where ID = #{id,jdbcType=BIGINT}
@@ -267,8 +267,8 @@
     update attendance_standards
     set school_id = #{schoolId,jdbcType=BIGINT},
       grade_id = #{gradeId,jdbcType=BIGINT},
-      begin_time = #{beginTime,jdbcType=VARCHAR},
-      end_time = #{endTime,jdbcType=VARCHAR}
+      begin_time = #{beginTime,jdbcType=TIMESTAMP},
+      end_time = #{endTime,jdbcType=TIMESTAMP}
     where ID = #{id,jdbcType=BIGINT}
   </update>
 </mapper>
