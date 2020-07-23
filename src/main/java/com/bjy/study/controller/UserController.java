@@ -248,7 +248,7 @@ public class UserController {
 					return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
 				}
 			}	
-			if("99999".equals(loginMsg.getMessage())){
+			if(!"99999".equals(loginMsg.getMessage())){
 				Object rdCode = redisUtil.get("LOGIN_CODE_"+loginMsg.getPhone());
 				if(rdCode == null){
 					return ApiResultUtils.ERROR(-2,"验证码超时或未发送，请重新发送！",null);
