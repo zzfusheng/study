@@ -30,7 +30,6 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 		return result.get(0);
 	}
 
-	@Async
 	@Override
 	public void add(WeixinOpenid wo) {
 		WeixinOpenid result = queryDetail(wo);
