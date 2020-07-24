@@ -11,6 +11,8 @@ import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.model.WeixinOpenidExample;
 import com.bjy.study.service.WeixinOpenidService;
 
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @Service
 public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 
@@ -33,8 +35,10 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 	public void add(WeixinOpenid wo) {
 		WeixinOpenid result = queryDetail(wo);
 		if(result == null){
+			log.info("add openId:" + wo.getAccount()+"   "+wo.getOpenId());
 			weixinOpenidMapper.insert(wo);
 		}else{
+			log.info("add openId:" + wo.getAccount()+"   "+wo.getOpenId());
 			result.setAccount(wo.getAccount());
 			weixinOpenidMapper.updateByPrimaryKeySelective(result);
 		}
