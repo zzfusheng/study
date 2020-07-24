@@ -229,6 +229,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 		if(CollectionUtils.isEmpty(dataList)){
 			return ApiResultUtils.SUCCESS();
 		}
+		List<BehaviorInfoResp> respList = new ArrayList<>();
 		for(BehaviorInfo info:dataList){
 			BehaviorInfoResp resp = new BehaviorInfoResp();
 			resp.setStudentId(info.getStudentId());
@@ -265,9 +266,10 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 				resp.setPic(studentInfo.getPic());
 			}
 			resp.setSchoolId(info.getSchoolId());
+			respList.add(resp);
 		}
 
-		return ApiResultUtils.SUCCESS(dataList, req.getPageDto());
+		return ApiResultUtils.SUCCESS(respList, req.getPageDto());
 	}
 
 
