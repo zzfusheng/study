@@ -371,7 +371,8 @@ public class CameraController {
 							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
 							+	"\"PersonExtension\":{"
 							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
-							+	"\"PersonData2\":\""+req.getClassId()+"\""
+							+	"\"PersonData2\":\""+req.getClassId()+"\","
+							+	"\"PersonData3\":\""+req.getGradeId()+"\""
 							+	"}"
 							+	"}}}";
 				String result = HttpClientUtil.postJson(url, data);
@@ -456,7 +457,8 @@ public class CameraController {
 							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
 							+	"\"PersonExtension\":{"
 							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
-							+	"\"PersonData2\":\""+req.getClassId()+"\""
+							+	"\"PersonData2\":\""+req.getClassId()+"\","
+							+	"\"PersonData3\":\""+req.getGradeId()+"\""
 							+	"}"
 							+	"},\"Result\":-1}}";
 				String result = HttpClientUtil.postJson(url, data);
