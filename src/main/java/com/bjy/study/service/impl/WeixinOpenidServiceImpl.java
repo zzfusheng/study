@@ -32,14 +32,22 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 
 	@Override
 	public void add(WeixinOpenid wo) {
-		WeixinOpenid result = queryDetail(wo);
-		if(result == null){
+		WeixinOpenidExample example = new WeixinOpenidExample();
+		WeixinOpenidExample.Criteria cri = example.createCriteria();
+		cri.andAccountEqualTo(wo.getAccount());
+		cri.andTypeEqualTo(wo.getType());// 1 家长 2 老师
+		List<WeixinOpenid> result = weixinOpenidMapper.selectByExample(example);
+		if(result == null || result.size() <1){
 			log.info("add openId:" + wo.getAccount()+"   "+wo.getOpenId());
 			weixinOpenidMapper.insert(wo);
 		}else{
 			log.info("update openId:" + wo.getAccount()+"   "+wo.getOpenId());
-			result.setAccount(wo.getAccount());
-			weixinOpenidMapper.updateByPrimaryKeySelective(result);
+			if(result.get(0).getOpenId().equals(wo.getOpenId())){
+				return;
+			}
+			WeixinOpenid temp = result.get(0);
+			temp.setOpenId(wo.getOpenId());
+			weixinOpenidMapper.updateByPrimaryKeySelective(temp);
 		}
 	}
 }
