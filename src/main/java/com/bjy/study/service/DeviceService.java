@@ -30,7 +30,7 @@ public interface DeviceService {
 	 */
 	void update(Device device);
 
-	List<Device> list();
+	List<Device> list(Long schoolId);
 	
 	
 }

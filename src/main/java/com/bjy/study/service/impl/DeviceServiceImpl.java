@@ -44,10 +44,11 @@ public class DeviceServiceImpl implements DeviceService{
 	}
 
 	@Override
-	public List<Device> list() {
+	public List<Device> list(Long schoolId) {
 		DeviceExample example = new DeviceExample();
 		DeviceExample.Criteria cri = example.createCriteria();
 		cri.andIsUsingEqualTo(1);//再用
+		cri.andSchoolIdEqualTo(schoolId);
 		return deviceMapper.selectByExample(example);
 	}
 	

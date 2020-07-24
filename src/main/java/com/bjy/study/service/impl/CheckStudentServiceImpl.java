@@ -37,6 +37,7 @@ import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
 import com.bjy.study.model.AttendanceStandards;
+import com.bjy.study.service.AttendanceStandardsService;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.util.LoginUtils;
@@ -80,10 +81,27 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	
 	@Autowired
 	private ClassesService classesService;
+	
+	@Autowired
+	 private AttendanceStandardsService attendanceStandardsService;
+	
 
 	@Override
-	public void addCheck(CheckStudent checkStudent,AttendanceStandards attStandards) {
+	public void addCheck(CheckStudent checkStudent) {
 		try {
+			//获取考勤学生年级信息
+			StudentInfoExample stuExample = new StudentInfoExample();
+			StudentInfoExample.Criteria stuCri = stuExample.createCriteria();
+			stuCri.andIdEqualTo(checkStudent.getStudentId());
+			List<StudentInfo> stuInfos = studentInfoMapper.selectByExample(stuExample);
+			if(stuInfos == null || stuInfos.size() <1) return;
+			
+			//获取年级考勤规则
+			AttendanceStandards attReq = new AttendanceStandards();
+			attReq.setSchoolId(checkStudent.getSchoolId());
+			attReq.setGradeId(stuInfos.get(0).getGradeId());
+			AttendanceStandards attStandards = attendanceStandardsService.detail(attReq);
+			
 			CheckStudentExample example = new CheckStudentExample();
 			CheckStudentExample.Criteria cri = example.createCriteria();
 			cri.andCheckDateEqualTo(checkStudent.getCheckDate());
@@ -103,11 +121,13 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 				record.setId(cs.get(0).getId());
 				record.setCheckEnd(checkStudent.getCheckEnd());
 				record.setCheckEndPhoto(checkStudent.getCheckStartPhoto());
-				String startTime =formater.format(new Date())+(attStandards == null? "170000000" : (fmtHHmm.format(attStandards.getEndTime())+"00000"));
-				if(record.getCheckEnd().before(fmt.parse(startTime))){
-					record.setConditionEnd(2);//早退
-				}else{
-					record.setConditionEnd(1);//正常出校
+				if(cs.get(0).getConditionEnd() == null || cs.get(0).getConditionEnd().intValue() ==0){
+					String startTime =formater.format(new Date())+(attStandards == null? "170000000" : (fmtHHmm.format(attStandards.getEndTime())+"00000"));
+					if(record.getCheckEnd().before(fmt.parse(startTime))){
+						record.setConditionEnd(2);//早退
+					}else{
+						record.setConditionEnd(1);//正常出校
+					}
 				}
 				checkStudentMapper.updateByPrimaryKeySelective(record);
 			}

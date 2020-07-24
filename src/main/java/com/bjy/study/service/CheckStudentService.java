@@ -15,7 +15,7 @@ import com.bjy.study.model.StudentLeave;
 
 public interface CheckStudentService {
 
-	void addCheck(CheckStudent checkStudent, AttendanceStandards attStandards);
+	void addCheck(CheckStudent checkStudent);
 
 	void insertPhoto(Long id, MultipartFile uploadFile) throws Exception;
 

@@ -42,6 +42,7 @@ import com.bjy.study.service.DeviceService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.HttpClientUtil;
+import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
 import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
 
@@ -66,8 +67,6 @@ public class CameraController {
 	
 	private static final SimpleDateFormat sdfYYYYMMDD = new SimpleDateFormat("yyyyMMdd");
 	
-	@Autowired
-	 private AttendanceStandardsService attendanceStandardsService;
 	
 	@Autowired
 	private RedisUtil redisUtil;
@@ -241,11 +240,6 @@ public class CameraController {
 			String url = checkStudentService.uploadImg(picByte);
 			
 			
-			Long gradeId = Long.parseLong(personExtension.getString("PersonData3"));
-			AttendanceStandards standards = new AttendanceStandards();
-			standards.setGradeId(gradeId);
-			AttendanceStandards attStandards = attendanceStandardsService.detail(standards);
-			
 			CheckStudent checkStudent = new CheckStudent();
 			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
 			checkStudent.setCheckEnd(compareObj.getDate("CompareTime"));
@@ -256,7 +250,7 @@ public class CameraController {
 			checkStudent.setStudentName(personInfo.getString("PersonName"));
 			checkStudent.setCheckStartPhoto(url);
 			
-			checkStudentService.addCheck(checkStudent,attStandards);
+			checkStudentService.addCheck(checkStudent);
 			
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
@@ -275,7 +269,7 @@ public class CameraController {
 	@RequestMapping("/personList")
 	public ApiResult personList(@RequestBody PersonListRequest request){
 		try {
-			List<Device> deviceList = deviceService.list();
+			List<Device> deviceList = deviceService.list(LoginUtils.getCurrentUser().getSchoolId());
 			String url = "http://"+deviceList.get(0).getDeviceIp()+":8011/Request";
 			String data = "{\"Name\" : \"personListRequest\","
 					+ "\"Data\" :{\"Action\" : \"getPersonList\","
@@ -348,7 +342,7 @@ public class CameraController {
 			}else{
 				req = (StudentInfo) tempDto.getData();
 			}
-			List<Device> deviceList = deviceService.list();
+			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
@@ -371,8 +365,7 @@ public class CameraController {
 							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
 							+	"\"PersonExtension\":{"
 							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
-							+	"\"PersonData2\":\""+req.getClassId()+"\","
-							+	"\"PersonData3\":\""+req.getGradeId()+"\"" 
+							+	"\"PersonData2\":\""+req.getClassId()+"\"" 
 							+	"}"
 							+	"}}}";
 				String result = HttpClientUtil.postJson(url, data);
@@ -399,19 +392,19 @@ public class CameraController {
 	 */
 	@RequestMapping("/addPersonList")
 	public ApiResult addPersonList(@RequestParam("files") MultipartFile[] files, HttpServletRequest request){
-		String type = request.getParameter("type");
-
-		//组装报文
-		for (MultipartFile file : files) {    //循环保存文件
-      	  //获取文件名
-          String fileName = file.getOriginalFilename().substring(0,file.getOriginalFilename().lastIndexOf("."));
-          System.out.println(fileName);
-		}
-		
-		List<Device> deviceList = deviceService.list();
-		for(Device device : deviceList){
-			String url = "http://"+device.getDeviceIp()+":8011/Request";
-		}
+//		String type = request.getParameter("type");
+//
+//		//组装报文
+//		for (MultipartFile file : files) {    //循环保存文件
+//      	  //获取文件名
+//          String fileName = file.getOriginalFilename().substring(0,file.getOriginalFilename().lastIndexOf("."));
+//          System.out.println(fileName);
+//		}
+//		
+//		List<Device> deviceList = deviceService.list();
+//		for(Device device : deviceList){
+//			String url = "http://"+device.getDeviceIp()+":8011/Request";
+//		}
 		return null;
 	}
 	
@@ -435,7 +428,7 @@ public class CameraController {
 			}else{
 				req = (StudentInfo) tempDto.getData();
 			}
-			List<Device> deviceList = deviceService.list();
+			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
@@ -457,8 +450,7 @@ public class CameraController {
 							+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
 							+	"\"PersonExtension\":{"
 							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
-							+	"\"PersonData2\":\""+req.getClassId()+"\","
-							+	"\"PersonData3\":\""+req.getGradeId()+"\""
+							+	"\"PersonData2\":\""+req.getClassId()+"\""
 							+	"}"
 							+	"},\"Result\":-1}}";
 				String result = HttpClientUtil.postJson(url, data);
@@ -486,7 +478,16 @@ public class CameraController {
 	@RequestMapping("/deletePerson")
 	public ApiResult deletePerson(@RequestBody AddPerson person){
 		try {
-			List<Device> deviceList = deviceService.list();
+			//查询学生信息
+			StudentInfo req = new StudentInfo();
+			req.setId(person.getStudentId());
+			ApiResult tempDto = studentInfoService.getDetail(req, null);
+			if(tempDto.getData() == null){
+				return ApiResultUtils.ERROR(-1, "学生信息不存在", null);
+			}else{
+				req = (StudentInfo) tempDto.getData();
+			}
+			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 			  String data = "{"
