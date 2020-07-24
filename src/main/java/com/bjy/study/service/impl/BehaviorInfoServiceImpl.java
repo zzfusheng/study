@@ -16,6 +16,7 @@ import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.StudentInfoDto;
+import com.bjy.study.dto.rsp.BehaviorInfoResp;
 import com.bjy.study.dto.rsp.MobileBehaviorInfoDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.BehaviorInfoService;
@@ -229,12 +230,41 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			return ApiResultUtils.SUCCESS();
 		}
 		for(BehaviorInfo info:dataList){
+			BehaviorInfoResp resp = new BehaviorInfoResp();
+			resp.setStudentId(info.getStudentId());
+			resp.setStudentName(info.getStudentName());
+			resp.setStudentNo(info.getStudentNo());
+			resp.setStudentPinyin(info.getStudentPinyin());
+			resp.setClassId(info.getClassId());
 			Classes classes = classesMapper.selectByPrimaryKey(info.getClassId());
 			if(null!=classes){
-				info.setClassName(classes.getClassName());
+				resp.setClassName(classes.getClassName());
 			}else {
-				info.setClassName("未知班级");
+				resp.setClassName("未知班级");
 			}
+			resp.setGradeId(info.getGradeId());
+			resp.setGradeName(info.getGradeName());
+			resp.setTypeId(info.getTypeId());
+			resp.setTypeName(info.getTypeName());
+			resp.setSex(info.getSex());
+			resp.setDetailId(info.getDetailId());
+			resp.setDetailName(info.getDetailName());
+			resp.setId(info.getId());
+			resp.setDirection(info.getDirection());
+			resp.setTeacherComment(info.getTeacherComment());
+			resp.setSex(info.getSex());
+			resp.setIsSend(info.getIsSend());
+			resp.setIsDelete(info.getIsDelete());
+			resp.setUpdateBy(info.getUpdateBy());
+			resp.setUpdateDate(info.getUpdateDate());
+			resp.setCreationBy(info.getCreationBy());
+			resp.setCreationDate(info.getCreationDate());
+			resp.setBehaviorTime(info.getBehaviorTime());
+			StudentInfo studentInfo= studentInfoMapper.selectByPrimaryKey(info.getStudentId());
+			if(null!=studentInfo){
+				resp.setPic(studentInfo.getPic());
+			}
+			resp.setSchoolId(info.getSchoolId());
 		}
 
 		return ApiResultUtils.SUCCESS(dataList, req.getPageDto());
