@@ -38,7 +38,7 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 			log.info("add openId:" + wo.getAccount()+"   "+wo.getOpenId());
 			weixinOpenidMapper.insert(wo);
 		}else{
-			log.info("add openId:" + wo.getAccount()+"   "+wo.getOpenId());
+			log.info("update openId:" + wo.getAccount()+"   "+wo.getOpenId());
 			result.setAccount(wo.getAccount());
 			weixinOpenidMapper.updateByPrimaryKeySelective(result);
 		}

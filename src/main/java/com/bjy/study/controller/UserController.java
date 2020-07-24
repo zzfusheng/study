@@ -52,7 +52,9 @@ import com.bjy.study.util.ImgValidateCodeUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
 
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -274,6 +276,7 @@ public class UserController {
 			response.addCookie(cname);
 			redisUtil.remove("LOGIN_CODE_"+loginMsg.getPhone());
 			
+			log.info("user login openId:" + loginMsg.getOpenId());
 			if(!StringUtils.isEmpty(loginMsg.getOpenId())){
 				//绑定openId和用户
 				WeixinOpenid wo = new WeixinOpenid();
