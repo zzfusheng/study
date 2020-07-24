@@ -31,11 +31,14 @@ import com.bjy.study.service.MessageStudentService;
 import com.bjy.study.service.ParentService;
 import com.bjy.study.service.TeacherAcademicService;
 import com.bjy.study.service.WeixinOpenidService;
+import com.bjy.study.service.impl.CheckStudentServiceImpl;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.CryptoUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
 
+import lombok.extern.slf4j.Slf4j;
+@Slf4j
 @RestController
 @RequestMapping("/wx/parent")
 public class ParentController {
@@ -124,6 +127,7 @@ public class ParentController {
 			response.addCookie(cname);
 			redisUtil.remove("PARENT_LOGIN_CODE_"+req.getAccount());
 			
+			log.info("openId:"+req.getOpenId());
 			if(StringUtils.isNotEmpty(req.getOpenId())){
 				//绑定openId和用户
 				WeixinOpenid wo = new WeixinOpenid();

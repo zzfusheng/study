@@ -1,6 +1,7 @@
 package com.bjy.study.util;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.ClientProtocolException;
@@ -10,6 +11,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.stereotype.Service;
 
 import com.alibaba.fastjson.JSONObject;
+import com.bjy.study.dto.WxMessageDto;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -78,5 +80,20 @@ public class WxBusinessUtils {
 			e.printStackTrace();
 			return null;
 		}
+    }
+    
+    
+    public boolean push(List<WxMessageDto> messageDtoList) {
+        try {
+            for (WxMessageDto dto : messageDtoList) {
+                String url = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + getAccessToken();
+                String paramStr = JSONObject.toJSON(dto).toString();
+                String result = HttpClientUtil.postJson(url, paramStr);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+        return true;
     }
 }
