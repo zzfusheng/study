@@ -372,7 +372,7 @@ public class CameraController {
 							+	"\"PersonExtension\":{"
 							+	"\"PersonData1\":\""+req.getSchoolId()+"\","
 							+	"\"PersonData2\":\""+req.getClassId()+"\","
-							+	"\"PersonData3\":\""+req.getGradeId()+"\""
+							+	"\"PersonData3\":\""+req.getGradeId()+"\"" 
 							+	"}"
 							+	"}}}";
 				String result = HttpClientUtil.postJson(url, data);
