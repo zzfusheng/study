@@ -98,30 +98,15 @@ public class CameraController {
 			req.setHttpVersion(jsonObject.getJSONObject("Data").getString("HTTPVersion"));
 			
 			Device device = deviceService.queryDetail(req.getDeviceId());
-			if(device == null){//add
-				device = new Device();
-				device.setName(req.getName());
-				device.setTimestamp(req.getTimeStamp().toString());
-				device.setDeviceId(req.getDeviceId());
-				device.setDeviceUuid(req.getDeviceUUID());
-				device.setDeviceType(req.getDeviceType());
-				device.setDeviceMac(req.getDeviceMac());
-				device.setDeviceIp(req.getDeviceIp());
-				device.setWebVersion(req.getWebVersion());
-				device.setCoreVersion(req.getCoreVersion());
-				device.setVersionDate(req.getVersionDate());
-				device.setChannelNum(req.getChannelNum());
-				device.setHttpDate(req.getHttpDate());
-				device.setHttpVersion(req.getHttpVersion());
-				deviceService.add(device);
+			if(device == null){
+				return null;
 			}else{//update
-				device.setName(req.getName());
 				device.setTimestamp(req.getTimeStamp().toString());
 				device.setDeviceId(req.getDeviceId());
 				device.setDeviceUuid(req.getDeviceUUID());
 				device.setDeviceType(req.getDeviceType());
 				device.setDeviceMac(req.getDeviceMac());
-				device.setDeviceIp(req.getDeviceIp());
+				device.setDeviceIp("10.0.0.6");
 				device.setWebVersion(req.getWebVersion());
 				device.setCoreVersion(req.getCoreVersion());
 				device.setVersionDate(req.getVersionDate());

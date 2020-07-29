@@ -1,0 +1,58 @@
+package com.bjy.study.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.req.DeviceAddReq;
+import com.bjy.study.dto.req.DeviceListReq;
+import com.bjy.study.dto.req.DeviceUpdateReq;
+import com.bjy.study.model.Device;
+import com.bjy.study.service.DeviceService;
+import com.bjy.study.util.ApiResultUtils;
+
+@RestController
+@RequestMapping("/device")
+public class DeviceController {
+
+	@Autowired
+	DeviceService deviceService;
+	
+	/**
+	 * 设备列表查询
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/list")
+	public ApiResult list(@RequestBody DeviceListReq req){
+		List<Device> deviceList = deviceService.queryList(req);
+		return ApiResultUtils.SUCCESS(deviceList, req.getPageDto());
+	}
+	
+	
+	/**
+	 * 设备列表查询
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/add")
+	public ApiResult add(@RequestBody DeviceAddReq req){
+		deviceService.add(req);
+		return ApiResultUtils.SUCCESS();
+	}
+	
+	/**
+	 * 设备列表查询
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/update")
+	public ApiResult update(@RequestBody DeviceUpdateReq req){
+		deviceService.update(req);
+		return ApiResultUtils.SUCCESS();
+	}
+}

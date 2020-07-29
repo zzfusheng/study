@@ -2,6 +2,9 @@ package com.bjy.study.service;
 
 import java.util.List;
 
+import com.bjy.study.dto.req.DeviceAddReq;
+import com.bjy.study.dto.req.DeviceListReq;
+import com.bjy.study.dto.req.DeviceUpdateReq;
 import com.bjy.study.model.Device;
 
 /**
@@ -31,6 +34,21 @@ public interface DeviceService {
 	void update(Device device);
 
 	List<Device> list(Long schoolId);
+
+	/**
+	 * 设备列表信息
+	 * @param req
+	 * @return
+	 */
+	List<Device> queryList(DeviceListReq req);
+
+	/**
+	 * 新增设备
+	 * @param req
+	 */
+	void add(DeviceAddReq req);
+
+	void update(DeviceUpdateReq req);
 	
 	
 }
