@@ -50,4 +50,15 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 			weixinOpenidMapper.updateByPrimaryKeySelective(temp);
 		}
 	}
+
+	@Override
+	public List<WeixinOpenid> queryByAccountList(List<String> accountList) {
+		WeixinOpenidExample example = new WeixinOpenidExample();
+		WeixinOpenidExample.Criteria cri = example.createCriteria();
+		cri.andAccountIn(accountList);
+		cri.andTypeEqualTo(1);// 1 家长 2 老师
+		List<WeixinOpenid> result = weixinOpenidMapper.selectByExample(example);
+		if(result == null || result.size() < 1) return null;
+		return result;
+	}
 }

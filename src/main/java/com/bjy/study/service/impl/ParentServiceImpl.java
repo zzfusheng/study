@@ -47,4 +47,15 @@ public class ParentServiceImpl implements ParentService {
 		return userDao.queryStudentsByAccount(account);
 	}
 
+	@Override
+	public List<Parent> queryParentByStudentId(Long studentId) {
+		ParentExample example = new ParentExample();
+		ParentExample.Criteria cri = example.createCriteria();
+		cri.andStudentIdEqualTo(studentId);
+		cri.andIsDeleteEqualTo(0);
+		List<Parent> parents = parentMapper.selectByExample(example);
+		if(parents == null || parents.size() ==0) return null;
+		return parents;
+	}
+
 }

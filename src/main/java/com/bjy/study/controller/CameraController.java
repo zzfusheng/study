@@ -347,6 +347,7 @@ public class CameraController {
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
+							+	"\"UUID\":\""+device.getDeviceUuid()+"\","
 							+	"\"Data\" :{"
 							+	"\"Action\" : \"addPerson\","
 							+	"\"PersonType\" : "+type+","

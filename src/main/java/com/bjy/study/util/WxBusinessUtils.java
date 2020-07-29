@@ -85,8 +85,9 @@ public class WxBusinessUtils {
     
     public boolean push(List<WxMessageDto> messageDtoList) {
         try {
+        	String access_token = getAccessToken();
             for (WxMessageDto dto : messageDtoList) {
-                String url = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + getAccessToken();
+                String url = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + access_token;
                 String paramStr = JSONObject.toJSON(dto).toString();
                 String result = HttpClientUtil.postJson(url, paramStr);
             }
@@ -96,4 +97,6 @@ public class WxBusinessUtils {
         }
         return true;
     }
+    
+    
 }

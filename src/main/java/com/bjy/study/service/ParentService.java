@@ -22,5 +22,10 @@ public interface ParentService {
 	 * @return
 	 */
 	List<StudentRsp> queryStudentsByParentAccount(String account);
+	
+	/**
+	 * 根据学生标识查询家长信息
+	 */
+	List<Parent> queryParentByStudentId(Long studentId);
 
 }

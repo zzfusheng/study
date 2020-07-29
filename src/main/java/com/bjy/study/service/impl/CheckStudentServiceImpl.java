@@ -28,6 +28,7 @@ import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.dto.req.CheckStudentListReq;
 import com.bjy.study.dto.rsp.CheckStudentListRsp;
+import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentExample;
 import com.bjy.study.model.CheckStudentPhoto;
@@ -36,10 +37,10 @@ import com.bjy.study.model.Classes;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
-import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.service.AttendanceStandardsService;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.ClassesService;
+import com.bjy.study.service.ModelMessageService;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.OSSPlugin;
 
@@ -85,6 +86,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Autowired
 	 private AttendanceStandardsService attendanceStandardsService;
 	
+	@Autowired
+	 private ModelMessageService  modelMessageService;
+	
 
 	@Override
 	public void addCheck(CheckStudent checkStudent) {
@@ -95,7 +99,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			stuCri.andIdEqualTo(checkStudent.getStudentId());
 			List<StudentInfo> stuInfos = studentInfoMapper.selectByExample(stuExample);
 			if(stuInfos == null || stuInfos.size() <1) return;
-			
+				
 			//获取年级考勤规则
 			AttendanceStandards attReq = new AttendanceStandards();
 			attReq.setSchoolId(checkStudent.getSchoolId());
@@ -131,6 +135,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 				}
 				checkStudentMapper.updateByPrimaryKeySelective(record);
 			}
+			modelMessageService.sendStudentCheck(checkStudent);
 		} catch (ParseException e) {
 			e.printStackTrace();
 		}
