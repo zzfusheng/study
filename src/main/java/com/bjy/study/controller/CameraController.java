@@ -444,7 +444,7 @@ public class CameraController {
 			e.printStackTrace();
 			return ApiResultUtils.ERROR(-3, "图片导入失败", null);
 		}
-		return null;
+		return ApiResultUtils.SUCCESS();
 	}
 	
 	
