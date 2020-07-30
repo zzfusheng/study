@@ -369,6 +369,8 @@ public class CameraController {
 				int code = jsonObject.getInteger("Code");
 				if(code == 1){//成功
 					checkStudentService.insertPhoto(req.getId(),uploadFile);
+				}else{
+					return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
 				}
 			}
 			return ApiResultUtils.SUCCESS();
@@ -401,48 +403,49 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(stuList.get(0).getSchoolId());
 			Map<Long,MultipartFile> successFile = new HashMap<>();
-			boolean flag = false;
 			for(Device device : deviceList){
 				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
-				String url = "http://"+device.getDeviceIp()+":8011/Request";
-				String data = "{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()
-				+"\",\"Data\" :{\"Action\" : \"addPersonList\",\"PersonType\" : 2 ,\"PersonInfoList\" :[";
-				
 				for(MultipartFile tempFile : files){
 					//获取文件名
 			        String fileName = tempFile.getOriginalFilename();
 			        String name = fileName.substring(0,fileName.lastIndexOf("."));
 			        StudentInfo tmpStu = stuMap.get(name);
 			        if(tmpStu == null) continue;
-			        successFile.put(tmpStu.getId(), tempFile);
-					data +="{"
-					+	"\"PersonCover\":1,"
-					+	"\"PersonId\" : \""+tmpStu.getId()+"\","
-					+	"\"PersonName\":\""+tmpStu.getName()+"\","
-					+	"\"Sex\": "+(tmpStu.getSex().equals("女")? 2:1)+","
-					+	"\"IDCard\":\""+tmpStu.getStudentNumber()+"\","
-					+	"\"Nation\":\""+tmpStu.getNation()+"\","
-					+	"\"Birthday\":\""+tmpStu.getBirthday()+"\","
-					+	"\"Phone\":\""+tmpStu.getTelNumber()+"\","
-					+	"\"Address\":\""+tmpStu.getAddressNow()+"\","
-					+	"\"LimitTime\": 0,"
-					+	"\"PersonPhoto\" :\""+Base64.encode(tempFile.getBytes())+"\","
-					+	"\"PersonExtension\":{"
-					+	"\"PersonData1\":\""+tmpStu.getSchoolId()+"\","
-					+	"\"PersonData2\":\""+tmpStu.getClassId()+"\"" 
-					+	"},";
-				}
-				data= data.substring(0, data.length()-1);
-				data +="]}";
-				String result = HttpClientUtil.postJson(url, data);
-				System.out.println(result);
-				JSONObject jsonObject = JSON.parseObject(result);
-				int code = jsonObject.getInteger("Code");
-				if(code == 1){//成功
-					flag= true;
+			        String url = "http://"+device.getDeviceIp()+":8011/Request";
+					String data = "{"
+								+	"\"Name\" : \"personListRequest\","
+								+	"\"UUID\":\""+device.getDeviceUuid()+"\","
+								+	"\"Data\" :{"
+								+	"\"Action\" : \"addPerson\","
+								+	"\"PersonType\" : 2,"
+								+	"\"PersonInfo\" :"
+								+	"{"
+								+	"\"PersonCover\":1,"
+								+	"\"PersonId\" : \""+tmpStu.getId()+"\","
+								+	"\"PersonName\":\""+tmpStu.getName()+"\","
+								+	"\"Sex\": "+(tmpStu.getSex().equals("女")? 2:1)+","
+								+	"\"IDCard\":\""+tmpStu.getStudentNumber()+"\","
+								+	"\"Nation\":\""+tmpStu.getNation()+"\","
+								+	"\"Birthday\":\""+tmpStu.getBirthday()+"\","
+								+	"\"Phone\":\""+tmpStu.getTelNumber()+"\","
+								+	"\"Address\":\""+tmpStu.getAddressNow()+"\","
+								+	"\"LimitTime\": 0,"
+								+	"\"PersonPhoto\" :\""+Base64.encode(tempFile.getBytes())+"\","
+								+	"\"PersonExtension\":{"
+								+	"\"PersonData1\":\""+tmpStu.getSchoolId()+"\","
+								+	"\"PersonData2\":\""+tmpStu.getClassId()+"\"" 
+								+	"}"
+								+	"}}}";
+					String result = HttpClientUtil.postJson(url, data);
+					System.out.println(result);
+					JSONObject jsonObject = JSON.parseObject(result);
+					int code = jsonObject.getInteger("Code");
+					if(code == 1){//成功
+						checkStudentService.insertPhoto(tmpStu.getId(),tempFile);
+					}
 				}
 			}
-			if(successFile.size() > 0 && flag){
+			if(successFile.size() > 0){
 				checkStudentService.insertBatchPhoto(successFile);
 			}
 		} catch (Exception e) {
