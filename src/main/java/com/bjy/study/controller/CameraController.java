@@ -463,9 +463,10 @@ public class CameraController {
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
+							+	"\"UUID\":\""+device.getDeviceUuid()+"\","
 							+	"\"Data\" :{"
 							+	"\"Action\" : \"editPerson\","
-							+	"\"PersonType\" : "+type+","
+							+	"\"PersonType\" : 2,"
 							+	"\"PersonInfo\" :"
 							+	"{"
 							+	"\"PersonId\" : \""+req.getId()+"\","
@@ -522,10 +523,11 @@ public class CameraController {
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 			  String data = "{"
 			  +	"\"Name\" : \"personListRequest\","
+			  +	"\"UUID\":\""+device.getDeviceUuid()+"\","
 				+"\"Data\" :"
 				+"{"
 				+"\"Action\" : \"deletePerson\","
-				+"\"PersonType\" : "+person.getPersonType()+","
+				+"\"PersonType\" : 2,"
 				+"\"PersonId\": \""+person.getStudentId()+"\""
 				+"}"
 				+"}";
