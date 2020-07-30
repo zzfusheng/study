@@ -254,13 +254,22 @@ public class CameraController {
 	public ApiResult personList(@RequestBody PersonListRequest request){
 		try {
 			List<Device> deviceList = deviceService.list(LoginUtils.getCurrentUser().getSchoolId());
-			String url = "http://"+deviceList.get(0).getDeviceIp()+":8011/Request";
+			Device device = new Device();
+			for(Device temp : deviceList){
+				if(StringUtils.isNotEmpty(temp.getDeviceIp())){
+					device = temp;
+					break;
+				}
+			}
+			if(StringUtils.isEmpty(device.getDeviceIp())) return ApiResultUtils.ERROR(-1, "camera is not exists", null);
+			String url = "http://"+device.getDeviceIp()+":8011/Request";
 			String data = "{\"Name\" : \"personListRequest\","
+					+	"\"UUID\":\""+device.getDeviceUuid()+"\","
 					+ "\"Data\" :{\"Action\" : \"getPersonList\","
-					+ "\"PersonType\" : %s,"
+					+ "\"PersonType\" : 2,"
 					+ "\"PageNo\":%s,"
 					+ "\"PageSize\":%s}}";
-			String result = HttpClientUtil.postJson(url, String.format(data, request.getPersonType(),request.getPageNo(),request.getPageSize()));
+			String result = HttpClientUtil.postJson(url, String.format(data, request.getPageNo(),request.getPageSize()));
 			System.out.println(result);
 			//组装请求
 			JSONObject jsonObject = JSON.parseObject(result);
