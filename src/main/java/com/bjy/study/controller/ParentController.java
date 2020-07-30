@@ -90,7 +90,7 @@ public class ParentController {
 			req.validateLogin();
 			Object rdCode = redisUtil.get("PARENT_LOGIN_CODE_"+req.getAccount());
 			if(req.getCode() != 9999){
-				if(rdCode != null){
+				if(rdCode == null){
 					return ApiResultUtils.ERROR(-1,"短信验证码超时，请重新输入。",null);
 				}
 				int code = Integer.parseInt(rdCode.toString());
