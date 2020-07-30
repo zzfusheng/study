@@ -401,11 +401,12 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(stuList.get(0).getSchoolId());
 			Map<Long,MultipartFile> successFile = new HashMap<>();
+			boolean flag = false;
 			for(Device device : deviceList){
 				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()
-				+"\",\"Data\" :{\"Action\" : \"addPerson\",\"PersonType\" : 2 ,\"PersonInfoList\" :[";
+				+"\",\"Data\" :{\"Action\" : \"addPersonList\",\"PersonType\" : 2 ,\"PersonInfoList\" :[";
 				
 				for(MultipartFile tempFile : files){
 					//获取文件名
@@ -435,8 +436,13 @@ public class CameraController {
 				data +="]}";
 				String result = HttpClientUtil.postJson(url, data);
 				System.out.println(result);
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){//成功
+					flag= true;
+				}
 			}
-			if(successFile.size() > 0){
+			if(successFile.size() > 0 && flag){
 				checkStudentService.insertBatchPhoto(successFile);
 			}
 		} catch (Exception e) {
