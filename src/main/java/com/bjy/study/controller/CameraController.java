@@ -7,6 +7,7 @@ import java.io.UnsupportedEncodingException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -31,12 +32,10 @@ import com.bjy.study.dto.camera.KeepaliveRequest;
 import com.bjy.study.dto.camera.PersonListRequest;
 import com.bjy.study.dto.camera.PersonListRsp;
 import com.bjy.study.dto.camera.RegisterRequest;
-import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.StudentInfo;
-import com.bjy.study.service.AttendanceStandardsService;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.DeviceService;
 import com.bjy.study.service.StudentInfoService;
@@ -329,6 +328,7 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
+				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
@@ -378,19 +378,63 @@ public class CameraController {
 	 */
 	@RequestMapping("/addPersonList")
 	public ApiResult addPersonList(@RequestParam("files") MultipartFile[] files, HttpServletRequest request){
-//		String type = request.getParameter("type");
-//
-//		//组装报文
-//		for (MultipartFile file : files) {    //循环保存文件
-//      	  //获取文件名
-//          String fileName = file.getOriginalFilename().substring(0,file.getOriginalFilename().lastIndexOf("."));
-//          System.out.println(fileName);
-//		}
-//		
-//		List<Device> deviceList = deviceService.list();
-//		for(Device device : deviceList){
-//			String url = "http://"+device.getDeviceIp()+":8011/Request";
-//		}
+		try {
+			String classId = request.getParameter("classId");
+			if(classId == null) return ApiResultUtils.ERROR(-1, "班级标识不能为空", null);
+			List<StudentInfo> stuList = studentInfoService.queryListByClassId(Long.parseLong(classId));
+			if(stuList == null || stuList.size() < 1) return ApiResultUtils.ERROR(-1, "班级学生信息为空", null);
+			if(files == null || files.length < 1) return ApiResultUtils.ERROR(-2, "图片信息为空", null);
+			Map<String,StudentInfo> stuMap = new HashMap<>();
+			for(StudentInfo temp : stuList){
+				if(!stuMap.containsKey(temp.getName())){
+					stuMap.put(temp.getName(), temp);
+				}
+			}
+			List<Device> deviceList = deviceService.list(stuList.get(0).getSchoolId());
+			Map<Long,MultipartFile> successFile = new HashMap<>();
+			for(Device device : deviceList){
+				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
+				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String data = "{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()
+				+"\",\"Data\" :{\"Action\" : \"addPerson\",\"PersonType\" : 2 ,\"PersonInfoList\" :[";
+				
+				for(MultipartFile tempFile : files){
+					//获取文件名
+			        String fileName = tempFile.getOriginalFilename();
+			        String name = fileName.substring(0,fileName.lastIndexOf("."));
+			        StudentInfo tmpStu = stuMap.get(name);
+			        if(tmpStu == null) continue;
+			        successFile.put(tmpStu.getId(), tempFile);
+					data +="{"
+					+	"\"PersonCover\":1,"
+					+	"\"PersonId\" : \""+tmpStu.getId()+"\","
+					+	"\"PersonName\":\""+tmpStu.getName()+"\","
+					+	"\"Sex\": "+(tmpStu.getSex().equals("女")? 2:1)+","
+					+	"\"IDCard\":\""+tmpStu.getStudentNumber()+"\","
+					+	"\"Nation\":\""+tmpStu.getNation()+"\","
+					+	"\"Birthday\":\""+tmpStu.getBirthday()+"\","
+					+	"\"Phone\":\""+tmpStu.getTelNumber()+"\","
+					+	"\"Address\":\""+tmpStu.getAddressNow()+"\","
+					+	"\"LimitTime\": 0,"
+					+	"\"PersonPhoto\" :\""+Base64.encode(tempFile.getBytes())+"\","
+					+	"\"PersonExtension\":{"
+					+	"\"PersonData1\":\""+tmpStu.getSchoolId()+"\","
+					+	"\"PersonData2\":\""+tmpStu.getClassId()+"\"" 
+					+	"},";
+				}
+				data= data.substring(0, data.length()-1);
+				data +="]}";
+				String result = HttpClientUtil.postJson(url, data);
+				System.out.println(result);
+			}
+			if(successFile.size() > 0){
+				checkStudentService.insertBatchPhoto(successFile);
+			}
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-3, "图片导入失败", null);
+		}
 		return null;
 	}
 	

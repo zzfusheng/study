@@ -2,6 +2,7 @@ package com.bjy.study.service;
 
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,5 +35,7 @@ public interface CheckStudentService {
 	void leave(StudentLeave req);
 
 	List<CheckStudentListRsp> listPc(CheckStudentListReq req);
+
+	void insertBatchPhoto(Map<Long, MultipartFile> successFile);
 
 }

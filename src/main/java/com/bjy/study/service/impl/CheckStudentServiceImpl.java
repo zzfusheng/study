@@ -1,6 +1,7 @@
 package com.bjy.study.service.impl;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -441,5 +442,47 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		}
 		
 		return rsp;
+	}
+
+	@Override
+	public void insertBatchPhoto(Map<Long, MultipartFile> successFile) {
+		CheckStudentPhotoExample example = new CheckStudentPhotoExample();
+		CheckStudentPhotoExample.Criteria cri = example.createCriteria();
+		cri.andStudentIdIn(new ArrayList<>(successFile.keySet()));
+		checkStudentPhotoMapper.deleteByExample(example);
+		
+		
+		for(Long key : successFile.keySet()){
+			MultipartFile file = successFile.get(key);
+			//获取文件名
+	        String fileName = file.getOriginalFilename();
+	        //获取文件后缀名
+	        String suffixName = fileName.substring(fileName.lastIndexOf(".")+1);
+			FileDTO input = new FileDTO();
+	        FileVO fv;
+			try {
+				input.setName(fileName);
+				input.setExt(suffixName);
+				input.setStream(file.getInputStream());
+				String scene = "CHECK_PHOTO_UPLOAD";
+				Map config = new HashMap<>();
+				config.put("endpoint", endpoint);
+				config.put("bucketName", bucketName);
+				config.put("picLocation",picLocation);
+				config.put("accessKeyId", accessKeyId);
+				config.put("accessKeySecret", accessKeySecret);
+				fv = ossPlugin.upload(input,scene,config);
+			} catch (Exception e) {
+				// TODO 自动生成的 catch 块
+				e.printStackTrace();
+				continue;
+			}
+			
+			CheckStudentPhoto record = new CheckStudentPhoto();
+			record.setPicUrl(fv.getUrl());
+			record.setStudentId(key);
+			checkStudentPhotoMapper.insert(record);
+		}
+		
 	}
 }

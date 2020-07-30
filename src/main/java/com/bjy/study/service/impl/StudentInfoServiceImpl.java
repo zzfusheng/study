@@ -1,36 +1,56 @@
 package com.bjy.study.service.impl;
 
 import java.math.BigDecimal;
-import java.text.DecimalFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.common.ApiResult;
-import com.bjy.study.common.DateUtil;
 import com.bjy.study.common.POIUtil;
-import com.bjy.study.common.StringUtil;
-import com.bjy.study.dao.*;
+import com.bjy.study.dao.CityMapper;
+import com.bjy.study.dao.ClassesMapper;
+import com.bjy.study.dao.CountyMapper;
+import com.bjy.study.dao.GradeMapper;
+import com.bjy.study.dao.ParentMapper;
+import com.bjy.study.dao.ProvinceMapper;
+import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.ChangeStudentDto;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.dto.rsp.ProcDto;
 import com.bjy.study.dto.rsp.StudentListResp;
-import com.bjy.study.model.*;
+import com.bjy.study.model.ChangeClassInfo;
+import com.bjy.study.model.City;
+import com.bjy.study.model.CityExample;
+import com.bjy.study.model.Classes;
+import com.bjy.study.model.ClassesExample;
+import com.bjy.study.model.County;
+import com.bjy.study.model.CountyExample;
+import com.bjy.study.model.Grade;
+import com.bjy.study.model.GradeExample;
+import com.bjy.study.model.Parent;
+import com.bjy.study.model.ParentExample;
+import com.bjy.study.model.Province;
+import com.bjy.study.model.ProvinceExample;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.service.ChangeClassInfoService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import org.springframework.util.CollectionUtils;
-import org.springframework.web.multipart.MultipartFile;
 import com.google.common.base.Preconditions;
 
 import lombok.extern.slf4j.Slf4j;
@@ -628,6 +648,14 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	   List<StudentInfo> list =  studentInfoMapper.selectByExample(example);
         return list;
     }
+
+	@Override
+	public List<StudentInfo> queryListByClassId(long classId) {
+		StudentInfoExample example = new StudentInfoExample();
+		StudentInfoExample.Criteria cri = example.createCriteria();
+		cri.andClassIdEqualTo(classId);
+		return studentInfoMapper.selectByExample(example);
+	}
 
 
 }

@@ -51,4 +51,5 @@ public interface StudentInfoService {
     void updatePhoto(StudentInfo req);
 
     List<StudentInfo> queryStudentByName(StudentInfoListQueryReq req);
+	List<StudentInfo> queryListByClassId(long parseLong);
 }
