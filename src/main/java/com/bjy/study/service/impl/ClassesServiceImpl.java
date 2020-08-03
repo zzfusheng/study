@@ -44,6 +44,7 @@ public class ClassesServiceImpl implements ClassesService {
 		ClassesExample exam = new ClassesExample();
 		Criteria cri = exam.createCriteria();
 		cri.andIsGraduEqualTo(0);//未毕业
+		cri.andIsDelEqualTo(0);
 		if(gradeId != null ){
 			cri.andGradeIdEqualTo(gradeId);
 		}

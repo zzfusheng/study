@@ -246,7 +246,7 @@ public class UserController {
 				}
 				String imgCode = (String) obj;
 				//验证校验码
-				if(!imgCode.equals(loginMsg.getImgCode())){
+				if(!imgCode.toUpperCase().equals(loginMsg.getImgCode().toUpperCase())){
 					return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
 				}
 			}	
@@ -308,7 +308,7 @@ public class UserController {
 		}
 		String imgCode = (String) obj;
 		//验证校验码
-		if(!imgCode.equals(req.getImgCode())){
+		if(!imgCode.toUpperCase().equals(req.getImgCode().toUpperCase())){
 			return ApiResultUtils.ERROR(-5,"校验码错误，请重新登录！",null);
 		}
 		

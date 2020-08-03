@@ -78,6 +78,7 @@ public class ClassScheduleServicImpl implements ClassScheduleService {
         req.getPageDto().setCount(count);
         classesExample.setLimitStart((req.getPageDto().getPageNum() -1) * req.getPageDto().getPageSize());
         classesExample.setLimitEnd(req.getPageDto().getPageSize());
+        classesExample.setOrderByClause(" grade_id asc");
         List<Classes> classesList =  classesMapper.selectByExample(classesExample);
         List<ClassScheduleResp> respList =new ArrayList<>();
         if(!CollectionUtils.isEmpty(classesList)){

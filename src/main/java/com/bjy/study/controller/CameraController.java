@@ -217,12 +217,20 @@ public class CameraController {
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
 			JSONObject personExtension = personInfo.getJSONObject("PersonExtension");
 			
-			//图片
-			String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
-			byte[] picByte = Base64.decode(pic);
-			//上传图片
-			String url = checkStudentService.uploadImg(picByte);
+			JSONObject device = dataObj.getJSONObject("DeviceInfo");
+			if(device == null) return null;
+			String UUID = device.getString("DeviceUUID");
 			
+			if(personExtension.getString("PersonData1") == null 
+					|| personExtension.getString("PersonData2") == null
+					|| personId == null
+					|| UUID == null)
+				return null;
+			
+			List<Device> deviceList = deviceService.list(Long.parseLong(personExtension.getString("PersonData1")));
+			
+			Map<String,Device> mapDevice = deviceList.stream().collect(Collectors.toMap( e -> e.getDeviceUuid(), e -> e));		
+			if(!mapDevice.containsKey(UUID)) return null;
 			
 			CheckStudent checkStudent = new CheckStudent();
 			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
@@ -232,7 +240,11 @@ public class CameraController {
 			checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
 			checkStudent.setStudentId(Long.parseLong(personId));
 			checkStudent.setStudentName(personInfo.getString("PersonName"));
-			checkStudent.setCheckStartPhoto(url);
+			
+			//图片
+			String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
+			byte[] picByte = Base64.decode(pic);
+
 			
 			checkStudentService.addCheck(checkStudent);
 			
