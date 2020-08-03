@@ -665,5 +665,31 @@
   </select>
 
 
+  <select id="selectMaxScore" resultType="java.lang.String">
+    SELECT
+      MAX(student_score+0)
+    FROM
+      exam_student_score
+    WHERE
+    is_delete=0
+    <if test="record.schoolId != null and record.schoolId != '' " >
+      AND school_id = #{record.schoolId}
+    </if>
+    <if test="record.examId != null and record.examId != '' " >
+      AND exam_id = #{record.examId}
+    </if>
+    <if test="record.gradeId != null and record.gradeId != '' " >
+      AND grade_id = #{record.gradeId}
+    </if>
+    <if test="record.classId != null and record.classId != '' " >
+      AND class_id = #{record.classId}
+    </if>
+    <if test="record.subjectId != null and record.subjectId != '' " >
+      AND subject_id = #{record.subjectId}
+    </if>
+
+  </select>
+
+
 
 </mapper>
