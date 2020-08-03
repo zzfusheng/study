@@ -19,6 +19,7 @@ import com.bjy.study.service.ExamStudentScoreService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
+import org.apache.commons.collections.ComparatorUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.beans.BeanUtils;
@@ -943,7 +944,13 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
                     scoreList2.add(String.valueOf(i));
                     //班级各个科目最高分
-                    scoreList4.add(classList.get(0).getStudentScore());
+                    ExamStudentScore studentScore = new ExamStudentScore();
+                    studentScore.setSubjectId(subjectId);
+                    studentScore.setClassId(score.getClassId());
+                    studentScore.setExamId(req.getExamId());
+                    studentScore.setSchoolId(req.getSchoolId());
+                   String maxScore= examStudentScoreMapper.selectMaxScore(studentScore);
+                    scoreList4.add(maxScore);
 
                     //班级各个科目平均分
                     BigDecimal sumSubject = classList.stream().map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
@@ -966,7 +973,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 int j = studentIdList.indexOf(req.getStudentId())+1;
                 scoreList2.add(String.valueOf(j));
                 //班级总分最高分
-                scoreList4.add(dtolist.get(0).getTotalScore());
+                scoreList4.add(String.valueOf(dtolist.get(0).getTotalScore()));
                 dto.setRankClassList(scoreList2);
                 dto.setHighClassList(scoreList4);
                 //班级总分平均分
@@ -986,7 +993,13 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
                     scoreList3.add(String.valueOf(k));
                     //年级各个科目最高分
-                    scoreList5.add(gradeList.get(0).getStudentScore());
+                    ExamStudentScore studentScore = new ExamStudentScore();
+                    studentScore.setSubjectId(subjectId);
+                    studentScore.setGradeId(score.getGradeId());
+                    studentScore.setExamId(req.getExamId());
+                    studentScore.setSchoolId(req.getSchoolId());
+                    String maxScore= examStudentScoreMapper.selectMaxScore(studentScore);
+                    scoreList5.add(maxScore);
 
                     //年级各个科目平均分
                     BigDecimal sumSubject = gradeList.stream().map(x -> new BigDecimal(x.getStudentScore())).reduce(BigDecimal.ZERO,BigDecimal::add);
@@ -1009,7 +1022,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 int m = studentIdGradeList.indexOf(req.getStudentId())+1;
                 scoreList3.add(String.valueOf(m));
                 //年级总分最高分
-                scoreList5.add(dtoGradelist.get(0).getTotalScore());
+                scoreList5.add(String.valueOf(dtoGradelist.get(0).getTotalScore()));
                 dto.setRankGradeList(scoreList3);
                 dto.setHighGradeList(scoreList5);
 

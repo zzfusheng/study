@@ -112,4 +112,6 @@ public interface ExamStudentScoreMapper {
                                                         @Param("pageSize") int pageSize);
 
     List<Exam> selectByExamName(@Param("record")ExamStudentScore req);
+
+    String selectMaxScore(@Param("record")ExamStudentScore studentScore);
 }
