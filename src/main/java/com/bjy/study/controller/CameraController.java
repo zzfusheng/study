@@ -244,8 +244,9 @@ public class CameraController {
 			//图片
 			String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
 			byte[] picByte = Base64.decode(pic);
-
-			
+			//上传图片
+			String url = checkStudentService.uploadImg(picByte);
+			checkStudent.setCheckStartPhoto(url);
 			checkStudentService.addCheck(checkStudent);
 			
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
