@@ -98,7 +98,7 @@ public class CameraController {
 			
 			Device device = deviceService.queryDetail(req.getDeviceId());
 			if(device == null){
-				return null;
+				return null; 
 			}else{//update
 				device.setTimestamp(req.getTimeStamp().toString());
 				device.setDeviceId(req.getDeviceId());
