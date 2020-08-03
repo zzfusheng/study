@@ -54,4 +54,14 @@ public class MobileBehaviorInfoDto implements Serializable {
 
     private String teahcerComment;
 
+    public Long getLongTime() {
+        return longTime;
+    }
+
+    public void setLongTime(Long longTime) {
+        this.longTime = longTime;
+    }
+
+    private  Long longTime;
+
 }

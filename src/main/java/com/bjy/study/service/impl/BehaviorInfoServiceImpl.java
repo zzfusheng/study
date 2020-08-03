@@ -261,6 +261,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			resp.setCreationBy(info.getCreationBy());
 			resp.setCreationDate(info.getCreationDate());
 			resp.setBehaviorTime(info.getBehaviorTime());
+			resp.setLongTime(info.getBehaviorTime().getTime());
 			StudentInfo studentInfo= studentInfoMapper.selectByPrimaryKey(info.getStudentId());
 			if(null!=studentInfo){
 				resp.setPic(studentInfo.getPic());
@@ -313,6 +314,7 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 					infoDto.setTeahcerName("无名");
 				}
 
+				infoDto.setLongTime(info.getBehaviorTime().getTime());
 				infoDtoList.add(infoDto);
 			}
 		}

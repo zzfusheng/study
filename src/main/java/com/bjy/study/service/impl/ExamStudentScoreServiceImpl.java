@@ -1073,6 +1073,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
              continue;
          }
           listResp.setExamName(examList.get(0).getExamYear()+examList.get(0).getTerm()+examList.get(0).getExamName());
+         listResp.setLongTime(resp.getCreationDate().getTime());
           ExamSubjectExample examSubjectExample = new ExamSubjectExample();
           ExamSubjectExample.Criteria criteria= examSubjectExample.createCriteria();
           criteria.andExamIdEqualTo(resp.getExamId());

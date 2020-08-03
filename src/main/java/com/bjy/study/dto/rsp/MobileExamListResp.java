@@ -64,4 +64,14 @@ public class MobileExamListResp implements Serializable {
     }
 
     private boolean type;
+
+    public Long getLongTime() {
+        return longTime;
+    }
+
+    public void setLongTime(Long longTime) {
+        this.longTime = longTime;
+    }
+
+    private Long longTime;
 }
