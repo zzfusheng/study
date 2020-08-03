@@ -4,6 +4,7 @@ import java.util.List;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.ExamMoblieListReq;
 import com.bjy.study.dto.rsp.MobileExamScoreResp;
+import com.bjy.study.model.Exam;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.model.ExamStudentScoreExample;
 import org.apache.ibatis.annotations.Param;
@@ -109,4 +110,6 @@ public interface ExamStudentScoreMapper {
 
     List<Long> qryHistoryMobileScoreList(@Param("record")ExamMoblieListReq req, @Param("beginLimit") int beginLimit,
                                                         @Param("pageSize") int pageSize);
+
+    List<Exam> selectByExamName(@Param("record")ExamStudentScore req);
 }

@@ -6,6 +6,7 @@ import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.dto.req.ExamMoblieListReq;
 import com.bjy.study.dto.req.ExamStudentScoreListQueryReq;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
+import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.service.BehaviorInfoService;
 import com.bjy.study.service.ClassScheduleService;
 import com.bjy.study.service.ExamService;
@@ -102,6 +103,24 @@ public class WxParentExamController {
     {
         try {
             return examService.searchByNameList(req);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
+
+    /**
+     * 家长端搜索
+     * @param req
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping("searchExamByName.json")
+    public ApiResult searchExamByName(@RequestBody ExamStudentScore req)
+    {
+        try {
+            return examService.searchExamByNameList(req);
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);

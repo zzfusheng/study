@@ -12,6 +12,7 @@ import com.bjy.study.dao.ExamSubjectMapper;
 import com.bjy.study.dto.req.ExamAddReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.dto.rsp.IdAndNameDto;
+import com.bjy.study.dto.rsp.StudentScoreDto;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ExamService;
 import com.bjy.study.util.ApiResultUtils;
@@ -316,6 +317,19 @@ public class ExamServiceImpl implements ExamService {
 		cri.andIsDeleteEqualTo(0);
 		cri.andSchoolIdEqualTo(schoolId);
 		List<Exam> examList = examMapper.selectByExample(exam);
+		return ApiResultUtils.SUCCESS(examList,null);
+	}
+
+	@Override
+	public ApiResult searchExamByNameList(ExamStudentScore req) {
+		if(StringUtils.isBlank(req.getExamName())){
+			return ApiResultUtils.ERROR(1002001, "考试名称不能为空",null);
+		}
+		Long schoolId=LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+		Long studentId = LoginUtils.getParentCurrentUser().getCurrentStudent().getId();
+		req.setSchoolId(schoolId);
+		req.setStudentId(studentId);
+		List<Exam> examList = examStudentScoreMapper.selectByExamName(req);
 		return ApiResultUtils.SUCCESS(examList,null);
 	}
 

@@ -6,6 +6,7 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.ExamAddReq;
 import com.bjy.study.dto.req.ExamListQueryReq;
 import com.bjy.study.model.Exam;
+import com.bjy.study.model.ExamStudentScore;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -49,4 +50,6 @@ public interface ExamService {
 	ApiResult searchList(ExamListQueryReq req, Long id);
 
 	ApiResult searchByNameList(ExamListQueryReq req);
+
+    ApiResult searchExamByNameList(ExamStudentScore req);
 }

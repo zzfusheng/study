@@ -644,5 +644,26 @@
         #{pageSize}
     </select>
 
+  <select id="selectByExamName" resultType="com.bjy.study.model.Exam">
+    SELECT
+      e.id as id,e.exam_name as examName
+    FROM
+      exam_student_score s
+        LEFT JOIN
+        exam e
+        ON
+          s.exam_id = e.id
+    WHERE
+      e.exam_name LIKE concat('%',#{record.examName},'%')
+      and
+      e.is_delete=0
+      AND
+      s.student_id = #{record.studentId}
+      AND
+      e.school_id=#{record.schoolId}
+    GROUP BY id
+  </select>
+
+
 
 </mapper>
