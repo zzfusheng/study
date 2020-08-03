@@ -919,6 +919,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
             cri.andCreationDateLessThanOrEqualTo(req.getEndTime());
 
         }
+        exam.setOrderByClause("student_score+0 DESC");
 //        if(null!=req.getStudentId()){
 //            cri.andStudentIdEqualTo(req.getStudentId());
 //        }
@@ -970,8 +971,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 List<ExamStudentScore> classScoreList= dataList.stream().filter(s->s.getClassId().longValue()==score.getClassId().longValue()).collect(Collectors.toList());
                 //班级各个单科
                 for(Long subjectId:subjectIds){
-                    List<ExamStudentScore> classList=   classScoreList.stream().filter(s->s.getSubjectId().longValue()==subjectId.longValue()).sorted(Comparator.comparing(ExamStudentScore::getStudentScore,Comparator.reverseOrder()))
-                            .collect(Collectors.toList());
+                    List<ExamStudentScore> classList=   classScoreList.stream().filter(s->s.getSubjectId().longValue()==subjectId.longValue()).collect(Collectors.toList());
                     List<Long> studentIds = classList.stream().map(it->it.getStudentId()).collect(Collectors.toList());
                     int i= studentIds.indexOf(req.getStudentId())+1;
 
@@ -1019,8 +1019,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 List<ExamStudentScore> gradeScoreList= dataList.stream().filter(s->s.getGradeId().longValue()==score.getGradeId().longValue()).collect(Collectors.toList());
                 //年级各个单科
                 for(Long subjectId:subjectIds){
-                    List<ExamStudentScore> gradeList=   gradeScoreList.stream().filter(s->s.getSubjectId().longValue()==subjectId.longValue()).sorted(Comparator.comparing(ExamStudentScore::getStudentScore,Comparator.reverseOrder()))
-                            .collect(Collectors.toList());
+                    List<ExamStudentScore> gradeList=   gradeScoreList.stream().filter(s->s.getSubjectId().longValue()==subjectId.longValue()).collect(Collectors.toList());
                     List<Long> studentIds = gradeList.stream().map(it->it.getStudentId()).collect(Collectors.toList());
                     int k= studentIds.indexOf(req.getStudentId())+1;
 
@@ -1232,6 +1231,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 //        if(null!=req.getStudentId()){
 //            cri.andStudentIdEqualTo(req.getStudentId());
 //        }
+            exam.setOrderByClause("student_score+0 DESC");
             //查询数据列表
             List<ExamStudentScore> dataList = examStudentScoreMapper.selectByExample(exam);
             if(!CollectionUtils.isEmpty(dataList)){
