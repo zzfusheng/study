@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -356,6 +357,20 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
 
         return ApiResultUtils.SUCCESS();
     }
+    /**
+     * 利用正则表达式判断字符串是否是数（整数或者小数）
+     * @param str
+     * @return
+     */
+    public boolean isNumeric(String str){
+        Pattern pattern = Pattern.compile("[0-9]*");
+        Matcher isNum = pattern.matcher(str);
+        if( !isNum.matches() ){
+            pattern = 	Pattern.compile("\\d+\\.\\d+$|-\\d+\\.\\d+$"); //小数
+            return pattern.matcher(str).matches();
+        }
+        return true;
+    }
 
     private boolean validateNumber(String str) {
 
@@ -495,8 +510,26 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                    }
 
 
+                   //分数制是否正常
+           boolean  isGood = true;
+            int j =1;
+            for(ExamSubject subject:subjectList) {
+
+                //分数制度
+                if (subject.getScoreType() == 2 && StringUtils.isNotBlank(objects.get(4 + j).toString())&&!isNumeric(objects.get(4 + j).toString())) {
+                    objects.add("该学生成绩不是分数");
+                    failList.add(objects);
+                    isGood=false;
+                    break;
+                }
+                j=j+1;
+            }
+
             int i =1;
             for(ExamSubject subject:subjectList){
+                if(!isGood){
+                    break;
+                }
                 ExamStudentScore studentScore = new ExamStudentScore();
                 studentScore.setStudentId(infoList.get(0).getId());
                 studentScore.setStudentName(objects.get(1).toString());
@@ -514,7 +547,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")):objects.get(4+i).toString());
+                studentScore.setStudentScore(objects.get(4+i).toString());
                 i=i+1;
                 sucessList.add(studentScore);
             }
@@ -681,7 +714,7 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore( validateNumber(objects.get(4+i).toString())?objects.get(4+i).toString().substring(0,objects.get(4+i).toString().indexOf(".")):objects.get(4+i).toString());
+                studentScore.setStudentScore( objects.get(4+i).toString());
                 i=i+1;
                 sucessList.add(studentScore);
             }
