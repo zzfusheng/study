@@ -22,4 +22,14 @@ public class BehaviorInfoResp extends BehaviorInfo {
     }
 
     private Long longTime;
+
+    public String getTeacherName() {
+        return teacherName;
+    }
+
+    public void setTeacherName(String teacherName) {
+        this.teacherName = teacherName;
+    }
+
+    private String teacherName;
 }

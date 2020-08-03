@@ -266,6 +266,12 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			if(null!=studentInfo){
 				resp.setPic(studentInfo.getPic());
 			}
+			Teacher teacher=teacherMapper.selectByPrimaryKey(info.getCreationBy());
+			if(null!=teacher){
+				resp.setTeacherName(teacher.getName());
+			}else {
+				resp.setTeacherName("无名");
+			}
 			resp.setSchoolId(info.getSchoolId());
 			respList.add(resp);
 		}
