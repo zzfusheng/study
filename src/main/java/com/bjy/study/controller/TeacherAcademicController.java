@@ -25,6 +25,8 @@ public class TeacherAcademicController {
 	
 	@PostMapping("/add")
 	public ApiResult add(@RequestBody TeacherAcademic req){
+		TeacherAcademic rsp  = teacherAcademicService.queryDetail(req);
+		if(rsp != null) return ApiResultUtils.ERROR(-1, "该班级"+req.getSubject()+"的任课老师已存在，不允许添加。", null);
 		teacherAcademicService.add(req);
 		return ApiResultUtils.SUCCESS();
 	}

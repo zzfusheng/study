@@ -63,4 +63,16 @@ public class TeacherAcademicServiceImpl implements TeacherAcademicService {
 		return dataList;
 	}
 
+	@Override
+	public TeacherAcademic queryDetail(TeacherAcademic req) {
+		TeacherAcademicExample exam = new TeacherAcademicExample();
+		TeacherAcademicExample.Criteria cri = exam.createCriteria();
+		cri.andSchoolIdEqualTo(req.getSchoolId());
+		cri.andClassIdEqualTo(req.getClassId());
+		cri.andSubjectEqualTo(req.getSubject());
+		List<TeacherAcademic> list = teacherAcademicMapper.selectByExample(exam);
+		if(list != null) return list.get(0);
+		return null;
+	}
+
 }

@@ -7,6 +7,8 @@ import com.bjy.study.model.TeacherAcademic;
 
 public interface TeacherAcademicService {
 
+	TeacherAcademic queryDetail(TeacherAcademic req);
+	
 	void add(TeacherAcademic req);
 
 	void update(TeacherAcademic req);
