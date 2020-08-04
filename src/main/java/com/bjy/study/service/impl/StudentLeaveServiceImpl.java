@@ -81,8 +81,6 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 			message.setReceiver(receivers);
 			messageService.send(message);
 		}
-		//更新考勤
-		checkStudentService.leave(req);
 	}
 
 	@Override

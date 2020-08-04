@@ -331,7 +331,7 @@ public class StudentLeave {
         this.createTime = createTime;
     }
     
-    private int isMessage;// 1 发送短信  其他不发送
+    private int isMessage;// 1 发送短信   2 发送消息  3 短信及消息  
     
     private Long gradeId;
     

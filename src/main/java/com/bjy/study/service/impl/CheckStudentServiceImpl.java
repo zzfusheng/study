@@ -246,6 +246,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		cri.andCheckDateEqualTo(req.getDate());
 		cri.andClassIdEqualTo(req.getClassId());
 		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
+		if(req.getCondition() != null) cri.andConditionEqualTo(req.getCondition());
+		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
+		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
 		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
@@ -287,7 +290,10 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		CheckStudentExample csExample = new CheckStudentExample();
 		CheckStudentExample.Criteria cri = csExample.createCriteria();
 		cri.andCheckDateEqualTo(req.getDate());
-		cri.andClassIdEqualTo(req.getClassId());
+		cri.andClassIdEqualTo(req.getClassPcId());
+		if(req.getCondition() != null) cri.andConditionEqualTo(req.getCondition());
+		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
+		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
 		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
 		if(req.getPageDto() ==null){
 			req.setPageDto(new PageDto());
@@ -305,7 +311,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
-		stuCri.andClassIdEqualTo(req.getClassId());
+		stuCri.andClassIdEqualTo(req.getClassPcId());
 		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
