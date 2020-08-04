@@ -16,13 +16,10 @@ public class CheckStudentListRsp {
     private String className;
     private String telNumber;
     private String pic;
-    private Date checkStart;
-    private long checkStartLong;
-    private Date checkEnd;
-    private long checkEndLong;
+    private Date checkTime;
+    private long checkTimeLong;
     private String checkDate;
-    private Integer conditionStart;// 1 正常入校  2 迟到   3 请假  4 旷课
-    private Integer conditionEnd;// 1 正常出校  2 早退   3 请假  4 旷课
+    
 	public Long getId() {
 		return id;
 	}
@@ -83,29 +80,17 @@ public class CheckStudentListRsp {
 	public void setPic(String pic) {
 		this.pic = pic;
 	}
-	public Date getCheckStart() {
-		return checkStart;
+	public Date getCheckTime() {
+		return checkTime;
 	}
-	public void setCheckStart(Date checkStart) {
-		this.checkStart = checkStart;
+	public void setCheckTime(Date checkTime) {
+		this.checkTime = checkTime;
 	}
-	public long getCheckStartLong() {
-		return checkStart != null?checkStart.getTime():checkStartLong;
+	public long getCheckTimeLong() {
+		return checkTimeLong;
 	}
-	public void setCheckStartLong(long checkStartLong) {
-		this.checkStartLong = checkStartLong;
-	}
-	public Date getCheckEnd() {
-		return checkEnd;
-	}
-	public void setCheckEnd(Date checkEnd) {
-		this.checkEnd = checkEnd;
-	}
-	public long getCheckEndLong() {
-		return checkEnd != null ? checkEnd.getTime():checkEndLong;
-	}
-	public void setCheckEndLong(long checkEndLong) {
-		this.checkEndLong = checkEndLong;
+	public void setCheckTimeLong(long checkTimeLong) {
+		this.checkTimeLong = checkTimeLong;
 	}
 	public String getCheckDate() {
 		return checkDate;
@@ -113,18 +98,6 @@ public class CheckStudentListRsp {
 	public void setCheckDate(String checkDate) {
 		this.checkDate = checkDate;
 	}
-	public Integer getConditionStart() {
-		return conditionStart;
-	}
-	public void setConditionStart(Integer conditionStart) {
-		this.conditionStart = conditionStart;
-	}
-	public Integer getConditionEnd() {
-		return conditionEnd;
-	}
-	public void setConditionEnd(Integer conditionEnd) {
-		this.conditionEnd = conditionEnd;
-	}
-    
+	
     
 }

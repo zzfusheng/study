@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +19,13 @@ import org.springframework.web.multipart.MultipartFile;
 import com.bjy.study.common.Conf;
 import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
+import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.CheckStudentMapper;
 import com.bjy.study.dao.CheckStudentPhotoMapper;
 import com.bjy.study.dao.ParentMapper;
+import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.dto.req.CheckStudentListReq;
-import com.bjy.study.dto.req.MessageReceiver;
-import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.rsp.CheckStudentListRsp;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentExample;
@@ -33,6 +34,8 @@ import com.bjy.study.model.CheckStudentPhotoExample;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.Parent;
 import com.bjy.study.model.ParentExample;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.MessageService;
@@ -86,6 +89,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	
 	@Autowired
 	private MessageService messageService;
+	
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
 	
 
 	@Override
@@ -235,7 +241,34 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Override
 	public List<CheckStudentListRsp> list(CheckStudentListReq req) {
 		List<CheckStudentListRsp> rsp = new ArrayList<>();
-		
+		CheckStudentExample csExample = new CheckStudentExample();
+		CheckStudentExample.Criteria cri = csExample.createCriteria();
+		cri.andCheckDateEqualTo(req.getDate());
+		cri.andClassIdEqualTo(req.getClassId());
+		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
+		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
+		//查询学生信息
+		StudentInfoExample studentExample = new StudentInfoExample();
+		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
+		stuCri.andClassIdEqualTo(req.getClassId());
+		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
+		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
+		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
+		for(CheckStudent temp : csList){
+			StudentInfo tempInfo = mapStu.get(temp.getStudentId());
+			CheckStudentListRsp tempRsp = new CheckStudentListRsp();
+			tempRsp.setCheckDate(temp.getCheckDate());
+			tempRsp.setCheckTime(temp.getCheckTime());
+			tempRsp.setClassId(temp.getClassId());
+			tempRsp.setId(tempInfo.getId());
+			tempRsp.setName(tempInfo.getName());
+			tempRsp.setPic(temp.getCheckPhoto());
+			tempRsp.setPinyin(tempInfo.getPinyin());
+			tempRsp.setStudentNo(tempInfo.getStudentNo());
+			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
+			tempRsp.setTelNumber(tempInfo.getTelNumber());
+			rsp.add(tempRsp);
+		}
 		return rsp;
 	}
 	
@@ -250,7 +283,47 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Override
 	public List<CheckStudentListRsp> listPc(CheckStudentListReq req) {
 		List<CheckStudentListRsp> rsp = new ArrayList<>();
+		CheckStudentExample csExample = new CheckStudentExample();
+		CheckStudentExample.Criteria cri = csExample.createCriteria();
+		cri.andCheckDateEqualTo(req.getDate());
+		cri.andClassIdEqualTo(req.getClassId());
+		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
+		if(req.getPageDto() ==null){
+			req.setPageDto(new PageDto());
+			req.getPageDto().setPageNum(1);
+			req.getPageDto().setPageSize(10);
+		}
+		int rows = checkStudentMapper.countByExample(csExample);
+		req.getPageDto().setCount(rows);
+		csExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+		csExample.setLimitEnd(req.getPageDto().getPageSize());
+		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
 		
+		req.getPageDto().setCurPageCount(csList != null? csList.size():0);
+		
+		//查询学生信息
+		StudentInfoExample studentExample = new StudentInfoExample();
+		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
+		stuCri.andClassIdEqualTo(req.getClassId());
+		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
+		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
+		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
+		for(CheckStudent temp : csList){
+			StudentInfo tempInfo = mapStu.get(temp.getStudentId());
+			if(tempInfo == null) continue;
+			CheckStudentListRsp tempRsp = new CheckStudentListRsp();
+			tempRsp.setCheckDate(temp.getCheckDate());
+			tempRsp.setCheckTime(temp.getCheckTime());
+			tempRsp.setClassId(temp.getClassId());
+			tempRsp.setId(tempInfo.getId());
+			tempRsp.setName(tempInfo.getName());
+			tempRsp.setPic(temp.getCheckPhoto());
+			tempRsp.setPinyin(tempInfo.getPinyin());
+			tempRsp.setStudentNo(tempInfo.getStudentNo());
+			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
+			tempRsp.setTelNumber(tempInfo.getTelNumber());
+			rsp.add(tempRsp);
+		}
 		return rsp;
 	}
 
