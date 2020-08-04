@@ -20,6 +20,8 @@ public class CheckStudentListRsp {
     private long checkTimeLong;
     private String checkDate;
     
+    private int inOrOut;
+    
 	public Long getId() {
 		return id;
 	}
@@ -87,7 +89,7 @@ public class CheckStudentListRsp {
 		this.checkTime = checkTime;
 	}
 	public long getCheckTimeLong() {
-		return checkTimeLong;
+		return checkTime != null ? checkTime.getTime(): checkTimeLong;
 	}
 	public void setCheckTimeLong(long checkTimeLong) {
 		this.checkTimeLong = checkTimeLong;
@@ -97,6 +99,12 @@ public class CheckStudentListRsp {
 	}
 	public void setCheckDate(String checkDate) {
 		this.checkDate = checkDate;
+	}
+	public int getInOrOut() {
+		return inOrOut;
+	}
+	public void setInOrOut(int inOrOut) {
+		this.inOrOut = inOrOut;
 	}
 	
     

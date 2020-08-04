@@ -267,6 +267,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			tempRsp.setStudentNo(tempInfo.getStudentNo());
 			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
 			tempRsp.setTelNumber(tempInfo.getTelNumber());
+			tempRsp.setInOrOut(temp.getCondition());
 			rsp.add(tempRsp);
 		}
 		return rsp;
@@ -322,6 +323,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			tempRsp.setStudentNo(tempInfo.getStudentNo());
 			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
 			tempRsp.setTelNumber(tempInfo.getTelNumber());
+			tempRsp.setInOrOut(temp.getCondition());
 			rsp.add(tempRsp);
 		}
 		return rsp;
