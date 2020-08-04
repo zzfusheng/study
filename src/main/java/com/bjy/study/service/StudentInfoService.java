@@ -52,4 +52,6 @@ public interface StudentInfoService {
 
     List<StudentInfo> queryStudentByName(StudentInfoListQueryReq req);
 	List<StudentInfo> queryListByClassId(long parseLong);
+
+    ApiResult studentList(StudentInfoListQueryReq req, Long id);
 }

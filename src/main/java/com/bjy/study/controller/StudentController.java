@@ -326,4 +326,22 @@ map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
 
         return  ApiResultUtils.SUCCESS();
     }
+
+    /**
+     * 学生信年级班级list
+     * @param req
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping("studentList.json")
+    public ApiResult studentList(@RequestBody StudentInfoListQueryReq req)
+    {
+        try {
+            return studentInfoService.studentList(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+
 }

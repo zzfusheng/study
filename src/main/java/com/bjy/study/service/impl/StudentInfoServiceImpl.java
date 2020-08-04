@@ -1,14 +1,12 @@
 package com.bjy.study.service.impl;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import com.bjy.study.dto.rsp.StudentClassResp;
+import com.bjy.study.dto.rsp.StudentGradeResp;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -655,6 +653,55 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		StudentInfoExample.Criteria cri = example.createCriteria();
 		cri.andClassIdEqualTo(classId);
 		return studentInfoMapper.selectByExample(example);
+	}
+
+	@Override
+	public ApiResult studentList(StudentInfoListQueryReq req, Long id) {
+		List<StudentGradeResp> gradeRespList =new ArrayList<>();
+		if(!CollectionUtils.isEmpty(req.getClassList())){
+
+			StudentInfoExample example = new StudentInfoExample();
+			StudentInfoExample.Criteria criteria = example.createCriteria();
+			criteria.andClassIdIn(req.getClassList());
+			criteria.andIsDeleteEqualTo(0);
+			criteria.andIsFinishEqualTo(0);
+			criteria.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+			example.setOrderByClause("grade_id ASC,class_id ASC");
+			List<StudentInfo> infoList = studentInfoMapper.selectByExample(example);
+
+
+			if(!CollectionUtils.isEmpty(infoList)){
+
+				Map<Long,List<StudentInfo>>  gradeMap = infoList.stream().collect(Collectors.groupingBy(StudentInfo::getGradeId));
+				for(Map.Entry<Long, List<StudentInfo>> entry : gradeMap.entrySet()){
+					List<StudentClassResp> classRespList = new ArrayList<>();
+					StudentGradeResp gradeResp = new StudentGradeResp();
+					Long gradeId = entry.getKey();
+					List<StudentInfo> infoList1 = entry.getValue();
+					Grade grade = gradeMapper.selectByPrimaryKey(gradeId);
+					if(null!=grade){
+						gradeResp.setGradeId(gradeId);
+						gradeResp.setGradeName(grade.getGradeName());
+						TreeMap<Long,List<StudentInfo>>  classMap= infoList1.stream().collect(Collectors.groupingBy(StudentInfo::getClassId,TreeMap::new,Collectors.toList()));
+						for(Map.Entry<Long, List<StudentInfo>> info : classMap.entrySet()){
+							StudentClassResp classResp = new StudentClassResp();
+							Long classId = info.getKey();
+							List<StudentInfo> infoList2 = info.getValue();
+							Classes classes = classesMapper.selectByPrimaryKey(classId);
+							if(null!=classes){
+								classResp.setClassId(classId);
+								classResp.setClassName(classes.getClassName());
+								classResp.setChildren(infoList2);
+								classRespList.add(classResp);
+							}
+						}
+						gradeResp.setChildren(classRespList);
+						gradeRespList.add(gradeResp);
+					}
+				}
+			}
+		}
+		return ApiResultUtils.SUCCESS(gradeRespList,null);
 	}
 
 
