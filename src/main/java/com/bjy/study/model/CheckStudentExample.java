@@ -561,263 +561,133 @@ public class CheckStudentExample {
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartIsNull() {
-            addCriterion("check_start is null");
+        public Criteria andCheckTimeIsNull() {
+            addCriterion("check_time is null");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartIsNotNull() {
-            addCriterion("check_start is not null");
+        public Criteria andCheckTimeIsNotNull() {
+            addCriterion("check_time is not null");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartEqualTo(Date value) {
-            addCriterion("check_start =", value, "checkStart");
+        public Criteria andCheckTimeEqualTo(Date value) {
+            addCriterion("check_time =", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartNotEqualTo(Date value) {
-            addCriterion("check_start <>", value, "checkStart");
+        public Criteria andCheckTimeNotEqualTo(Date value) {
+            addCriterion("check_time <>", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartGreaterThan(Date value) {
-            addCriterion("check_start >", value, "checkStart");
+        public Criteria andCheckTimeGreaterThan(Date value) {
+            addCriterion("check_time >", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartGreaterThanOrEqualTo(Date value) {
-            addCriterion("check_start >=", value, "checkStart");
+        public Criteria andCheckTimeGreaterThanOrEqualTo(Date value) {
+            addCriterion("check_time >=", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartLessThan(Date value) {
-            addCriterion("check_start <", value, "checkStart");
+        public Criteria andCheckTimeLessThan(Date value) {
+            addCriterion("check_time <", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartLessThanOrEqualTo(Date value) {
-            addCriterion("check_start <=", value, "checkStart");
+        public Criteria andCheckTimeLessThanOrEqualTo(Date value) {
+            addCriterion("check_time <=", value, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartIn(List<Date> values) {
-            addCriterion("check_start in", values, "checkStart");
+        public Criteria andCheckTimeIn(List<Date> values) {
+            addCriterion("check_time in", values, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartNotIn(List<Date> values) {
-            addCriterion("check_start not in", values, "checkStart");
+        public Criteria andCheckTimeNotIn(List<Date> values) {
+            addCriterion("check_time not in", values, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartBetween(Date value1, Date value2) {
-            addCriterion("check_start between", value1, value2, "checkStart");
+        public Criteria andCheckTimeBetween(Date value1, Date value2) {
+            addCriterion("check_time between", value1, value2, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartNotBetween(Date value1, Date value2) {
-            addCriterion("check_start not between", value1, value2, "checkStart");
+        public Criteria andCheckTimeNotBetween(Date value1, Date value2) {
+            addCriterion("check_time not between", value1, value2, "checkTime");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndIsNull() {
-            addCriterion("check_end is null");
+        public Criteria andCheckPhotoIsNull() {
+            addCriterion("check_photo is null");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndIsNotNull() {
-            addCriterion("check_end is not null");
+        public Criteria andCheckPhotoIsNotNull() {
+            addCriterion("check_photo is not null");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndEqualTo(Date value) {
-            addCriterion("check_end =", value, "checkEnd");
+        public Criteria andCheckPhotoEqualTo(String value) {
+            addCriterion("check_photo =", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndNotEqualTo(Date value) {
-            addCriterion("check_end <>", value, "checkEnd");
+        public Criteria andCheckPhotoNotEqualTo(String value) {
+            addCriterion("check_photo <>", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndGreaterThan(Date value) {
-            addCriterion("check_end >", value, "checkEnd");
+        public Criteria andCheckPhotoGreaterThan(String value) {
+            addCriterion("check_photo >", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndGreaterThanOrEqualTo(Date value) {
-            addCriterion("check_end >=", value, "checkEnd");
+        public Criteria andCheckPhotoGreaterThanOrEqualTo(String value) {
+            addCriterion("check_photo >=", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndLessThan(Date value) {
-            addCriterion("check_end <", value, "checkEnd");
+        public Criteria andCheckPhotoLessThan(String value) {
+            addCriterion("check_photo <", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndLessThanOrEqualTo(Date value) {
-            addCriterion("check_end <=", value, "checkEnd");
+        public Criteria andCheckPhotoLessThanOrEqualTo(String value) {
+            addCriterion("check_photo <=", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndIn(List<Date> values) {
-            addCriterion("check_end in", values, "checkEnd");
+        public Criteria andCheckPhotoLike(String value) {
+            addCriterion("check_photo like", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndNotIn(List<Date> values) {
-            addCriterion("check_end not in", values, "checkEnd");
+        public Criteria andCheckPhotoNotLike(String value) {
+            addCriterion("check_photo not like", value, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndBetween(Date value1, Date value2) {
-            addCriterion("check_end between", value1, value2, "checkEnd");
+        public Criteria andCheckPhotoIn(List<String> values) {
+            addCriterion("check_photo in", values, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckEndNotBetween(Date value1, Date value2) {
-            addCriterion("check_end not between", value1, value2, "checkEnd");
+        public Criteria andCheckPhotoNotIn(List<String> values) {
+            addCriterion("check_photo not in", values, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartPhotoIsNull() {
-            addCriterion("check_start_photo is null");
+        public Criteria andCheckPhotoBetween(String value1, String value2) {
+            addCriterion("check_photo between", value1, value2, "checkPhoto");
             return (Criteria) this;
         }
 
-        public Criteria andCheckStartPhotoIsNotNull() {
-            addCriterion("check_start_photo is not null");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoEqualTo(String value) {
-            addCriterion("check_start_photo =", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoNotEqualTo(String value) {
-            addCriterion("check_start_photo <>", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoGreaterThan(String value) {
-            addCriterion("check_start_photo >", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoGreaterThanOrEqualTo(String value) {
-            addCriterion("check_start_photo >=", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoLessThan(String value) {
-            addCriterion("check_start_photo <", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoLessThanOrEqualTo(String value) {
-            addCriterion("check_start_photo <=", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoLike(String value) {
-            addCriterion("check_start_photo like", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoNotLike(String value) {
-            addCriterion("check_start_photo not like", value, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoIn(List<String> values) {
-            addCriterion("check_start_photo in", values, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoNotIn(List<String> values) {
-            addCriterion("check_start_photo not in", values, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoBetween(String value1, String value2) {
-            addCriterion("check_start_photo between", value1, value2, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckStartPhotoNotBetween(String value1, String value2) {
-            addCriterion("check_start_photo not between", value1, value2, "checkStartPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoIsNull() {
-            addCriterion("check_end_photo is null");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoIsNotNull() {
-            addCriterion("check_end_photo is not null");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoEqualTo(String value) {
-            addCriterion("check_end_photo =", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoNotEqualTo(String value) {
-            addCriterion("check_end_photo <>", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoGreaterThan(String value) {
-            addCriterion("check_end_photo >", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoGreaterThanOrEqualTo(String value) {
-            addCriterion("check_end_photo >=", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoLessThan(String value) {
-            addCriterion("check_end_photo <", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoLessThanOrEqualTo(String value) {
-            addCriterion("check_end_photo <=", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoLike(String value) {
-            addCriterion("check_end_photo like", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoNotLike(String value) {
-            addCriterion("check_end_photo not like", value, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoIn(List<String> values) {
-            addCriterion("check_end_photo in", values, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoNotIn(List<String> values) {
-            addCriterion("check_end_photo not in", values, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoBetween(String value1, String value2) {
-            addCriterion("check_end_photo between", value1, value2, "checkEndPhoto");
-            return (Criteria) this;
-        }
-
-        public Criteria andCheckEndPhotoNotBetween(String value1, String value2) {
-            addCriterion("check_end_photo not between", value1, value2, "checkEndPhoto");
+        public Criteria andCheckPhotoNotBetween(String value1, String value2) {
+            addCriterion("check_photo not between", value1, value2, "checkPhoto");
             return (Criteria) this;
         }
 
@@ -891,123 +761,123 @@ public class CheckStudentExample {
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartIsNull() {
-            addCriterion("condition_start is null");
+        public Criteria andTypeIsNull() {
+            addCriterion("type is null");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartIsNotNull() {
-            addCriterion("condition_start is not null");
+        public Criteria andTypeIsNotNull() {
+            addCriterion("type is not null");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartEqualTo(Integer value) {
-            addCriterion("condition_start =", value, "conditionStart");
+        public Criteria andTypeEqualTo(Integer value) {
+            addCriterion("type =", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartNotEqualTo(Integer value) {
-            addCriterion("condition_start <>", value, "conditionStart");
+        public Criteria andTypeNotEqualTo(Integer value) {
+            addCriterion("type <>", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartGreaterThan(Integer value) {
-            addCriterion("condition_start >", value, "conditionStart");
+        public Criteria andTypeGreaterThan(Integer value) {
+            addCriterion("type >", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartGreaterThanOrEqualTo(Integer value) {
-            addCriterion("condition_start >=", value, "conditionStart");
+        public Criteria andTypeGreaterThanOrEqualTo(Integer value) {
+            addCriterion("type >=", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartLessThan(Integer value) {
-            addCriterion("condition_start <", value, "conditionStart");
+        public Criteria andTypeLessThan(Integer value) {
+            addCriterion("type <", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartLessThanOrEqualTo(Integer value) {
-            addCriterion("condition_start <=", value, "conditionStart");
+        public Criteria andTypeLessThanOrEqualTo(Integer value) {
+            addCriterion("type <=", value, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartIn(List<Integer> values) {
-            addCriterion("condition_start in", values, "conditionStart");
+        public Criteria andTypeIn(List<Integer> values) {
+            addCriterion("type in", values, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartNotIn(List<Integer> values) {
-            addCriterion("condition_start not in", values, "conditionStart");
+        public Criteria andTypeNotIn(List<Integer> values) {
+            addCriterion("type not in", values, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartBetween(Integer value1, Integer value2) {
-            addCriterion("condition_start between", value1, value2, "conditionStart");
+        public Criteria andTypeBetween(Integer value1, Integer value2) {
+            addCriterion("type between", value1, value2, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionStartNotBetween(Integer value1, Integer value2) {
-            addCriterion("condition_start not between", value1, value2, "conditionStart");
+        public Criteria andTypeNotBetween(Integer value1, Integer value2) {
+            addCriterion("type not between", value1, value2, "type");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndIsNull() {
-            addCriterion("condition_end is null");
+        public Criteria andConditionIsNull() {
+            addCriterion("condition is null");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndIsNotNull() {
-            addCriterion("condition_end is not null");
+        public Criteria andConditionIsNotNull() {
+            addCriterion("condition is not null");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndEqualTo(Integer value) {
-            addCriterion("condition_end =", value, "conditionEnd");
+        public Criteria andConditionEqualTo(Integer value) {
+            addCriterion("condition =", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndNotEqualTo(Integer value) {
-            addCriterion("condition_end <>", value, "conditionEnd");
+        public Criteria andConditionNotEqualTo(Integer value) {
+            addCriterion("condition <>", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndGreaterThan(Integer value) {
-            addCriterion("condition_end >", value, "conditionEnd");
+        public Criteria andConditionGreaterThan(Integer value) {
+            addCriterion("condition >", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndGreaterThanOrEqualTo(Integer value) {
-            addCriterion("condition_end >=", value, "conditionEnd");
+        public Criteria andConditionGreaterThanOrEqualTo(Integer value) {
+            addCriterion("condition >=", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndLessThan(Integer value) {
-            addCriterion("condition_end <", value, "conditionEnd");
+        public Criteria andConditionLessThan(Integer value) {
+            addCriterion("condition <", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndLessThanOrEqualTo(Integer value) {
-            addCriterion("condition_end <=", value, "conditionEnd");
+        public Criteria andConditionLessThanOrEqualTo(Integer value) {
+            addCriterion("condition <=", value, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndIn(List<Integer> values) {
-            addCriterion("condition_end in", values, "conditionEnd");
+        public Criteria andConditionIn(List<Integer> values) {
+            addCriterion("condition in", values, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndNotIn(List<Integer> values) {
-            addCriterion("condition_end not in", values, "conditionEnd");
+        public Criteria andConditionNotIn(List<Integer> values) {
+            addCriterion("condition not in", values, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndBetween(Integer value1, Integer value2) {
-            addCriterion("condition_end between", value1, value2, "conditionEnd");
+        public Criteria andConditionBetween(Integer value1, Integer value2) {
+            addCriterion("condition between", value1, value2, "condition");
             return (Criteria) this;
         }
 
-        public Criteria andConditionEndNotBetween(Integer value1, Integer value2) {
-            addCriterion("condition_end not between", value1, value2, "conditionEnd");
+        public Criteria andConditionNotBetween(Integer value1, Integer value2) {
+            addCriterion("condition not between", value1, value2, "condition");
             return (Criteria) this;
         }
     }

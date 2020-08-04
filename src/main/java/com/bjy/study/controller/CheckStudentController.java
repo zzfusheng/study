@@ -21,7 +21,6 @@ public class CheckStudentController {
 	
 	@PostMapping("/checkDetail")
 	public ApiResult checkDetail(@RequestBody CheckStudentDetailReq req){
-		CheckStudent result = checkStudentService.queryDetail(req);
-		return ApiResultUtils.SUCCESS(result, null);
+		return ApiResultUtils.SUCCESS(checkStudentService.queryDetail(req), null);
 	}
 }

@@ -12,11 +12,12 @@ import com.bjy.study.dto.rsp.CheckStudentListRsp;
 import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
+import com.bjy.study.model.Device;
 import com.bjy.study.model.StudentLeave;
 
 public interface CheckStudentService {
 
-	void addCheck(CheckStudent checkStudent);
+	void addCheck(CheckStudent checkStudent, Device device);
 
 	void insertPhoto(Long id, MultipartFile uploadFile) throws Exception;
 
@@ -26,7 +27,7 @@ public interface CheckStudentService {
 
 	void delete(Long studentId);
 
-	CheckStudent queryDetail(CheckStudentDetailReq req);
+	List<CheckStudent> queryDetail(CheckStudentDetailReq req);
 
 	String uploadImg(byte[] picByte)throws Exception;
 

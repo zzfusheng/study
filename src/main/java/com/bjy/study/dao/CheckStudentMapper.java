@@ -1,6 +1,5 @@
 package com.bjy.study.dao;
 
-import com.bjy.study.dto.rsp.CheckStudentListRsp;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentExample;
 import java.util.List;
@@ -94,5 +93,4 @@ public interface CheckStudentMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(CheckStudent record);
-
 }

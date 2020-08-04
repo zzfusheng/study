@@ -1260,63 +1260,63 @@ public class DeviceExample {
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingIsNull() {
-            addCriterion("is_using is null");
+        public Criteria andInOrOutIsNull() {
+            addCriterion("in_or_out is null");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingIsNotNull() {
-            addCriterion("is_using is not null");
+        public Criteria andInOrOutIsNotNull() {
+            addCriterion("in_or_out is not null");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingEqualTo(Integer value) {
-            addCriterion("is_using =", value, "isUsing");
+        public Criteria andInOrOutEqualTo(Integer value) {
+            addCriterion("in_or_out =", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingNotEqualTo(Integer value) {
-            addCriterion("is_using <>", value, "isUsing");
+        public Criteria andInOrOutNotEqualTo(Integer value) {
+            addCriterion("in_or_out <>", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingGreaterThan(Integer value) {
-            addCriterion("is_using >", value, "isUsing");
+        public Criteria andInOrOutGreaterThan(Integer value) {
+            addCriterion("in_or_out >", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingGreaterThanOrEqualTo(Integer value) {
-            addCriterion("is_using >=", value, "isUsing");
+        public Criteria andInOrOutGreaterThanOrEqualTo(Integer value) {
+            addCriterion("in_or_out >=", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingLessThan(Integer value) {
-            addCriterion("is_using <", value, "isUsing");
+        public Criteria andInOrOutLessThan(Integer value) {
+            addCriterion("in_or_out <", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingLessThanOrEqualTo(Integer value) {
-            addCriterion("is_using <=", value, "isUsing");
+        public Criteria andInOrOutLessThanOrEqualTo(Integer value) {
+            addCriterion("in_or_out <=", value, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingIn(List<Integer> values) {
-            addCriterion("is_using in", values, "isUsing");
+        public Criteria andInOrOutIn(List<Integer> values) {
+            addCriterion("in_or_out in", values, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingNotIn(List<Integer> values) {
-            addCriterion("is_using not in", values, "isUsing");
+        public Criteria andInOrOutNotIn(List<Integer> values) {
+            addCriterion("in_or_out not in", values, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingBetween(Integer value1, Integer value2) {
-            addCriterion("is_using between", value1, value2, "isUsing");
+        public Criteria andInOrOutBetween(Integer value1, Integer value2) {
+            addCriterion("in_or_out between", value1, value2, "inOrOut");
             return (Criteria) this;
         }
 
-        public Criteria andIsUsingNotBetween(Integer value1, Integer value2) {
-            addCriterion("is_using not between", value1, value2, "isUsing");
+        public Criteria andInOrOutNotBetween(Integer value1, Integer value2) {
+            addCriterion("in_or_out not between", value1, value2, "inOrOut");
             return (Criteria) this;
         }
     }

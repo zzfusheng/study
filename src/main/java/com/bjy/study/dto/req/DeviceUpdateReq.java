@@ -12,7 +12,7 @@ public class DeviceUpdateReq {
 	
 	private String deviceId;//设备编号
 	
-	private Integer isUsing;
+	private Integer inOrOut;// 1 进校设备  2 出校设备;
 	
 	public void submit(){
 		Preconditions.checkArgument(null != id, "设备标识不能为空");

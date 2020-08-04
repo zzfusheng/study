@@ -234,8 +234,7 @@ public class CameraController {
 			
 			CheckStudent checkStudent = new CheckStudent();
 			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
-			checkStudent.setCheckEnd(compareObj.getDate("CompareTime"));
-			checkStudent.setCheckStart(compareObj.getDate("CompareTime"));
+			checkStudent.setCheckTime(compareObj.getDate("CompareTime"));
 			checkStudent.setClassId(Long.parseLong(personExtension.getString("PersonData2")));
 			checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
 			checkStudent.setStudentId(Long.parseLong(personId));
@@ -246,8 +245,8 @@ public class CameraController {
 			byte[] picByte = Base64.decode(pic);
 			//上传图片
 			String url = checkStudentService.uploadImg(picByte);
-			checkStudent.setCheckStartPhoto(url);
-			checkStudentService.addCheck(checkStudent);
+			checkStudent.setCheckPhoto(url);
+			checkStudentService.addCheck(checkStudent,mapDevice.get(UUID));
 			
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
@@ -349,8 +348,9 @@ public class CameraController {
 				req = (StudentInfo) tempDto.getData();
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
+			boolean flag = false;
 			for(Device device : deviceList){
-				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
+				if(StringUtils.isEmpty(device.getDeviceIp())) continue;
 				String url = "http://"+device.getDeviceIp()+":8011/Request";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
@@ -381,11 +381,12 @@ public class CameraController {
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
 				if(code == 1){//成功
-					checkStudentService.insertPhoto(req.getId(),uploadFile);
+					flag = true;
 				}else{
 					return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
 				}
 			}
+			if(flag) checkStudentService.insertPhoto(req.getId(),uploadFile);
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
@@ -417,7 +418,7 @@ public class CameraController {
 			List<Device> deviceList = deviceService.list(stuList.get(0).getSchoolId());
 			Map<Long,MultipartFile> successFile = new HashMap<>();
 			for(Device device : deviceList){
-				if(StringUtils.isEmpty(device.getDeviceIp()) || device.getIsUsing() == null || device.getIsUsing().intValue() != 1) continue;
+				if(StringUtils.isEmpty(device.getDeviceIp())) continue;
 				for(MultipartFile tempFile : files){
 					//获取文件名
 			        String fileName = tempFile.getOriginalFilename();

@@ -2,7 +2,7 @@ package com.bjy.study.dao;
 
 import com.bjy.study.model.Device;
 import com.bjy.study.model.DeviceExample;
-import java.util.List;
+import java.util.List; 
 import org.apache.ibatis.annotations.Param;
 
 public interface DeviceMapper {

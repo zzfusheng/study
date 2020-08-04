@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.bjy.study.dto.TemplateData;
 import com.bjy.study.dto.WxMessageDto;
 import com.bjy.study.model.CheckStudent;
+import com.bjy.study.model.Device;
 import com.bjy.study.model.Parent;
 import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.service.ModelMessageService;
@@ -34,7 +35,7 @@ public class ModelMessageServiceImpl implements ModelMessageService {
 	private WeixinOpenidService weixinOpenidService;
 
 	@Override
-	public void sendStudentCheck(CheckStudent record) {
+	public void sendStudentCheck(CheckStudent record,Device device) {
 		//获取该学生家长信息以及家长账号绑定的openId
 		List<Parent> parentList = parentService.queryParentByStudentId(record.getStudentId());
 		if(parentList == null || parentList.size() < 1){
@@ -51,12 +52,15 @@ public class ModelMessageServiceImpl implements ModelMessageService {
 		List<WxMessageDto> messageDtoList = new ArrayList<>();
 		for(WeixinOpenid temp : detailList){
 			WxMessageDto dto = new WxMessageDto();
-			dto.setTemplate_id("nrT45YlQg6mtQLQ1Ad-zNNAdqV6U0VQEhss50zxmD4w");
+			dto.setTemplate_id("cxKSc5gokq-jcuMBz-sm0p_FUxsQdjIOT7UFCly2tRY");
 			dto.setTouser(temp.getOpenId());//openId
 			Map<String,TemplateData> data = new HashMap<>();
 			TemplateData first = new TemplateData();
 			first.setColor("#173177");
-			first.setValue("家长您好，您收到"+record.getStudentName()+"孩子的考勤通知");
+			if(device.getInOrOut().intValue() ==1)
+				first.setValue("家长您好，您的孩子"+record.getStudentName()+"的进校通知");
+			else
+				first.setValue("家长您好，您的孩子"+record.getStudentName()+"的离校通知");
 			data.put("first", first);
 			
 			TemplateData keyword1 = new TemplateData();
@@ -64,14 +68,24 @@ public class ModelMessageServiceImpl implements ModelMessageService {
 			keyword1.setValue(record.getStudentName());
 			data.put("keyword1", keyword1);
 			
+			
 			TemplateData keyword2 = new TemplateData();
 			keyword2.setColor("#173177");
-			keyword2.setValue(sdf.format(record.getCheckStart()));
+			keyword2.setValue(sdf.format(record.getCheckTime()));
 			data.put("keyword2", keyword2);
+			
+			TemplateData keyword3 = new TemplateData();
+			keyword3.setColor("#173177");
+			if(device.getInOrOut().intValue() ==1)
+				keyword3.setValue("已到校");
+			else
+				keyword3.setValue("已离校");
+			data.put("keyword3", keyword3);
+			
 			
 			TemplateData remark = new TemplateData();
 			remark.setColor("#173177");
-			remark.setValue("如有问题请尽快联系学校老师。");
+			remark.setValue("如有问题请尽快联系学校及老师。");
 			data.put("remark", remark);
 			dto.setData(data);
 			

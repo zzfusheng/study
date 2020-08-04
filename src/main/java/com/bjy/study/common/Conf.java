@@ -22,4 +22,7 @@ public class Conf {
     public static final String  UPDATE_MSG="动态密码：%s，用途：忘记密码，切勿泄露！有效时间5分钟！";
     
     public static final String  REGIST_MSG="账号密码：%s，用途：新用户创建，切勿泄露！";
+    
+    public static final String  IN_OR_OUT_MESSAGE="家长您好，您的孩子%s在%s%s，如有问题，请尽快联系学校及老师。";
+    
 }

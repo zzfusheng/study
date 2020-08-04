@@ -16,6 +16,7 @@ import com.bjy.study.model.Device;
 import com.bjy.study.model.DeviceExample;
 import com.bjy.study.service.DeviceService;
 import com.bjy.study.util.LoginUtils;
+import com.bjy.study.util.RedisUtil;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,6 +28,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class DeviceServiceImpl implements DeviceService{
+	
+	@Autowired
+	private RedisUtil redisUtil;
+	
 	
 	@Autowired
 	private DeviceMapper deviceMapper;
@@ -43,20 +48,29 @@ public class DeviceServiceImpl implements DeviceService{
 	@Override
 	public void add(Device device) {
 		deviceMapper.insert(device);
+		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
 	}
 
 	@Override
 	public void update(Device device) {
 		deviceMapper.updateByPrimaryKey(device);
+		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
 	}
 
 	@Override
 	public List<Device> list(Long schoolId) {
-		DeviceExample example = new DeviceExample();
-		DeviceExample.Criteria cri = example.createCriteria();
-		cri.andIsUsingEqualTo(1);//再用
-		cri.andSchoolIdEqualTo(schoolId);
-		return deviceMapper.selectByExample(example);
+		Object obj = redisUtil.get("DEVICE_LIST_"+schoolId);
+		if(obj == null){
+			DeviceExample example = new DeviceExample();
+			DeviceExample.Criteria cri = example.createCriteria();
+			cri.andSchoolIdEqualTo(schoolId);
+			List<Device> list = deviceMapper.selectByExample(example);
+			redisUtil.set("DEVICE_LIST_"+schoolId,list);
+			return list;
+		}else{
+			return (List<Device>) obj;
+		}
+		
 	}
 
 	@Override
@@ -86,8 +100,8 @@ public class DeviceServiceImpl implements DeviceService{
 		Device device = new Device();
 		BeanUtils.copyProperties(req, device);
 		device.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-		device.setIsUsing(0);//默认不启用
 		deviceMapper.insert(device);
+		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
 	}
 
 	@Override
@@ -96,6 +110,7 @@ public class DeviceServiceImpl implements DeviceService{
 		BeanUtils.copyProperties(req, device);
 		device.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		deviceMapper.updateByPrimaryKeySelective(device);
+		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
 	}
 	
 
