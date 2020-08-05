@@ -61,8 +61,10 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Value("${picture.accessKeySecret}")
 	private String accessKeySecret;
 	
-	@Value("${CHECK_MESSAGE_TYPE}")
-	private Integer CHECK_MESSAGE_TYPE;// 1 微信  2 短信  3 微信+短信
+	private Integer CHECK_MESSAGE_TYPE=1;// 1 微信  2 短信  3 微信+短信
+	
+	
+	private Integer CHECK_TYPE=1;// 1 记录每次打开  2时间段考勤
 	
 	private static final SimpleDateFormat fmt = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 	
@@ -96,41 +98,45 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 
 	@Override
 	public void addCheck(CheckStudent checkStudent, Device device) {
-		try {
-			//  消息发送
-			if(CHECK_MESSAGE_TYPE == null || CHECK_MESSAGE_TYPE.intValue() == 1 || CHECK_MESSAGE_TYPE.intValue() == 3){//微信
-				modelMessageService.sendStudentCheck(checkStudent,device);
-			}
-			if(CHECK_MESSAGE_TYPE.intValue() == 2 || CHECK_MESSAGE_TYPE.intValue() == 3){//短信
-				String message = "";
-				String phone="";
-				if(device.getInOrOut() ==1){//进校
-					//家长您好，您的孩子%s在%s%s，如有问题，请尽快联系学校及老师。"
-					message = String.format(Conf.IN_OR_OUT_MESSAGE, checkStudent.getStudentName(),fmtCheck.format(checkStudent.getCheckTime()),"进校");
-				}else{//出校
-					message = String.format(Conf.IN_OR_OUT_MESSAGE, checkStudent.getStudentName(),fmtCheck.format(checkStudent.getCheckTime()),"离校");
+		if(CHECK_TYPE == 2){//时间段考勤
+			
+		}else{
+			try {
+				//  消息发送
+				if(CHECK_MESSAGE_TYPE == null || CHECK_MESSAGE_TYPE.intValue() == 1 || CHECK_MESSAGE_TYPE.intValue() == 3){//微信
+					modelMessageService.sendStudentCheck(checkStudent,device);
 				}
-				ParentExample example = new ParentExample();
-				ParentExample.Criteria cri = example.createCriteria();
-				cri.andStudentIdEqualTo(checkStudent.getStudentId());
-				List<Parent> list = parentMapper.selectByExample(example);
-				if(list == null || list.size() <1) return;
-				for(Parent temp : list){
-					if(StringUtils.isNotEmpty(temp.getTel())){
-						phone = temp.getTel();
-						messageService.sendCode(phone,message);
+				if(CHECK_MESSAGE_TYPE.intValue() == 2 || CHECK_MESSAGE_TYPE.intValue() == 3){//短信
+					String message = "";
+					String phone="";
+					if(device.getInOrOut() ==1){//进校
+						//家长您好，您的孩子%s在%s%s，如有问题，请尽快联系学校及老师。"
+						message = String.format(Conf.IN_OR_OUT_MESSAGE, checkStudent.getStudentName(),fmtCheck.format(checkStudent.getCheckTime()),"进校");
+					}else{//出校
+						message = String.format(Conf.IN_OR_OUT_MESSAGE, checkStudent.getStudentName(),fmtCheck.format(checkStudent.getCheckTime()),"离校");
+					}
+					ParentExample example = new ParentExample();
+					ParentExample.Criteria cri = example.createCriteria();
+					cri.andStudentIdEqualTo(checkStudent.getStudentId());
+					List<Parent> list = parentMapper.selectByExample(example);
+					if(list == null || list.size() <1) return;
+					for(Parent temp : list){
+						if(StringUtils.isNotEmpty(temp.getTel())){
+							phone = temp.getTel();
+							messageService.sendCode(phone,message);
+						}
 					}
 				}
+				checkStudent.setType(CHECK_MESSAGE_TYPE);
+				checkStudent.setCondition(device.getInOrOut());
+				checkStudentMapper.insert(checkStudent);
+			} catch (Exception e) {
+				// TODO 自动生成的 catch 块
+				e.printStackTrace();
+				checkStudent.setType(CHECK_MESSAGE_TYPE);
+				checkStudent.setCondition(device.getInOrOut());
+				checkStudentMapper.insert(checkStudent);
 			}
-			checkStudent.setType(CHECK_MESSAGE_TYPE);
-			checkStudent.setCondition(device.getInOrOut());
-			checkStudentMapper.insert(checkStudent);
-		} catch (Exception e) {
-			// TODO 自动生成的 catch 块
-			e.printStackTrace();
-			checkStudent.setType(CHECK_MESSAGE_TYPE);
-			checkStudent.setCondition(device.getInOrOut());
-			checkStudentMapper.insert(checkStudent);
 		}
 		
 	}
