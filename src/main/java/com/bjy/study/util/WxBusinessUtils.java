@@ -54,7 +54,7 @@ public class WxBusinessUtils {
             if(obj != null) throw new Exception("token获取失败:"+obj.toString());
             access_token = jsonObject.getString("access_token");
             long expireTime = jsonObject.getLong("expires_in");
-            redisUtil.set("ACCESS_TOKEN", access_token, 60*60*2l);
+            redisUtil.set("ACCESS_TOKEN", access_token, 60*60l);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -90,6 +90,15 @@ public class WxBusinessUtils {
                 String url = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + access_token;
                 String paramStr = JSONObject.toJSON(dto).toString();
                 String result = HttpClientUtil.postJson(url, paramStr);
+                JSONObject jsonObject = JSONObject.parseObject(result);
+                Object obj = jsonObject.get("errcode");
+                if(obj != null && !"0".equals(obj.toString())){
+                	redisUtil.remove("ACCESS_TOKEN");
+                	access_token = getAccessToken();
+                	String urlre = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + access_token;
+                    String paramStrRe = JSONObject.toJSON(dto).toString();
+                    String resultRe = HttpClientUtil.postJson(url, paramStr);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
