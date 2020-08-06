@@ -279,8 +279,8 @@ public class CameraController {
 					+	"\"UUID\":\""+device.getDeviceUuid()+"\","
 					+ "\"Data\" :{\"Action\" : \"getPersonList\","
 					+ "\"PersonType\" : 2,"
-					+ "\"PageNo\":%s,"
-					+ "\"PageSize\":%s}}";
+					+ "\"PageNo\":"+request.getPageNo()+","
+					+ "\"PageSize\":"+request.getPageSize()+"}}";
 			Map<String,String> header = new HashMap<String,String>();
 			header.put("UUID", device.getDeviceUuid());
 			String result = HttpClientUtil.postJson(url, data,header);
