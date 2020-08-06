@@ -54,7 +54,7 @@ public class WxBusinessUtils {
             if(obj != null) throw new Exception("token获取失败:"+obj.toString());
             access_token = jsonObject.getString("access_token");
             long expireTime = jsonObject.getLong("expires_in");
-            redisUtil.set("ACCESS_TOKEN", access_token, expireTime);
+            redisUtil.set("ACCESS_TOKEN", access_token, 60*60*2l);
         } catch (Exception e) {
             e.printStackTrace();
         }

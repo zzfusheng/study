@@ -250,4 +250,23 @@ public class HttpClientUtil {
 	        httpPost.abort();
 	        return httpEntityContent;
 		}
+		
+		public static String postJson(String url, String data,Map<String,String> header) throws ClientProtocolException, IOException{
+			HttpClient httpClient = HttpClients.createDefault();
+	        HttpPost httpPost = new HttpPost(url);
+	        System.out.println(data);
+	        //设置请求和传输超时时间
+	        RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(120000).setConnectTimeout(120000).build();
+	        httpPost.setConfig(requestConfig);
+	        httpPost.setHeader("Content-Type", "application/json; charset=utf-8");
+	        for(String key : header.keySet()){
+	        	httpPost.setHeader(key, header.get(key));
+	        }
+	        StringEntity entity = new StringEntity(data, ContentType.APPLICATION_JSON);
+	        httpPost.setEntity(entity);
+	        HttpResponse response = httpClient.execute(httpPost);
+	        String httpEntityContent = getHttpEntityContent(response);
+	        httpPost.abort();
+	        return httpEntityContent;
+		}
 }

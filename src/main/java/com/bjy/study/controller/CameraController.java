@@ -351,7 +351,7 @@ public class CameraController {
 			boolean flag = false;
 			for(Device device : deviceList){
 				if(StringUtils.isEmpty(device.getDeviceIp())) continue;
-				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
 							+	"\"UUID\":\""+device.getDeviceUuid()+"\","
@@ -376,6 +376,8 @@ public class CameraController {
 							+	"\"PersonData2\":\""+req.getClassId()+"\"" 
 							+	"}"
 							+	"}}}";
+				Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device.getDeviceUuid());
 				String result = HttpClientUtil.postJson(url, data);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
