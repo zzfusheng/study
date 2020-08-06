@@ -96,8 +96,8 @@ public class WxBusinessUtils {
                 	redisUtil.remove("ACCESS_TOKEN");
                 	access_token = getAccessToken();
                 	String urlre = "https://api.weixin.qq.com/cgi-bin/message/template/send?access_token=" + access_token;
-                    String paramStrRe = JSONObject.toJSON(dto).toString();
-                    String resultRe = HttpClientUtil.postJson(url, paramStr);
+                    String resultRe = HttpClientUtil.postJson(urlre, paramStr);
+                    log.info(resultRe);
                 }
             }
         } catch (Exception e) {
