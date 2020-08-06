@@ -64,9 +64,6 @@ public class CameraController {
 	@Autowired
 	private  CheckStudentService checkStudentService;
 	
-	private static final SimpleDateFormat sdfYYYYMMDD = new SimpleDateFormat("yyyyMMdd");
-	
-	
 	@Autowired
 	private RedisUtil redisUtil;
 
@@ -200,60 +197,15 @@ public class CameraController {
 	public String captureinfo(HttpServletRequest request){
 		try {
 			StringBuffer sb = getRequestJson(request);
-			System.out.println(sb.toString());
-			//组装请求
 			JSONObject jsonObject = JSON.parseObject(sb.toString());
-			JSONObject dataObj = jsonObject.getJSONObject("Data");
-			if(dataObj == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
-			JSONObject compareObj = dataObj.getJSONObject("CompareInfo");
-			if(compareObj == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
-			JSONObject personInfo = compareObj.getJSONObject("PersonInfo");
-			if(personInfo == null) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
-			String personId = personInfo.getString("PersonId");
-			if(StringUtils.isEmpty(personId)) return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
-			JSONObject personExtension = personInfo.getJSONObject("PersonExtension");
-			
-			JSONObject device = dataObj.getJSONObject("DeviceInfo");
-			if(device == null) return null;
-			String UUID = device.getString("DeviceUUID");
-			
-			if(personExtension.getString("PersonData1") == null 
-					|| personExtension.getString("PersonData2") == null
-					|| personId == null
-					|| UUID == null)
-				return null;
-			
-			List<Device> deviceList = deviceService.list(Long.parseLong(personExtension.getString("PersonData1")));
-			
-			Map<String,Device> mapDevice = deviceList.stream().collect(Collectors.toMap( e -> e.getDeviceUuid(), e -> e));		
-			if(!mapDevice.containsKey(UUID)) return null;
-			
-			CheckStudent checkStudent = new CheckStudent();
-			checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
-			checkStudent.setCheckTime(compareObj.getDate("CompareTime"));
-			checkStudent.setClassId(Long.parseLong(personExtension.getString("PersonData2")));
-			checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
-			checkStudent.setStudentId(Long.parseLong(personId));
-			checkStudent.setStudentName(personInfo.getString("PersonName"));
-			
-			//图片
-			String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
-			byte[] picByte = Base64.decode(pic);
-			//上传图片
-			String url = checkStudentService.uploadImg(picByte);
-			checkStudent.setCheckPhoto(url);
-			checkStudentService.addCheck(checkStudent,mapDevice.get(UUID));
-			
+			checkStudentService.addCheck(sb);
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
-			return null;
+			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
+					+",\"Session\" : \"\",\"Code\" : 1,\"Message\" : \"\"}"; 
 		}
 	}
 	

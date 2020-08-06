@@ -6,18 +6,17 @@ import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.dto.req.CheckStudentDetailReq;
 import com.bjy.study.dto.req.CheckStudentListReq;
 import com.bjy.study.dto.rsp.CheckStudentListRsp;
-import com.bjy.study.model.AttendanceStandards;
 import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
-import com.bjy.study.model.Device;
 import com.bjy.study.model.StudentLeave;
 
 public interface CheckStudentService {
 
-	void addCheck(CheckStudent checkStudent, Device device);
+	void addCheck(StringBuffer sb);
 
 	void insertPhoto(Long id, MultipartFile uploadFile) throws Exception;
 

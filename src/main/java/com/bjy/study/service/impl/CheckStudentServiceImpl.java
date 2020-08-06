@@ -13,9 +13,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.common.Conf;
 import com.bjy.study.common.FileDTO;
 import com.bjy.study.common.FileVO;
@@ -38,10 +41,12 @@ import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.StudentLeave;
 import com.bjy.study.service.CheckStudentService;
+import com.bjy.study.service.DeviceService;
 import com.bjy.study.service.MessageService;
 import com.bjy.study.service.ModelMessageService;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.OSSPlugin;
+import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -95,21 +100,96 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
 	
+	@Autowired
+	private DeviceService deviceService;
+	
+	private static final SimpleDateFormat sdfYYYYMMDD = new SimpleDateFormat("yyyyMMdd");
+	
 
+	@Async
 	@Override
-	public void addCheck(CheckStudent checkStudent, Device device) {
+	public void addCheck(StringBuffer sb) {
+		
+		//组装请求
+		JSONObject jsonObject = JSON.parseObject(sb.toString());
+		JSONObject dataObj = jsonObject.getJSONObject("Data");
+		if(dataObj == null){ 
+			log.info("data obj is null");
+			return; 
+		}
+		JSONObject compareObj = dataObj.getJSONObject("CompareInfo");
+		if(compareObj == null){
+			log.info("compareObj is null");
+			return; 
+		}
+		JSONObject personInfo = compareObj.getJSONObject("PersonInfo");
+		if(personInfo == null){
+			log.info("personInfo is null");
+			return ; 
+		}
+		String personId = personInfo.getString("PersonId");
+		if(StringUtils.isEmpty(personId)){
+			log.info("personId is null");
+			return ; 
+		}
+		JSONObject personExtension = personInfo.getJSONObject("PersonExtension");
+		
+		JSONObject device = dataObj.getJSONObject("DeviceInfo");
+		if(device == null){
+			log.info("device is null");
+			return;
+		}
+		String UUID = device.getString("DeviceUUID");
+		
+		if(personExtension.getString("PersonData1") == null 
+				|| personExtension.getString("PersonData2") == null
+				|| personId == null
+				|| UUID == null){
+			log.info(" UUID or personId or PersonData2 or PersonData1  is null");
+			return;
+		}
+		List<Device> deviceList = deviceService.list(Long.parseLong(personExtension.getString("PersonData1")));
+		
+		Map<String,Device> mapDevice = deviceList.stream().collect(Collectors.toMap( e -> e.getDeviceUuid(), e -> e));		
+		if(!mapDevice.containsKey(UUID)){
+			log.info(" 上传设备未加入管理");
+			return;
+		}
+		
+		CheckStudent checkStudent = new CheckStudent();
+		checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
+		checkStudent.setCheckTime(compareObj.getDate("CompareTime"));
+		checkStudent.setClassId(Long.parseLong(personExtension.getString("PersonData2")));
+		checkStudent.setSchoolId(Long.parseLong(personExtension.getString("PersonData1")));
+		checkStudent.setStudentId(Long.parseLong(personId));
+		checkStudent.setStudentName(personInfo.getString("PersonName"));
+		
+		//图片
+		String pic = dataObj.getJSONObject("CaptureInfo").getString("FacePicture");
+		byte[] picByte = Base64.decode(pic);
+		//上传图片
+		String url;
+		try {
+			url = uploadImg(picByte);
+		} catch (Exception e1) {
+			log.info("图片上传失败");
+			url="";
+		}
+		checkStudent.setCheckPhoto(url);
+		//获取抓拍设备
+		Device photoDevice = mapDevice.get(UUID);
 		if(CHECK_TYPE == 2){//时间段考勤
 			
 		}else{
 			try {
 				//  消息发送
 				if(CHECK_MESSAGE_TYPE == null || CHECK_MESSAGE_TYPE.intValue() == 1 || CHECK_MESSAGE_TYPE.intValue() == 3){//微信
-					modelMessageService.sendStudentCheck(checkStudent,device);
+					modelMessageService.sendStudentCheck(checkStudent,photoDevice);
 				}
 				if(CHECK_MESSAGE_TYPE.intValue() == 2 || CHECK_MESSAGE_TYPE.intValue() == 3){//短信
 					String message = "";
 					String phone="";
-					if(device.getInOrOut() ==1){//进校
+					if(photoDevice.getInOrOut() ==1){//进校
 						//家长您好，您的孩子%s在%s%s，如有问题，请尽快联系学校及老师。"
 						message = String.format(Conf.IN_OR_OUT_MESSAGE, checkStudent.getStudentName(),fmtCheck.format(checkStudent.getCheckTime()),"进校");
 					}else{//出校
@@ -128,13 +208,13 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 					}
 				}
 				checkStudent.setType(CHECK_MESSAGE_TYPE);
-				checkStudent.setCondition(device.getInOrOut());
+				checkStudent.setCondition(photoDevice.getInOrOut());
 				checkStudentMapper.insert(checkStudent);
 			} catch (Exception e) {
 				// TODO 自动生成的 catch 块
 				e.printStackTrace();
 				checkStudent.setType(CHECK_MESSAGE_TYPE);
-				checkStudent.setCondition(device.getInOrOut());
+				checkStudent.setCondition(photoDevice.getInOrOut());
 				checkStudentMapper.insert(checkStudent);
 			}
 		}
