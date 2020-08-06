@@ -454,7 +454,9 @@ public class CameraController {
 								+	"\"PersonData2\":\""+tmpStu.getClassId()+"\"" 
 								+	"}"
 								+	"}}}";
-					String result = HttpClientUtil.postJson(url, data);
+					Map<String,String> header = new HashMap<String,String>();
+					header.put("UUID", device.getDeviceUuid());
+					String result = HttpClientUtil.postJson(url, data,header);
 					System.out.println(result);
 					JSONObject jsonObject = JSON.parseObject(result);
 					int code = jsonObject.getInteger("Code");
