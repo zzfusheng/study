@@ -281,7 +281,9 @@ public class CameraController {
 					+ "\"PersonType\" : 2,"
 					+ "\"PageNo\":%s,"
 					+ "\"PageSize\":%s}}";
-			String result = HttpClientUtil.postJson(url, String.format(data, request.getPageNo(),request.getPageSize()));
+			Map<String,String> header = new HashMap<String,String>();
+			header.put("UUID", device.getDeviceUuid());
+			String result = HttpClientUtil.postJson(url, data,header);
 			System.out.println(result);
 			//组装请求
 			JSONObject jsonObject = JSON.parseObject(result);
@@ -378,7 +380,7 @@ public class CameraController {
 							+	"}}}";
 				Map<String,String> header = new HashMap<String,String>();
 				header.put("UUID", device.getDeviceUuid());
-				String result = HttpClientUtil.postJson(url, data);
+				String result = HttpClientUtil.postJson(url, data,header);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
