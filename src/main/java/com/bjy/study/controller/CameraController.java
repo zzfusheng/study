@@ -274,7 +274,7 @@ public class CameraController {
 				}
 			}
 			if(StringUtils.isEmpty(device.getDeviceIp())) return ApiResultUtils.ERROR(-1, "camera is not exists", null);
-			String url = "http://"+device.getDeviceIp()+":8011/Request";
+			String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 			String data = "{\"Name\" : \"personListRequest\","
 					+	"\"UUID\":\""+device.getDeviceUuid()+"\","
 					+ "\"Data\" :{\"Action\" : \"getPersonList\","
@@ -429,7 +429,7 @@ public class CameraController {
 			        String name = fileName.substring(0,fileName.lastIndexOf("."));
 			        StudentInfo tmpStu = stuMap.get(name);
 			        if(tmpStu == null) continue;
-			        String url = "http://"+device.getDeviceIp()+":8011/Request";
+			        String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 					String data = "{"
 								+	"\"Name\" : \"personListRequest\","
 								+	"\"UUID\":\""+device.getDeviceUuid()+"\","
@@ -498,7 +498,7 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
-				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
 							+	"\"UUID\":\""+device.getDeviceUuid()+"\","
@@ -558,7 +558,7 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
-				String url = "http://"+device.getDeviceIp()+":8011/Request";
+				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 			  String data = "{"
 			  +	"\"Name\" : \"personListRequest\","
 			  +	"\"UUID\":\""+device.getDeviceUuid()+"\","
