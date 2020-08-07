@@ -106,11 +106,11 @@ public class WxBusinessController {
 	@PostMapping("/code")
 	public ApiResult code(@RequestBody WxUserCodeReq req,HttpServletRequest request, HttpServletResponse response){
 		if(StringUtils.isEmpty(req.getCode()) || req.getType() ==0)
-			return ApiResultUtils.ERROR(-1, "参数缺失", null);
+			return ApiResultUtils.ERROR(-99001, "参数缺失", null);
 		
 		String openId = wxBusinessUtils.getOpenIdByCode(req.getCode());
 		if(openId == null){
-			return ApiResultUtils.ERROR(-2, "openId获取失败", null);
+			return ApiResultUtils.ERROR(-99002, "openId获取失败", null);
 		}
 		WeixinOpenid  wxReq = new WeixinOpenid();
 		wxReq.setOpenId(openId);
@@ -121,7 +121,7 @@ public class WxBusinessController {
 				//家长信息自动登录
 				Parent parent = parentService.queryParentByPhone(result.getAccount());
 				if(parent == null)
-					return ApiResultUtils.ERROR(-3,"家长信息不存在，请重新输入。",null);
+					return ApiResultUtils.ERROR(-99003,"家长信息不存在，请重新输入。",null);
 				
 				ParentLoginUser loginUser = new ParentLoginUser();
 				loginUser.setParent(parent);
@@ -168,13 +168,13 @@ public class WxBusinessController {
 					return ApiResultUtils.SUCCESS(loginUser,null);
 				} catch (Exception e) {
 					e.printStackTrace();
-					return ApiResultUtils.ERROR(-1, "登录失败！",null);
+					return ApiResultUtils.ERROR(-99001, "登录失败！",null);
 				}
 			}else{
-				return ApiResultUtils.ERROR(-3, "未认证过，请先登录", null);
+				return ApiResultUtils.ERROR(-99003, "未认证过，请先登录", null);
 			}
 		}else{
-			return ApiResultUtils.ERROR(-333, openId, null);
+			return ApiResultUtils.ERROR(-99009, openId, null);
 		}
 	}
 	
