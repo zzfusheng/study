@@ -4,7 +4,7 @@ public class Conf {
 
 	public static final String LOGIN_KEY = "STUDY_LOGIN_KEY_%s";
 	
-	public static final String WX_P_LOGIN_KEY = "P_STUDY_WXLOGIN_KEY_";
+	public static final String WX_P_LOGIN_KEY = "P_STUDY_WXLOGIN_KEY_%s";
 	
 	public static final String REDIS_WX_LOGIN_KEY = "_const_bjy_jsession_parentid_";
 
