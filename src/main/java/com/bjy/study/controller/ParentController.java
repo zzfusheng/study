@@ -102,7 +102,7 @@ public class ParentController {
 			Parent parent = parentService.queryParentByPhone(req.getAccount());
 			if(parent == null)
 				return ApiResultUtils.ERROR(-3,"家长信息不存在，请重新输入。",null);
-			
+			 
 			ParentLoginUser loginUser = new ParentLoginUser();
 			loginUser.setParent(parent);
 			//关联学生信息
