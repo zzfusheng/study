@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
-@RequestMapping("/wxpay")
+@RequestMapping("/wx/wxpay")
 public class WeiXinPayController {
 	
 	@Autowired
