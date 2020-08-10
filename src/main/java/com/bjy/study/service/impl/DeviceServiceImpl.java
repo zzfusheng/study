@@ -218,7 +218,7 @@ public class DeviceServiceImpl implements DeviceService{
 		String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 		Map<String,String> header = new HashMap<String,String>();
 		header.put("UUID", device.getDeviceUuid());
-		String data = "{\"Name\" : \"personListRequest\",\"UUID\" : \""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"deletePersonList\",\"PersonType\" : "+type+"}\"}";
+		String data = "{\"Name\" : \"personListRequest\",\"UUID\" : \""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"deletePersonList\",\"PersonType\" : "+type+"}}";
 		String result;
 		try {
 			result = HttpClientUtil.postJson(url, data,header);
