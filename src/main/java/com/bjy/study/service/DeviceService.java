@@ -2,6 +2,8 @@ package com.bjy.study.service;
 
 import java.util.List;
 
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.camera.DeviceRsyncRequest;
 import com.bjy.study.dto.req.DeviceAddReq;
 import com.bjy.study.dto.req.DeviceListReq;
 import com.bjy.study.dto.req.DeviceUpdateReq;
@@ -49,6 +51,8 @@ public interface DeviceService {
 	void add(DeviceAddReq req);
 
 	void update(DeviceUpdateReq req);
+
+	ApiResult rsync(DeviceRsyncRequest req);
 	
 	
 }

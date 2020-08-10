@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bjy.study.common.ApiResult;
+import com.bjy.study.dto.camera.DeviceRsyncRequest;
 import com.bjy.study.dto.req.DeviceAddReq;
 import com.bjy.study.dto.req.DeviceListReq;
 import com.bjy.study.dto.req.DeviceUpdateReq;
@@ -53,6 +54,18 @@ public class DeviceController {
 	@RequestMapping("/update")
 	public ApiResult update(@RequestBody DeviceUpdateReq req){
 		deviceService.update(req);
+		return ApiResultUtils.SUCCESS();
+	}
+	
+	
+	/**
+	 * 设备人脸信息同步
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/rsync")
+	public ApiResult rsync(@RequestBody DeviceRsyncRequest req){
+		deviceService.rsync(req);
 		return ApiResultUtils.SUCCESS();
 	}
 }

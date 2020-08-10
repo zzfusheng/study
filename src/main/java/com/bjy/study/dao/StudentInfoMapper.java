@@ -105,4 +105,11 @@ public interface StudentInfoMapper {
     int updateClassBatch(@Param("list")List<StudentInfo> studentInfos);
 
     int selectByNumber(@Param("number") String number,@Param("schoolId")Long schoolId);
+    
+    /**
+     * 设备人脸同步信息查询
+     * @param schoolId
+     * @return
+     */
+    List<StudentInfo> deviceRsync(@Param("schoolId")Long schoolId);
 }

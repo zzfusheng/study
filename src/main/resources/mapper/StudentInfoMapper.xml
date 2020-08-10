@@ -834,7 +834,52 @@ and is_delete=0
 
   </select>
 
-
+ <select id="deviceRsync" resultMap="BaseResultMap">
+ 	SELECT
+		si.id,
+		si.student_id,
+		si.student_no,
+		si.student_number,
+		si.education_station_no,
+		si.NAME,
+		si.pinyin,
+		si.birthday,
+		si.nation,
+		si.sex,
+		si.last_school,
+		si.politics,
+		si.education_way,
+		si.grade_id,
+		si.class_id,
+		si.province_id,
+		si.city_id,
+		si.county_id,
+		si.address_now,
+		si.household,
+		si.post_code,
+		si.tel_number,
+		si.exam_number,
+		csp.pic_url as pic,
+		si.teacher_leader_id,
+		si.father_id,
+		si.mother_id,
+		si.creation_date,
+		si.creation_by,
+		si.update_date,
+		si.update_by,
+		si.is_delete,
+		si.school_id,
+		si.is_finish
+	FROM
+		student_info si,
+		check_student_photo csp
+	WHERE
+		si.id = csp.student_id
+	AND si.school_id = #{schoolId}
+	AND si.is_delete = 0
+	AND si.is_finish = 0;
+ 
+ </select>
 
 
 </mapper>

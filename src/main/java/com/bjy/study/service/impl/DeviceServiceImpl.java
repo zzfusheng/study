@@ -1,22 +1,36 @@
 package com.bjy.study.service.impl;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
+import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.DeviceMapper;
+import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dto.camera.DeviceRsyncRequest;
 import com.bjy.study.dto.req.DeviceAddReq;
 import com.bjy.study.dto.req.DeviceListReq;
 import com.bjy.study.dto.req.DeviceUpdateReq;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.DeviceExample;
+import com.bjy.study.model.StudentInfo;
 import com.bjy.study.service.DeviceService;
+import com.bjy.study.util.ApiResultUtils;
+import com.bjy.study.util.HttpClientUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.RedisUtil;
+import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -35,6 +49,9 @@ public class DeviceServiceImpl implements DeviceService{
 	
 	@Autowired
 	private DeviceMapper deviceMapper;
+	
+	@Autowired
+	private StudentInfoMapper studentInfoMapper;
 
 	@Override
 	public Device queryDetail(String deviceId) {
@@ -111,6 +128,79 @@ public class DeviceServiceImpl implements DeviceService{
 		device.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		deviceMapper.updateByPrimaryKeySelective(device);
 		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
+	}
+
+	@Override
+	public ApiResult rsync(DeviceRsyncRequest req) {
+		Device device = deviceMapper.selectByPrimaryKey(req.getDeviceId());
+		if(device == null) return ApiResultUtils.ERROR(-1, "设备不存在", null);
+		
+		//查询需要同的数据
+		List<StudentInfo> studentInfoList = studentInfoMapper.deviceRsync(device.getSchoolId());
+		if(studentInfoList == null || studentInfoList.size() <1){
+			return ApiResultUtils.ERROR(-1, "无需要同步的数据", null);
+		}
+		String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
+		String reqJson ="{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"addPerson\",\"PersonType\" : 2,\"PersonInfo\" :";
+		List<String> personInfoJson = new ArrayList<>();
+		for(StudentInfo temp : studentInfoList){
+			String pic;
+			try {
+				pic = HttpClientUtil.get(temp.getPic());
+			} catch (Exception e) {
+				log.info(temp.getPic() +"下载失败");
+				continue;
+			}
+			String data = "{"
+						+	"\"Name\" : \"personListRequest\","
+						+	"\"UUID\":\""+device.getDeviceUuid()+"\","
+						+	"\"Data\" :{"
+						+	"\"Action\" : \"addPerson\","
+						+	"\"PersonType\" : "+2+","
+						+	"\"PersonInfo\" :"
+						+	"{"
+						+	"\"PersonCover\":1,"
+						+	"\"PersonId\" : \""+temp.getId()+"\","
+						+	"\"PersonName\":\""+temp.getName()+"\","
+						+	"\"Sex\": "+(temp.getSex().equals("女")? 2:1)+","
+						+	"\"IDCard\":\""+temp.getStudentNumber()+"\","
+						+	"\"Nation\":\""+temp.getNation()+"\","
+						+	"\"Birthday\":\""+temp.getBirthday()+"\","
+						+	"\"Phone\":\""+temp.getTelNumber()+"\","
+						+	"\"Address\":\""+temp.getAddressNow()+"\","
+						+	"\"LimitTime\": 0,"
+						+	"\"PersonPhoto\" :\""+Base64.encode(pic.getBytes())+"\","
+						+	"\"PersonExtension\":{"
+						+	"\"PersonData1\":\""+temp.getSchoolId()+"\","
+						+	"\"PersonData2\":\""+temp.getClassId()+"\"" 
+						+	"}"
+						+	"}}}";
+			Map<String,String> header = new HashMap<String,String>();
+			header.put("UUID", device.getDeviceUuid());
+			String result;
+			try {
+				result = HttpClientUtil.postJson(url, data,header);
+				System.out.println(result);
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){//成功
+					log.info(temp.getName()+"人脸添加成功");
+				}else{
+					log.info(temp.getName()+"人脸添加失败");
+				}
+			} catch (Exception e) {
+				log.info(temp.getName()+"人脸添加失败");
+				continue;
+			}
+			try {
+				Thread.sleep(1000);
+				log.info("停顿一秒");
+			} catch (Exception e) {
+				log.info("停顿一秒报错");
+				continue;
+			}
+		}
+		return ApiResultUtils.SUCCESS();
 	}
 	
 
