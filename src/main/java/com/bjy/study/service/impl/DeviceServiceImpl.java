@@ -1,13 +1,15 @@
 package com.bjy.study.service.impl;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
-import org.apache.http.client.ClientProtocolException;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -144,11 +146,9 @@ public class DeviceServiceImpl implements DeviceService{
 		String reqJson ="{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"addPerson\",\"PersonType\" : 2,\"PersonInfo\" :";
 		List<String> personInfoJson = new ArrayList<>();
 		for(StudentInfo temp : studentInfoList){
-			String pic;
-			try {
-				pic = HttpClientUtil.get(temp.getPic());
-			} catch (Exception e) {
-				log.info(temp.getPic() +"下载失败");
+			byte[] pcByte = readPic(temp.getPic());
+			if(pcByte == null || pcByte.length < 1){
+				log.info("图片读取为空："+temp.getPic());
 				continue;
 			}
 			String data = "{"
@@ -169,7 +169,7 @@ public class DeviceServiceImpl implements DeviceService{
 						+	"\"Phone\":\""+temp.getTelNumber()+"\","
 						+	"\"Address\":\""+temp.getAddressNow()+"\","
 						+	"\"LimitTime\": 0,"
-						+	"\"PersonPhoto\" :\""+Base64.encode(pic.getBytes())+"\","
+						+	"\"PersonPhoto\" :\""+Base64.encode(pcByte)+"\","
 						+	"\"PersonExtension\":{"
 						+	"\"PersonData1\":\""+temp.getSchoolId()+"\","
 						+	"\"PersonData2\":\""+temp.getClassId()+"\"" 
@@ -204,6 +204,23 @@ public class DeviceServiceImpl implements DeviceService{
 	}
 	
 
+	private byte[] readPic(String url){
+		FileInputStream inputStream = null;
+		OutputStream out = null;
+		log.info("根据图片url获取图片base64:"+url);
+        try {
+			//读取本地图片输入流  
+			inputStream = new FileInputStream(url);  
+			int i = inputStream.available();  
+			byte[] buff = new byte[i];  //byte数组用于存放图片字节数据  
+			return buff;
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.info("图片读取失败");
+			return null;
+		}
+	        
+	}
 	
     
     

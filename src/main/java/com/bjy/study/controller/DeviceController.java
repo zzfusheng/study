@@ -65,7 +65,6 @@ public class DeviceController {
 	 */
 	@RequestMapping("/rsync")
 	public ApiResult rsync(@RequestBody DeviceRsyncRequest req){
-		deviceService.rsync(req);
-		return ApiResultUtils.SUCCESS();
+		return deviceService.rsync(req);
 	}
 }
