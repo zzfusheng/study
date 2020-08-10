@@ -87,9 +87,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		//获取用户openId
 //		String openId = wxBusinessUtils.getOpenIdByCode(orderParam.getCode());
 		
-		WeixinOpenid wxReq = new WeixinOpenid();
-		wxReq.setAccount(LoginUtils.getParentCurrentUser().getParent().getTel());
-		WeixinOpenid openidRsp = weixinOpenidService.queryDetail(wxReq);
+		WeixinOpenid openidRsp = weixinOpenidService.queryDetailByAccount(LoginUtils.getParentCurrentUser().getParent().getTel());
 		String openId = openidRsp.getOpenId();
 		if(openidRsp != null && openId == null){
 			return ApiResultUtils.ERROR(-1, "用户openId获取失败！", null);

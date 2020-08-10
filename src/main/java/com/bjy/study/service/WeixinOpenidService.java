@@ -7,6 +7,8 @@ import com.bjy.study.model.WeixinOpenid;
 public interface WeixinOpenidService {
 
 	WeixinOpenid queryDetail(WeixinOpenid wxReq);
+	
+	WeixinOpenid queryDetailByAccount(String account);
 
 	void add(WeixinOpenid wo);
 

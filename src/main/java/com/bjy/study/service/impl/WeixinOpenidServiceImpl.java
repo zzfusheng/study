@@ -61,4 +61,15 @@ public class WeixinOpenidServiceImpl implements WeixinOpenidService {
 		if(result == null || result.size() < 1) return null;
 		return result;
 	}
+
+	@Override
+	public WeixinOpenid queryDetailByAccount(String account) {
+		WeixinOpenidExample example = new WeixinOpenidExample();
+		WeixinOpenidExample.Criteria cri = example.createCriteria();
+		cri.andTypeEqualTo(1);// 1 家长 2 老师
+		cri.andAccountEqualTo(account);
+		List<WeixinOpenid> result = weixinOpenidMapper.selectByExample(example);
+		if(result == null || result.size() < 1) return null;
+		return result.get(0);
+	}
 }
