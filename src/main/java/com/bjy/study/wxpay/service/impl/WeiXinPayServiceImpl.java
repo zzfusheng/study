@@ -19,8 +19,11 @@ import com.bjy.study.model.Order;
 import com.bjy.study.model.OrderExample;
 import com.bjy.study.model.Product;
 import com.bjy.study.model.ProductExample;
+import com.bjy.study.model.WeixinOpenid;
+import com.bjy.study.service.WeixinOpenidService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.HttpClientUtil;
+import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.WxBusinessUtils;
 import com.bjy.study.wxpay.dto.ConfirmOrderParam;
 import com.bjy.study.wxpay.sdk.WXPayUtil;
@@ -65,6 +68,9 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 	
 	@Autowired
 	private WxBusinessUtils wxBusinessUtils;
+	
+	@Autowired
+	private WeixinOpenidService weixinOpenidService;
 
 	@Override
 	public ApiResult payjsapi(ConfirmOrderParam orderParam) {
@@ -80,7 +86,11 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		
 		//获取用户openId
 		String openId = wxBusinessUtils.getOpenIdByCode(orderParam.getCode());
-		if(openId == null){
+		WeixinOpenid wxReq = new WeixinOpenid();
+		wxReq.setAccount(LoginUtils.getParentCurrentUser().getParent().getTel());
+		WeixinOpenid openidRsp = weixinOpenidService.queryDetail(wxReq);
+		openId = openidRsp.getOpenId();
+		if(openidRsp != null && openId == null){
 			return ApiResultUtils.ERROR(-1, "用户openId获取失败！", null);
 		}
 		//订单
