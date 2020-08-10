@@ -113,6 +113,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			Map<String,String> requestMap = new HashMap<>();
 			requestMap.put("appid", appId);
 			requestMap.put("mch_id", mchId);
+			requestMap.put("sub_mch_id", mchId);
 			requestMap.put("device_info", "WEB");
 			requestMap.put("nonce_str", WXPayUtil.generateNonceStr());
 			requestMap.put("sign_type", "MD5");
