@@ -5,7 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-
+import java.util.Map.Entry;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import javax.xml.parsers.DocumentBuilder;
@@ -84,14 +84,14 @@ public class WXPayUtil {
             filed.appendChild(document.createTextNode(value));
             root.appendChild(filed);
         }
-        TransformerFactory tf = TransformerFactory.newInstance();
-        Transformer transformer = tf.newTransformer();
-        DOMSource source = new DOMSource(document);
-        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+//        TransformerFactory tf = TransformerFactory.newInstance();
+//        Transformer transformer = tf.newTransformer();
+//        DOMSource source = new DOMSource(document);
+//        transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+//        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
         StringWriter writer = new StringWriter();
         StreamResult result = new StreamResult(writer);
-        transformer.transform(source, result);
+//        transformer.transform(source, result);
         String output = writer.getBuffer().toString(); //.replaceAll("\n|\r", "");
         try {
             writer.close();
@@ -290,6 +290,41 @@ public class WXPayUtil {
      */
     public static long getCurrentTimestampMs() {
         return System.currentTimeMillis();
+    }
+    
+    public static String callMapToXML(Map<String,String> arr) {  
+		String xml = "<xml>";
+        Iterator<Entry<String, String>> iter = arr.entrySet().iterator();
+        while (iter.hasNext()) {
+            Entry<String, String> entry = iter.next();
+            String key = entry.getKey();
+            String val = entry.getValue();
+            if (IsNumeric(val)) {
+                xml += "<" + key + ">" + val + "</" + key + ">";
+            } else
+                xml += "<" + key + "><![CDATA[" + val + "]]></" + key + ">";
+        }
+        xml += "</xml>";
+        return xml;
+    }  
+    
+    private static boolean IsNumeric(String str) {
+        if (str.matches("\\d *")) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+    
+    public static void main(String [] args){
+    	Map<String,String> requestMap = new HashMap<>();
+    	requestMap.put("code", "222");
+    	try {
+			System.out.println(WXPayUtil.callMapToXML(requestMap));
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+		}
     }
 
 }

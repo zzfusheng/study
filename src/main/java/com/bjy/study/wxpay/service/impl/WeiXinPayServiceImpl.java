@@ -98,6 +98,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		order.setProductName(product.getName());
 		order.setFee(product.getFee());
 		order.setOpenId(openId);
+		order.setCreateTime(new Date());
 		try {
 			Date startTime = new Date();
 			String startTimeStr = dateFormat.format(startTime);
@@ -126,7 +127,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			requestMap.put("notify_url", notifyUrl);
 			requestMap.put("trade_type", tradeType);
 			requestMap.put("sign", WXPayUtil.generateSignature(requestMap, secret));
-			String xml = WXPayUtil.mapToXml(requestMap);
+			String xml = WXPayUtil.callMapToXML(requestMap);
 			log.info("xml=======================:" + xml);
 			String result = HttpClientUtil.post(unifiedOrderURL, xml);
 			//接口调用就结果
