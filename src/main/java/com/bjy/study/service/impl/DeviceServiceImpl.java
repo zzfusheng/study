@@ -136,7 +136,12 @@ public class DeviceServiceImpl implements DeviceService{
 	public ApiResult rsync(DeviceRsyncRequest req) {
 		Device device = deviceMapper.selectByPrimaryKey(req.getDeviceId());
 		if(device == null) return ApiResultUtils.ERROR(-1, "设备不存在", null);
-		
+		if(cleanPersonList(device,2)){
+			log.info(device.getName()+"名单库清空成功");
+		}else{
+			log.info(device.getName()+"名单库清空失败");
+			return ApiResultUtils.ERROR(-1, "名单库清空失败", null);
+		}
 		//查询需要同的数据
 		List<StudentInfo> studentInfoList = studentInfoMapper.deviceRsync(device.getSchoolId());
 		if(studentInfoList == null || studentInfoList.size() <1){
@@ -206,6 +211,31 @@ public class DeviceServiceImpl implements DeviceService{
 			}
 		}
 		return ApiResultUtils.SUCCESS();
+	}
+	
+	
+	private boolean cleanPersonList(Device device, int type){
+		String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
+		Map<String,String> header = new HashMap<String,String>();
+		header.put("UUID", device.getDeviceUuid());
+		String data = "{\"Name\" : \"personListRequest\",\"UUID\" : \""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"deletePersonList\",\"PersonType\" : "+type+"}\"";
+		String result;
+		try {
+			result = HttpClientUtil.postJson(url, data,header);
+			System.out.println(result);
+			JSONObject jsonObject = JSON.parseObject(result);
+			int code = jsonObject.getInteger("Code");
+			if(code == 1){//成功
+				log.info(device.getName()+"人脸列表清空成功");
+				return true;
+			}else{
+				log.info(device.getName()+"人脸列表清空失败");
+				return false;
+			}
+		} catch (Exception e) {
+			log.info(device.getName()+"人脸列表清空报错");
+			return false;
+		}
 	}
 	
 
