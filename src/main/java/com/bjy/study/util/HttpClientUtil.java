@@ -78,8 +78,8 @@ public class HttpClientUtil {
 	        //设置请求和传输超时时间
 	        RequestConfig requestConfig = RequestConfig.custom().setSocketTimeout(60000).setConnectTimeout(60000).build();
 	        httpPost.setConfig(requestConfig);
-	        httpPost.setHeader("Content-Type", "text/json; charset=utf-8");
-	        httpPost.setEntity(new StringEntity(URLEncoder.encode(data, "UTF-8")));
+	        httpPost.setHeader("Content-Type", "text/xml");
+	        httpPost.setEntity(new StringEntity(data, "UTF-8"));
 	        HttpResponse response = httpClient.execute(httpPost);
 	        String httpEntityContent = getHttpEntityContent(response);
 	        httpPost.abort();
