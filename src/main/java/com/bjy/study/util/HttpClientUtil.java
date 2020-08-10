@@ -7,6 +7,7 @@ import org.apache.http.client.ClientProtocolException;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
@@ -14,10 +15,14 @@ import org.apache.http.client.methods.HttpPut;
 import org.apache.http.client.utils.URLEncodedUtils;
 import org.apache.http.entity.ContentType;
 import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.bjy.study.common.FileUtil;
 
 import java.io.*;
 import java.net.URI;
@@ -269,4 +274,56 @@ public class HttpClientUtil {
 	        httpPost.abort();
 	        return httpEntityContent;
 		}
+		
+		
+		public static byte[] download(String url) throws Exception {
+	        try {
+	            HttpGet httpGet = new HttpGet(url);
+	            RequestConfig config = RequestConfig.custom().setConnectTimeout(60000).setSocketTimeout(35000).build();
+	            CloseableHttpClient httpClient = HttpClientBuilder.create().setDefaultRequestConfig(config).build();
+	            CloseableHttpResponse response = httpClient.execute(httpGet);
+	            int statusCode = response.getStatusLine().getStatusCode();
+	            if (statusCode != 200) {
+	                httpGet.abort();
+	                throw new IllegalStateException("download - error status code :" + statusCode);
+	            }
+
+	            HttpEntity entity = response.getEntity();
+	            byte[] result = readBytes(entity.getContent());
+	            response.close();
+	            return result;
+	        } catch (Exception e) {
+	            logger.warn("download exception - ", e);
+	            return null;
+	        }
+	    }
+		
+		
+		private static byte[] readBytes(InputStream in) throws Exception {
+	        ByteArrayOutputStream baos = null;
+	        byte[] b = new byte[1024];
+
+	        try {
+	            baos = new ByteArrayOutputStream();
+
+	            int len1;
+	            while((len1 = in.read(b)) > 0) {
+	                baos.write(b, 0, len1);
+	            }
+
+	            byte[] var6 = baos.toByteArray();
+	            return var6;
+	        } catch (Exception var13) {
+	            throw var13;
+	        } finally {
+	            try {
+	                if(baos != null) {
+	                    baos.close();
+	                }
+	            } catch (IOException var12) {
+	                throw var12;
+	            }
+
+	        }
+	    }
 }

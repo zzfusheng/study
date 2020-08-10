@@ -146,10 +146,15 @@ public class DeviceServiceImpl implements DeviceService{
 		String reqJson ="{\"Name\" : \"personListRequest\",\"UUID\":\""+device.getDeviceUuid()+"\",\"Data\" :{\"Action\" : \"addPerson\",\"PersonType\" : 2,\"PersonInfo\" :";
 		List<String> personInfoJson = new ArrayList<>();
 		for(StudentInfo temp : studentInfoList){
-			byte[] pcByte = readPic(temp.getPic());
-			if(pcByte == null || pcByte.length < 1){
-				log.info("图片读取为空："+temp.getPic());
-				continue;
+			byte[] pcByte = null;
+			try {
+				pcByte = HttpClientUtil.download(temp.getPic());
+				if(pcByte == null || pcByte.length < 1){
+					log.info("图片读取为空："+temp.getPic());
+					continue;
+				}
+			} catch (Exception e1) {
+				e1.printStackTrace();
 			}
 			String data = "{"
 						+	"\"Name\" : \"personListRequest\","
