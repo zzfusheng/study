@@ -127,6 +127,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			requestMap.put("trade_type", tradeType);
 			requestMap.put("sign", WXPayUtil.generateSignature(requestMap, secret));
 			String xml = WXPayUtil.mapToXml(requestMap);
+			log.info("xml:" + xml);
 			String result = HttpClientUtil.post(unifiedOrderURL, xml);
 			//接口调用就结果
 			log.info(result);
