@@ -30,6 +30,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         		"/wx/parent/login",
         		"/wx/parent/sendMessage",
         		"/wx/business/code",
-        		"/wx/business/getOpenId"}, businessIntercepter);
+        		"/wx/business/getOpenId",
+        		"/wxpay/notifyUrl"}, businessIntercepter);
     }
 }
