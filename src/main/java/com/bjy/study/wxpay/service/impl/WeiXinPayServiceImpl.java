@@ -118,10 +118,10 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			requestMap.put("mch_id", mchId);
 			requestMap.put("device_info", "WEB");
 			requestMap.put("nonce_str", WXPayUtil.generateNonceStr());
-			requestMap.put("sign_type", "MD5");
+//			requestMap.put("sign_type", "MD5");
 			requestMap.put("body", "百家云学勤系统-");
-			requestMap.put("scene_info", "{\"h5_info\": {\"type\":\"Wap\",\"wap_url\": \"http://xueqin.baijiayun.com/app/dist/index.html\",\"wap_name\": \"学勤充值\"}}");
-			requestMap.put("detail", "商品明细");
+//			requestMap.put("scene_info", "{\"h5_info\": {\"type\":\"Wap\",\"wap_url\": \"http://xueqin.baijiayun.com/app/dist/index.html\",\"wap_name\": \"学勤充值\"}}");
+//			requestMap.put("detail", "商品明细");
 			requestMap.put("openid", openId);
 			requestMap.put("out_trade_no", outTradeNo);
 			requestMap.put("total_fee", product.getFee().intValue()+"");
