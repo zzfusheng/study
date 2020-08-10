@@ -43,6 +43,9 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 	@Value("${wx.AppSecret}")
     private String secret;
 	
+	@Value("${wx.key}")
+	private String key;
+	
 	@Value("${wx.MCH_ID}")
     private String mchId;
 	
@@ -113,11 +116,11 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			Map<String,String> requestMap = new HashMap<>();
 			requestMap.put("appid", appId);
 			requestMap.put("mch_id", mchId);
-			requestMap.put("sub_mch_id", mchId);
 			requestMap.put("device_info", "WEB");
 			requestMap.put("nonce_str", WXPayUtil.generateNonceStr());
 			requestMap.put("sign_type", "MD5");
 			requestMap.put("body", "百家云学勤系统-");
+			requestMap.put("scene_info", "{\"h5_info\": {\"type\":\"Wap\",\"wap_url\": \"http://xueqin.baijiayun.com/app/dist/index.html\",\"wap_name\": \"学勤充值\"}}");
 			requestMap.put("detail", "商品明细");
 			requestMap.put("openid", openId);
 			requestMap.put("out_trade_no", outTradeNo);
@@ -127,7 +130,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			requestMap.put("time_expire", endTimeStr);
 			requestMap.put("notify_url", notifyUrl);
 			requestMap.put("trade_type", tradeType);
-			requestMap.put("sign", WXPayUtil.generateSignature(requestMap, secret));
+			requestMap.put("sign", WXPayUtil.generateSignature(requestMap, key));
 			String xml = WXPayUtil.mapToXml(requestMap);
 			log.info("xml=======================:" + xml);
 			String result = HttpClientUtil.post(unifiedOrderURL, xml);
