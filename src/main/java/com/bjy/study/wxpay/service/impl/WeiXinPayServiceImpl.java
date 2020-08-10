@@ -103,7 +103,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			String startTimeStr = dateFormat.format(startTime);
 			//+ 30分钟
 			String endTimeStr = dateFormat.format(new Date((startTime.getTime()+(60*30*1000))));
-			String outTradeNo = dateFormatTrade.format(startTime)+IdGen.randomLong();
+			String outTradeNo = "BJYXQ"+dateFormatTrade.format(startTime);
 			
 			order.setStartTime(startTimeStr);
 			order.setEndTime(endTimeStr);
@@ -127,10 +127,10 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			requestMap.put("trade_type", tradeType);
 			requestMap.put("sign", WXPayUtil.generateSignature(requestMap, secret));
 			String xml = WXPayUtil.mapToXml(requestMap);
-			log.info("xml:" + xml);
+			log.info("xml=======================:" + xml);
 			String result = HttpClientUtil.post(unifiedOrderURL, xml);
 			//接口调用就结果
-			log.info(result);
+			log.info("result ======================:"+result);
 			Map<String,String> resultMap = WXPayUtil.xmlToMap(result);
 			String return_code= String.valueOf(resultMap.get("return_code"));
 			
