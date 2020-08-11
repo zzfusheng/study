@@ -39,7 +39,7 @@ public class WeiXinPayController {
     	orderParam.setIp(ipAddr);
     	log.info("toPay ip:" + orderParam.getIp()+"   productId:"+ orderParam.getProductId());
     	ApiResult result = weiXinPayService.payjsapi(orderParam);
-        return ApiResultUtils.SUCCESS(result,null);
+        return result;
     }
 	
 	 @RequestMapping(value ="/notifyUrl")
