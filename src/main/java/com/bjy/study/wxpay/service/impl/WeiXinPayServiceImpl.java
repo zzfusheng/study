@@ -26,9 +26,9 @@ import com.bjy.study.util.HttpClientUtil;
 import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.WxBusinessUtils;
 import com.bjy.study.wxpay.dto.ConfirmOrderParam;
+import com.bjy.study.wxpay.dto.OrderResponse;
 import com.bjy.study.wxpay.sdk.WXPayUtil;
 import com.bjy.study.wxpay.service.WeiXinPayService;
-import com.bjy.study.wxpay.util.IdGen;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -157,7 +157,25 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
             		order.setCodeUrl(resultMap.get("code_url"));
             		order.setOrderStatus(4);
             		orderMapper.insert(order);
-            		return ApiResultUtils.SUCCESS(order, null);
+            		
+            		
+            		
+            		
+            		OrderResponse  res = new OrderResponse();
+            		res.setAppId(order.getAppid());
+            		res.setNonceStr(resultMap.get("nonce_str"));
+            		res.setPackageStr("prepay_id="+resultMap.get("prepay_id"));
+            		res.setSignType("MD5");
+            		res.setTimeStamp(System.currentTimeMillis()/1000);
+            		Map<String,String> data = new HashMap<>();
+            		data.put("appId", order.getAppid());
+            		data.put("timeStamp", res.getTimeStamp()+"");
+            		data.put("nonceStr", resultMap.get("nonce_str"));
+            		data.put("package", "prepay_id="+resultMap.get("prepay_id"));
+            		data.put("signType", "MD5");
+            		res.setPaySign(WXPayUtil.generateSignature(data, key));
+            		
+            		return ApiResultUtils.SUCCESS(res, null);
             	}else{//失败
             		order.setOrderStatus(3);
             		orderMapper.insert(order);
