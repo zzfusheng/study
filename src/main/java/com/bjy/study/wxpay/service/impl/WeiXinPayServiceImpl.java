@@ -1,12 +1,15 @@
 package com.bjy.study.wxpay.service.impl;
 
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.PropertySource;
@@ -27,6 +30,7 @@ import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.WxBusinessUtils;
 import com.bjy.study.wxpay.dto.ConfirmOrderParam;
 import com.bjy.study.wxpay.dto.OrderResponse;
+import com.bjy.study.wxpay.sdk.WXPayConstants.SignType;
 import com.bjy.study.wxpay.sdk.WXPayUtil;
 import com.bjy.study.wxpay.service.WeiXinPayService;
 
@@ -158,9 +162,6 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
             		order.setOrderStatus(4);
             		orderMapper.insert(order);
             		
-            		
-            		
-            		
             		OrderResponse  res = new OrderResponse();
             		res.setAppId(order.getAppid());
             		res.setNonceStr(resultMap.get("nonce_str"));
@@ -175,6 +176,9 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
             		data.put("signType", "MD5");
             		res.setPaySign(WXPayUtil.generateSignature(data, key));
             		
+            		String signature = getSignature(resultMap.get("nonce_str"),res.getTimeStamp());
+            		if(StringUtils.isEmpty(signature)) return ApiResultUtils.ERROR(-1, "signature获取失败", null);
+            		res.setSignature(signature);
             		return ApiResultUtils.SUCCESS(res, null);
             	}else{//失败
             		order.setOrderStatus(3);
@@ -243,6 +247,37 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 			log.error(e.toString(),e);
 		}
 		return "<xml><return_code><![CDATA[SUCCESS]]></return_code><return_msg><![CDATA[OK]]></return_msg></xml>";
+	}
+	
+	
+	private String getSignature(String noncestr,long timestamp){
+		String ticket = wxBusinessUtils.getJsapiTicket();
+		if(StringUtils.isEmpty(ticket)) return null;
+		String str="jsapi_ticket="+ticket+"&noncestr="+noncestr+"&timestamp="+timestamp+"&url=http://mp.weixin.qq.com?params=value";
+		return SHA1(str);
+	}
+	
+	private String SHA1(String str) {
+	    try {
+	        MessageDigest digest = java.security.MessageDigest
+	                .getInstance("SHA-1"); //如果是SHA加密只需要将"SHA-1"改成"SHA"即可
+	        digest.update(str.getBytes());
+	        byte messageDigest[] = digest.digest();
+	        // Create Hex String
+	        StringBuffer hexStr = new StringBuffer();
+	        // 字节数组转换为 十六进制 数
+	        for (int i = 0; i < messageDigest.length; i++) {
+	            String shaHex = Integer.toHexString(messageDigest[i] & 0xFF);
+	            if (shaHex.length() < 2) {
+	                hexStr.append(0);
+	            }
+	            hexStr.append(shaHex);
+	        }
+	        return hexStr.toString();
+	    } catch (NoSuchAlgorithmException e) {
+	        e.printStackTrace();
+	    }
+	    return null;
 	}
 	
 }

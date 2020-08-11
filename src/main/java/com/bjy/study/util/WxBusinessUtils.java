@@ -53,7 +53,6 @@ public class WxBusinessUtils {
             Object obj = jsonObject.get("errcode");
             if(obj != null) throw new Exception("token获取失败:"+obj.toString());
             access_token = jsonObject.getString("access_token");
-            long expireTime = jsonObject.getLong("expires_in");
             redisUtil.set("ACCESS_TOKEN", access_token, 60*60l);
         } catch (Exception e) {
             e.printStackTrace();
@@ -107,5 +106,42 @@ public class WxBusinessUtils {
         return true;
     }
     
+    
+    public String getJsapiTicket(){
+    	//从redis获取
+        Object jsapi_ticket = redisUtil.get("JsapiTicket");
+        if (jsapi_ticket != null) {
+            return jsapi_ticket.toString();
+        }
+        try {
+			String access_token = getAccessToken();
+			String url ="https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token="+access_token+"&type=jsapi";
+			String result = HttpClientUtil.get(url);
+            JSONObject jsonObject = JSONObject.parseObject(result);
+            Object obj = jsonObject.get("errcode");
+            if("0".equals(obj.toString())){
+            	redisUtil.set("JsapiTicket", jsonObject.getString("ticket"), 60*60l);
+            	return jsonObject.getString("ticket");
+            }else{
+            	redisUtil.remove("ACCESS_TOKEN");
+            	access_token = getAccessToken();
+            	url ="https://api.weixin.qq.com/cgi-bin/ticket/getticket?access_token="+access_token+"&type=jsapi";
+            	result = HttpClientUtil.get(url);
+            	jsonObject = JSONObject.parseObject(result);
+            	obj = jsonObject.get("errcode");
+            	if("0".equals(obj.toString())){
+            		redisUtil.set("JsapiTicket", jsonObject.getString("ticket"), 60*60l);
+                	return jsonObject.getString("ticket");
+            	}else{
+            		log.info("获取JsapiTicket失败");
+            		return null;
+            	}
+            }
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.info("获取JsapiTicket报错");
+    		return null;
+		}
+    }
     
 }

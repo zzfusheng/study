@@ -16,4 +16,6 @@ public class OrderResponse {
 	private String signType;
 	
 	private String paySign;
+	
+	private String signature;
 }
