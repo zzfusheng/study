@@ -466,6 +466,7 @@ public class UserServiceImpl implements UserService {
 					childrenTemp.setLabel(temp.getClassName());
 					children.add(childrenTemp);
 					gcfurTemp.setChildren(children);
+					gradecList.add(gcfurTemp);
 					rgcDto.setDetailList(gradecList);
 				}else{
 					boolean flag = false;
@@ -480,6 +481,7 @@ public class UserServiceImpl implements UserService {
 							childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
 							childrenTemp.setLabel(temp.getClassName());
 							grdeTemp.getChildren().add(childrenTemp);
+							rgcDto.getDetailList().add(grdeTemp);
 							break;
 						}
 					}
@@ -500,6 +502,7 @@ public class UserServiceImpl implements UserService {
 						childrenTemp.setLabel(temp.getClassName());
 						children.add(childrenTemp);
 						gcfurTemp.setChildren(children);
+						rgcDto.getDetailList().add(gcfurTemp);
 					}
 				}
 			}
