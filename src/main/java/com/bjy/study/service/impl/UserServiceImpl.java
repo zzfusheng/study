@@ -406,7 +406,7 @@ public class UserServiceImpl implements UserService {
 	@Override
 	public ApiResult qryUserById(String account) {
 		User user = userDao.queryByAccount(account);
-		if(user == null){
+		if(user == null){ 
 			return ApiResultUtils.SUCCESS();
 		}
 		UserClassesRsp rsp = new UserClassesRsp();
