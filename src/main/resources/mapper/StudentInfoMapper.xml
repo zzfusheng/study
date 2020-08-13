@@ -877,7 +877,7 @@ and is_delete=0
 		si.id = csp.student_id
 	AND si.school_id = #{schoolId}
 	AND si.is_delete = 0
-	AND si.is_finish = 0;
+	AND si.is_finish = 0
  
  </select>
 
