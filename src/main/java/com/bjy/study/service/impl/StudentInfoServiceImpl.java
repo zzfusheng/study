@@ -98,13 +98,18 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int add(StudentInfoDto req, Long operatorId) {
+	public ApiResult add(StudentInfoDto req, Long operatorId) {
         log.info("addStudentInfo with req={},operatorId={}", req, operatorId);
         Preconditions.checkArgument(null != req, "请求参数不能为空");
 		StudentInfo studentInfo = new StudentInfo();
         BeanUtils.copyProperties(req, studentInfo);
         studentInfo.setCreationBy(operatorId);
         studentInfo.setUpdateBy(operatorId);
+
+      int j =   studentInfoMapper.selectByNumber(studentInfo.getStudentNumber(),studentInfo.getSchoolId());
+      if(j!=0){
+		 return  ApiResultUtils.ERROR(1003003, "内部学号已存在",null);
+	  }
 		int i=0;
 		 i=studentInfoMapper.insertSelective(studentInfo);
 		if(!CollectionUtils.isEmpty(req.getParents())){
@@ -117,7 +122,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			parentMapper.insertAll(req.getParents());
 
 		}
-        return i;
+        return ApiResultUtils.SUCCESS();
 	}
 
 	/**
@@ -127,11 +132,23 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	 */
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public int mod(StudentInfoDto req, Long operatorId) {
+	public ApiResult mod(StudentInfoDto req, Long operatorId) {
 		Preconditions.checkArgument(req != null, "req is null");
 		StudentInfo studentInfo = new StudentInfo();
         BeanUtils.copyProperties(req, studentInfo);
 		studentInfo.setUpdateBy(operatorId);
+		if(StringUtils.isNotBlank(req.getStudentNumber())){
+
+			StudentInfoExample example = new StudentInfoExample();
+			StudentInfoExample.Criteria criteria = example.createCriteria();
+			criteria.andIsDeleteEqualTo(0);
+			criteria.andIdNotEqualTo(req.getId());
+			criteria.andStudentNumberEqualTo(req.getStudentNumber());
+			List<StudentInfo> infoList = studentInfoMapper.selectByExample(example);
+			if(!CollectionUtils.isEmpty(infoList)){
+			return  ApiResultUtils.ERROR(1003003, "内部学号已存在",null);
+			}
+		}
 		int i =studentInfoMapper.updateByPrimaryKeySelective(studentInfo);
 		if(!CollectionUtils.isEmpty(req.getParents())){
 			ParentExample parentExample = new ParentExample();
@@ -148,7 +165,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			}
 				parentMapper.insertAll(req.getParents());
 		}
-        return i;
+        return ApiResultUtils.SUCCESS();
 	}
 	/**
 	 * 根据{学生信息}id删除数据

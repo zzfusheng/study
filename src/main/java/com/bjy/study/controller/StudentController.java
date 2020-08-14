@@ -59,12 +59,11 @@ public class StudentController {
     public ApiResult add(@RequestBody StudentInfoDto req)
     {
         try {
-            studentInfoService.add(req, LoginUtils.getCurrentUser().getId());
+            return  studentInfoService.add(req, LoginUtils.getCurrentUser().getId());
         }catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003001, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "添加失败",null);
         }
-        return ApiResultUtils.SUCCESS();
     }
 
     @ResponseBody
@@ -72,12 +71,11 @@ public class StudentController {
     public ApiResult mod(@RequestBody StudentInfoDto req)
     {
         try {
-            studentInfoService.mod(req, LoginUtils.getCurrentUser().getId());
+           return studentInfoService.mod(req, LoginUtils.getCurrentUser().getId());
         } catch (Exception e) {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003002, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"修改失败",null);
         }
-        return ApiResultUtils.SUCCESS();
     }
 
     @ResponseBody

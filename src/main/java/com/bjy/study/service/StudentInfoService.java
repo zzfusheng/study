@@ -17,13 +17,13 @@ public interface StudentInfoService {
      * @param req {学生信息}对象
      * @return 结果
      */
-    int add(StudentInfoDto req, Long operatorId);
+    ApiResult add(StudentInfoDto req, Long operatorId);
     /**
      * 更新{学生信息}数据
      * @param req {学生信息}对象
      * @return 结果
      */
-    int mod(StudentInfoDto req, Long operatorId);
+    ApiResult mod(StudentInfoDto req, Long operatorId);
     /**
      * 根据{学生信息}id删除数据
      * @param req {学生信息}id
