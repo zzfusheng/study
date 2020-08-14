@@ -1,5 +1,6 @@
 package com.bjy.study.controller;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,6 +24,8 @@ public class MessageController {
 	@RequestMapping("/send")
 	public ApiResult send(@RequestBody SendMessageReq req){
 		req.validate();
+		if(StringUtils.isEmpty(req.getMsg()))
+			return ApiResultUtils.ERROR(-1, "信息不能为空", null);
 		if(messageService.send(req))
 			return ApiResultUtils.SUCCESS();
 		else
