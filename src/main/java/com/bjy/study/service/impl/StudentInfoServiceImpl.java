@@ -137,12 +137,14 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		StudentInfo studentInfo = new StudentInfo();
         BeanUtils.copyProperties(req, studentInfo);
 		studentInfo.setUpdateBy(operatorId);
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		if(StringUtils.isNotBlank(req.getStudentNumber())){
 
 			StudentInfoExample example = new StudentInfoExample();
 			StudentInfoExample.Criteria criteria = example.createCriteria();
 			criteria.andIsDeleteEqualTo(0);
 			criteria.andIdNotEqualTo(req.getId());
+			criteria.andSchoolIdEqualTo(schoolId);
 			criteria.andStudentNumberEqualTo(req.getStudentNumber());
 			List<StudentInfo> infoList = studentInfoMapper.selectByExample(example);
 			if(!CollectionUtils.isEmpty(infoList)){
