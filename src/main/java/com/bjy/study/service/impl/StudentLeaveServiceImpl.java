@@ -40,7 +40,7 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 	private MessageService messageService;
 	
 	@Autowired
-	private CheckStudentService checkStudentService;
+	private CheckStudentService checkStudentService; 
 
 	private static final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 	
