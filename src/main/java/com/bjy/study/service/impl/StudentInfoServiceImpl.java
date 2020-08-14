@@ -487,9 +487,16 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setEducationStationNo(educationNo);
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
-				//Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
-				Date birth=new Date(date);
-				studentInfo.setBirthday(birth);
+				if(!("/").equals(date.substring(5,6))||!("/").equals(date.substring(8,9))){
+					objects.add("日期格式错误");
+					failList.add(objects);
+					continue;
+				}else{
+					//Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
+					Date birth=new Date(date);
+					studentInfo.setBirthday(birth);
+				}
+
 			}
 
 			studentInfo.setNation(objects.get(6).toString());
