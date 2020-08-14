@@ -357,7 +357,20 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		}
 		List<StudentInfo> sucessList = new ArrayList<>();
 		List<Object> failList = new ArrayList<>();
+		if(1==procType) {//全量
+			StudentInfoExample studentInfoExample = new StudentInfoExample();
+			StudentInfoExample.Criteria criteria = studentInfoExample.createCriteria();
+			criteria.andSchoolIdEqualTo(schoolId);
+			criteria.andIsDeleteEqualTo(0);
+			criteria.andIsFinishEqualTo(0);
+			StudentInfo studentInfo = new StudentInfo();
+			studentInfo.setIsDelete(1);
+			studentInfo.setUpdateBy(operatorId);
+			studentInfoMapper.updateByExampleSelective(studentInfo,studentInfoExample);
+		}
 		for (List<Object> objects : bodyDatas) {
+
+
 			if(StringUtils.isBlank(objects.get(0).toString())||StringUtils.isBlank(objects.get(1).toString())
 					||StringUtils.isBlank(objects.get(3).toString())||
 					StringUtils.isBlank(objects.get(7).toString())||StringUtils.isBlank(objects.get(8).toString())||StringUtils.isBlank(objects.get(12).toString())||
