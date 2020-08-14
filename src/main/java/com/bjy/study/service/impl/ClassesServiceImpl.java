@@ -59,6 +59,8 @@ public class ClassesServiceImpl implements ClassesService {
 		Criteria cri = exam.createCriteria();
 		cri.andIdIn(classesList);
 		cri.andSchoolIdEqualTo(schoolId);
+		cri.andIsDelEqualTo(0);
+		cri.andIsGraduEqualTo(0);
 		List<Classes> list = classesMapper.selectByExample(exam);
 		return list;
 	}

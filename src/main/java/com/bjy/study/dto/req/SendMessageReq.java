@@ -2,6 +2,8 @@ package com.bjy.study.dto.req;
 
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.google.common.base.Preconditions;
 
 import lombok.Data;
@@ -17,6 +19,6 @@ public class SendMessageReq {
 	
 	public void validate() {
 		Preconditions.checkArgument(null != receiver, "短信接收人不能为空");
-		Preconditions.checkArgument(null != msg, "信息内容不能为空");
+		Preconditions.checkArgument(!StringUtils.isEmpty(msg), "信息内容不能为空");
 	}
 }
