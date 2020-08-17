@@ -8,10 +8,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Resource;
 
 import com.bjy.study.common.ApiResult;
-import com.bjy.study.dao.BehaviorInfoMapper;
-import com.bjy.study.dao.ClassesMapper;
-import com.bjy.study.dao.StudentInfoMapper;
-import com.bjy.study.dao.TeacherMapper;
+import com.bjy.study.dao.*;
 import com.bjy.study.dto.req.BehaviorInfoDto;
 import com.bjy.study.dto.req.MessageReceiver;
 import com.bjy.study.dto.req.SendMessageReq;
@@ -56,6 +53,8 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 	@Autowired
 	private TeacherMapper teacherMapper;
 
+	@Autowired
+	private UserDao userDao;
 
 
 
@@ -266,9 +265,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 			if(null!=studentInfo){
 				resp.setPic(studentInfo.getPic());
 			}
-			Teacher teacher=teacherMapper.selectByPrimaryKey(info.getCreationBy());
-			if(null!=teacher){
-				resp.setTeacherName(teacher.getName());
+			User user =userDao.queryUserById(info.getCreationBy());
+			if(null!=user){
+				resp.setTeacherName(user.getName());
 			}else {
 				resp.setTeacherName("无名");
 			}

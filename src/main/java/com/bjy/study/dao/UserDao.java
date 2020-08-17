@@ -57,4 +57,6 @@ public interface UserDao {
 
 	List<StudentRsp> queryStudentsByAccount(@Param("account")String account);
 
+	User queryUserById(@Param("userId") Long id);
+
 }
