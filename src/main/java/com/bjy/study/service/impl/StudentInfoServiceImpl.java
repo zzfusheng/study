@@ -519,7 +519,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			studentInfo.setEducationStationNo(educationNo);
 			String date = objects.get(5).toString();
 			if(StringUtils.isNotBlank(date)){
-				if(!("/").equals(date.substring(5,6))||!("/").equals(date.substring(8,9))){
+				if(!("/").equals(date.substring(4,5))||!("/").equals(date.substring(7,8))){
 					objects.add("日期格式错误");
 					failList.add(objects);
 					continue;
