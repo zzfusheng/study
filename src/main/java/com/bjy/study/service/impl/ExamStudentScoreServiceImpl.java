@@ -1172,6 +1172,8 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
     public ApiResult historyExamMobileList(ExamMoblieListReq req, Long operatorId) {
         log.info("historyExamMobileList with params={},operatorId={}", req, operatorId);
         Long schoolId= LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+        StudentRsp resp =  LoginUtils.getParentCurrentUser().getCurrentStudent();
+        System.out.println(resp.getName());
         if(null==req.getStudentId()){
             return  ApiResultUtils.ERROR(1003003, "学生id不存在",null);
         }

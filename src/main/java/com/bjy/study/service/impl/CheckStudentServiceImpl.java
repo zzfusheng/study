@@ -391,6 +391,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			req.getPageDto().setPageNum(1);
 			req.getPageDto().setPageSize(10);
 		}
+		csExample.setOrderByClause("check_time DESC");
 		int rows = checkStudentMapper.countByExample(csExample);
 		req.getPageDto().setCount(rows);
 		csExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
