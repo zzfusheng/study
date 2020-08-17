@@ -341,10 +341,18 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
 		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
 		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
+		
+		List<Long> stuIds = new ArrayList<>();
+		for(CheckStudent cs : csList){
+			stuIds.add(cs.getStudentId());
+		}
+		if(stuIds.size() < 1){
+			return null;
+		}
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
-		stuCri.andClassIdEqualTo(req.getClassId());
+		stuCri.andStudentIdIn(stuIds);
 		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
@@ -386,24 +394,31 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
 		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
 		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
+		csExample.setOrderByClause("check_time DESC");
 		if(req.getPageDto() ==null){
 			req.setPageDto(new PageDto());
 			req.getPageDto().setPageNum(1);
 			req.getPageDto().setPageSize(10);
 		}
-		csExample.setOrderByClause("check_time DESC");
 		int rows = checkStudentMapper.countByExample(csExample);
 		req.getPageDto().setCount(rows);
 		csExample.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
 		csExample.setLimitEnd(req.getPageDto().getPageSize());
 		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
 		
+		List<Long> stuIds = new ArrayList<>();
+		for(CheckStudent cs : csList){
+			stuIds.add(cs.getStudentId());
+		}
+		if(stuIds.size() < 1){
+			return null;
+		}
 		req.getPageDto().setCurPageCount(csList != null? csList.size():0);
 		
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
-		stuCri.andClassIdEqualTo(req.getClassPcId());
+		stuCri.andStudentIdIn(stuIds);
 		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
