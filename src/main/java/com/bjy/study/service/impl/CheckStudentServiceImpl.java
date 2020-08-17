@@ -352,7 +352,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
-		stuCri.andStudentIdIn(stuIds);
+		stuCri.andIdIn(stuIds);
 		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
@@ -418,7 +418,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		//查询学生信息
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
-		stuCri.andStudentIdIn(stuIds);
+		stuCri.andIdIn(stuIds);
 		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
