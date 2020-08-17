@@ -249,8 +249,9 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                   scoreList1.add(point);
                 }
                 if(!type){
-                    BigDecimal sum = scoreList1.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
-                    resp.setTotalScore(String.valueOf(sum));
+                        BigDecimal sum = scoreList1.stream().map(x -> new BigDecimal(x)).reduce(BigDecimal.ZERO,BigDecimal::add);
+                        resp.setTotalScore(String.valueOf(sum));
+
                 }
                 resp.setScore(scoreList1);
                 respList.add(resp);
@@ -547,7 +548,12 @@ public class ExamStudentScoreServiceImpl implements ExamStudentScoreService {
                 studentScore.setSubjectName(subject.getSubjectName());
                 studentScore.setSubjectScore(subject.getSubjectScore());
                 studentScore.setScoreType(subject.getScoreType());
-                studentScore.setStudentScore(objects.get(4+i).toString());
+                if(StringUtils.isNotBlank(objects.get(4+i).toString())){
+                    studentScore.setStudentScore(objects.get(4+i).toString());
+                }else{
+                    studentScore.setStudentScore("0");
+                }
+
                 i=i+1;
                 sucessList.add(studentScore);
             }
