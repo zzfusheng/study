@@ -340,6 +340,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		if(req.getCondition() != null) cri.andConditionEqualTo(req.getCondition());
 		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
 		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
+		csExample.setOrderByClause("check_time DESC");
 		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
 		
 		List<Long> stuIds = new ArrayList<>();
