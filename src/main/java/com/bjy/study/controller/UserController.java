@@ -455,7 +455,7 @@ public class UserController {
 				tempLongList.add(temp.getGradeId());
 			}
 			//查询所有年级信息
-			dto.setGradeList(gradeService.list(tempLongList,qryUser.getSchoolId()));
+			if(tempLongList != null)dto.setGradeList(gradeService.list(tempLongList,qryUser.getSchoolId()));
 			gradeClassList.put(key, dto);
 		}
 		loginUser.setGradeClassList(gradeClassList);
