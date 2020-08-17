@@ -33,9 +33,10 @@ public class AttendanceStandardsServiceImpl implements AttendanceStandardsServic
 
 	@Override
 	public AttendanceStandards detail(AttendanceStandards req) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		AttendanceStandardsExample example = new AttendanceStandardsExample();
 		AttendanceStandardsExample.Criteria cri = example.createCriteria();
-		cri.andSchoolIdEqualTo(req.getSchoolId());
+		cri.andSchoolIdEqualTo(schoolId);
 		cri.andGradeIdEqualTo(req.getGradeId());
 		List<AttendanceStandards> result = attendanceStandardsMapper.selectByExample(example);
 		if(result == null || result.size() < 1) return null;
