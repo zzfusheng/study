@@ -474,7 +474,9 @@ public class CameraController {
 							+	"\"PersonData2\":\""+req.getClassId()+"\""
 							+	"}"
 							+	"},\"Result\":-1}}";
-				String result = HttpClientUtil.postJson(url, data);
+				Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device.getDeviceUuid());
+				String result = HttpClientUtil.postJson(url, data,header);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
@@ -521,7 +523,9 @@ public class CameraController {
 				+"\"PersonId\": \""+person.getStudentId()+"\""
 				+"}"
 				+"}";
-			  	String result = HttpClientUtil.postJson(url, data);
+			  Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device.getDeviceUuid());
+				String result = HttpClientUtil.postJson(url, data,header);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
