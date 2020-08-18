@@ -71,7 +71,7 @@ public class TeacherAcademicServiceImpl implements TeacherAcademicService {
 		cri.andClassIdEqualTo(req.getClassId());
 		cri.andSubjectEqualTo(req.getSubject());
 		List<TeacherAcademic> list = teacherAcademicMapper.selectByExample(exam);
-		if(list != null) return list.get(0);
+		if(list != null && list.size() > 0) return list.get(0);
 		return null;
 	}
 
