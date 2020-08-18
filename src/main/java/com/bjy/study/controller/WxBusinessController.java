@@ -10,8 +10,11 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import com.bjy.study.dto.rsp.ClassesResp;
+import com.bjy.study.model.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,15 +27,6 @@ import com.bjy.study.dto.GradeClassesDto;
 import com.bjy.study.dto.ParentLoginUser;
 import com.bjy.study.dto.req.WxUserCodeReq;
 import com.bjy.study.dto.rsp.StudentRsp;
-import com.bjy.study.model.Classes;
-import com.bjy.study.model.Menu;
-import com.bjy.study.model.Parent;
-import com.bjy.study.model.Role;
-import com.bjy.study.model.School;
-import com.bjy.study.model.User;
-import com.bjy.study.model.UserClasses;
-import com.bjy.study.model.UserRole;
-import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.GradeService;
 import com.bjy.study.service.MenuService;
@@ -245,8 +239,29 @@ public class WxBusinessController {
 		List<Long> tempLongList = null;
 		for(Long key : roleClassMap.keySet()){
 			GradeClassesDto dto = new GradeClassesDto();
+			List<ClassesResp> respList = new ArrayList<>();
 			//查询所有班级信息
-			dto.setClassList(classesService.list(roleClassMap.get(key),qryUser.getSchoolId()));
+			List<Classes> classesList = classesService.list(roleClassMap.get(key),qryUser.getSchoolId());
+			if(!CollectionUtils.isEmpty(classesList)){
+				for(Classes classes :classesList){
+					ClassesResp classesResp = new ClassesResp();
+					classesResp.setId(classes.getId());
+					classesResp.setClassName(classes.getClassName());
+					classesResp.setClassCode(classes.getClassCode());
+					classesResp.setIsDel(classes.getIsDel());
+					classesResp.setIsGradu(classes.getIsGradu());
+					classesResp.setGradeId(classes.getGradeId());
+					classesResp.setSchoolId(classes.getSchoolId());
+					Grade grade=	gradeService.qureryGradeById(classes.getGradeId());
+					if(null!=grade){
+						classesResp.setGradeName(grade.getGradeName());
+					}
+					respList.add(classesResp);
+
+				}
+
+			}
+			dto.setClassList(respList);
 			
 			tempLongList = new ArrayList<>();
 			for(Classes temp : dto.getClassList()){
