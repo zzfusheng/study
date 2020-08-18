@@ -211,8 +211,8 @@ public class CameraController {
 				String data = "{\"Name\" : \"hisComListRequest\","
 						+	"\"UUID\":\""+temp.getDeviceUuid()+"\","
 						+ "\"Data\" :{\"PersonType\" : 2,"
-						+ "\"TimeBegin\" :"+request.getBeginTime() +","
-						+ "\"TimeEnd\" :"+ request.getEndTime() +","
+						+ "\"TimeBegin\" :\""+request.getBeginTime() +"\","
+						+ "\"TimeEnd\" :\""+ request.getEndTime() +"\","
 						+ "\"PageNo\":"+request.getPageNo()+","
 						+ "\"PageSize\":"+request.getPageSize()+"}}";
 
