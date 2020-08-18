@@ -312,9 +312,9 @@ public class BehaviorInfoServiceImpl implements BehaviorInfoService {
 				infoDto.setTypeName(info.getTypeName());
 				infoDto.setDetailName(info.getDetailName());
 				infoDto.setTeahcerComment(info.getTeacherComment());
-				Teacher teacher=teacherMapper.selectByPrimaryKey(info.getCreationBy());
-				if(null!=teacher){
-					infoDto.setTeahcerName(teacher.getName());
+				User user=userDao.queryUserById(info.getCreationBy());
+				if(null!=user){
+					infoDto.setTeahcerName(user.getName());
 				}else {
 					infoDto.setTeahcerName("无名");
 				}
