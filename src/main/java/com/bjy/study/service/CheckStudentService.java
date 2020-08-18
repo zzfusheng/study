@@ -28,6 +28,8 @@ public interface CheckStudentService {
 
 	List<CheckStudent> queryDetail(CheckStudentDetailReq req);
 
+	List<CheckStudent> queryCheckDetail(CheckStudent req);
+
 	String uploadImg(byte[] picByte)throws Exception;
 
 	List<CheckStudentListRsp> list(CheckStudentListReq req);
@@ -38,4 +40,5 @@ public interface CheckStudentService {
 
 	void insertBatchPhoto(Map<Long, MultipartFile> successFile);
 
+	void addTimeCheck(List<CheckStudent> checkStudentList);
 }

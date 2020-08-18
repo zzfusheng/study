@@ -687,6 +687,18 @@ public class StudentInfoServiceImpl implements StudentInfoService {
     }
 
 	@Override
+	public StudentInfo queryStudentById(Long studentId) {
+		StudentInfoExample example =new StudentInfoExample();
+		StudentInfoExample.Criteria criteria = example.createCriteria();
+		criteria.andIdEqualTo(studentId);
+		List<StudentInfo> list =  studentInfoMapper.selectByExample(example);
+		if(CollectionUtils.isEmpty(list)){
+			return  null;
+		}
+		return list.get(0);
+	}
+
+	@Override
 	public List<StudentInfo> queryListByClassId(long classId) {
 		StudentInfoExample example = new StudentInfoExample();
 		StudentInfoExample.Criteria cri = example.createCriteria();

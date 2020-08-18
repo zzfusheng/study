@@ -4,17 +4,15 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.text.SimpleDateFormat;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 
 import com.bjy.study.dao.KeepaliveRequestMapper;
-import com.bjy.study.model.KeepaliveRequest;
+import com.bjy.study.model.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +30,6 @@ import com.bjy.study.dto.camera.AddPerson;
 import com.bjy.study.dto.camera.PersonListRequest;
 import com.bjy.study.dto.camera.PersonListRsp;
 import com.bjy.study.dto.camera.RegisterRequest;
-import com.bjy.study.model.CheckStudentPhoto;
-import com.bjy.study.model.Device;
-import com.bjy.study.model.StudentInfo;
 import com.bjy.study.service.CheckStudentService;
 import com.bjy.study.service.DeviceService;
 import com.bjy.study.service.StudentInfoService;
@@ -193,6 +188,91 @@ public class CameraController {
 	}
 	
 	/**
+	 * 时间段获取断线打卡消息
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/timeCaptureInfo")
+	public ApiResult timeCaptureInfo(@RequestBody PersonListRequest request){
+		try {
+			List<Device> deviceList = deviceService.list(LoginUtils.getCurrentUser().getSchoolId());
+			Device device = new Device();
+			for(Device temp : deviceList){
+				if(StringUtils.isNotEmpty(temp.getDeviceIp())){
+					device = temp;
+					break;
+				}
+			}
+			if(StringUtils.isEmpty(device.getDeviceIp())) return ApiResultUtils.ERROR(-1, "camera is not exists", null);
+			List<CheckStudent> checkStudentList = new ArrayList<>();
+			for(Device temp : deviceList){
+				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
+				String data = "{\"Name\" : \"hisComListRequest\","
+						+	"\"UUID\":\""+temp.getDeviceUuid()+"\","
+						+ "\"Data\" :{\"PersonType\" : 2,"
+						+ "\"TimeBegin\" :"+request.getBeginTime() +","
+						+ "\"TimeEnd\" :"+ request.getEndTime() +","
+						+ "\"PageNo\":"+request.getPageNo()+","
+						+ "\"PageSize\":"+request.getPageSize()+"}}";
+
+				Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device.getDeviceUuid());
+				String result = HttpClientUtil.postJson(url, data,header);
+				log.info("时间段打卡数据同步："+result);
+				//组装请求
+				JSONObject jsonObject = JSON.parseObject(result);
+				int code = jsonObject.getInteger("Code");
+				if(code != 1){
+					log.info(temp.getDeviceUuid()+"获取断线数据失败");
+					continue;
+				}
+				JSONObject jsonData = jsonObject.getJSONObject("Data");
+//				PersonListRsp rsp = new PersonListRsp();
+//				rsp.setPageNo(jsonData.getIntValue("PageNo"));
+//				rsp.setPageSize(jsonData.getIntValue("PageSize"));
+//				rsp.setPageCount(jsonData.getIntValue("PageCount"));
+//				rsp.setTotalCount(jsonData.getIntValue("TotalCount"));
+				if(jsonData.getJSONArray("list") != null) {
+					JSONArray array = jsonData.getJSONArray("list");
+					for(int i =0 ;i < array.size() ; i++){
+						JSONObject personJson = array.getJSONObject(i);
+					CheckStudent checkStudent = new CheckStudent();
+						checkStudent.setStudentId(Long.valueOf(personJson.getString("UserID")));
+						SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
+						SimpleDateFormat sdf1 =new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+						Date date=sdf1.parse(personJson.getString("SnapTime"));
+						checkStudent.setCheckTime(date);
+						checkStudent.setCheckDate(sdf.format(date));
+						List<CheckStudent> list = checkStudentService.queryCheckDetail(checkStudent);
+						if(null==list){
+							StudentInfo studentInfo = studentInfoService.queryStudentById(checkStudent.getStudentId());
+							if(null!=studentInfo){
+								checkStudent.setStudentName(studentInfo.getName());
+								checkStudent.setSchoolId(studentInfo.getSchoolId());
+								checkStudent.setClassId(studentInfo.getClassId());
+								checkStudent.setCondition(temp.getInOrOut());
+								checkStudent.setType(1);
+								checkStudentList.add(checkStudent);
+							}
+
+						}
+
+					}
+				}
+
+			}
+
+
+			checkStudentService.addTimeCheck(checkStudentList);
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "接口调用失败", null);
+		}
+	}
+
+	/**
 	 * 抓拍消息
 	 * @param request
 	 * @return
@@ -204,15 +284,16 @@ public class CameraController {
 			JSONObject jsonObject = JSON.parseObject(sb.toString());
 			checkStudentService.addCheck(sb);
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}";
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
-					+",\"Session\" : \"\",\"Code\" : 1,\"Message\" : \"\"}"; 
+					+",\"Session\" : \"\",\"Code\" : 1,\"Message\" : \"\"}";
 		}
 	}
-	
+
+
 	/**
 	 * 获取名单列表
 	 * @param request

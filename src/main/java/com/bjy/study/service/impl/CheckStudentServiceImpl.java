@@ -312,6 +312,18 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	}
 
 	@Override
+	public List<CheckStudent> queryCheckDetail(CheckStudent req) {
+		CheckStudentExample example = new CheckStudentExample();
+		CheckStudentExample.Criteria cri = example.createCriteria();
+		cri.andCheckTimeEqualTo(req.getCheckTime());
+		cri.andStudentIdEqualTo(req.getStudentId());
+		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
+		if(result == null || result.size() <1 ) return null;
+		return result;
+	}
+
+
+	@Override
 	public String uploadImg(byte[] picByte) throws Exception {
         //获取文件后缀名
 		FileDTO input = new FileDTO();
@@ -483,5 +495,13 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			checkStudentPhotoMapper.insert(record);
 		}
 		
+	}
+
+
+	@Async
+	@Override
+	public void addTimeCheck(List<CheckStudent> checkStudentList) {
+		checkStudentMapper.insertAll(checkStudentList);
+
 	}
 }

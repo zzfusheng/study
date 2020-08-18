@@ -351,4 +351,20 @@
       `condition` = #{condition,jdbcType=INTEGER}
     where ID = #{id,jdbcType=BIGINT}
   </update>
+
+
+  <!-- 批量插入 -->
+  <insert id="insertAll" parameterType="java.util.List">
+    insert into check_student (school_id, class_id,
+    student_id, student_name, check_time,
+     check_date, type,
+    `condition`)
+    values
+    <foreach collection="list" item="it" separator=",">
+      ( #{it.schoolId,jdbcType=BIGINT}, #{it.classId,jdbcType=BIGINT},
+      #{it.studentId,jdbcType=BIGINT}, #{it.studentName,jdbcType=VARCHAR}, #{it.checkTime,jdbcType=TIMESTAMP},
+      #{it.checkDate,jdbcType=VARCHAR}, #{it.type,jdbcType=INTEGER},
+      #{it.condition,jdbcType=INTEGER})
+    </foreach>
+  </insert>
 </mapper>

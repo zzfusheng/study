@@ -28,4 +28,8 @@ public class PersonListRequest extends CommonRequest {
 	private int pageNo;
 	
 	private int pageSize;
+
+	private  String beginTime;
+
+	private String endTime;
 }

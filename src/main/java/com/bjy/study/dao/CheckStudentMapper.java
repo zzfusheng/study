@@ -93,4 +93,6 @@ public interface CheckStudentMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(CheckStudent record);
+
+    void insertAll(@Param("list") List<CheckStudent> checkStudentList);
 }
