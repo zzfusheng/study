@@ -30,6 +30,7 @@ import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.service.GradeService;
 import com.bjy.study.util.LoginUtils;
+import org.springframework.util.CollectionUtils;
 
 @Service
 public class GradeServiceImpl implements GradeService {
@@ -202,6 +203,18 @@ public class GradeServiceImpl implements GradeService {
 			list.add(result.get(key));
 		}
 		return list;
+	}
+
+	@Override
+	public Grade qureryGradeById(Long gradeId) {
+		GradeExample example = new GradeExample();
+		Criteria criteria = example.createCriteria();
+		criteria.andIdEqualTo(gradeId);
+		List<Grade> gradeList = gradeMapper.selectByExample(example);
+		if(CollectionUtils.isEmpty(gradeList)){
+			return  null;
+		}
+		return gradeList.get(0);
 	}
 
 }

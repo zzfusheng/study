@@ -29,5 +29,6 @@ public interface GradeService {
 	public void upgrade();
 
 	public List<GradeClassesForUserRsp> queryListForUser();
-	
+
+    Grade qureryGradeById(Long gradeId);
 }
