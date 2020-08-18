@@ -4,9 +4,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +13,9 @@ import java.util.stream.Collectors;
 import javax.servlet.ServletInputStream;
 import javax.servlet.http.HttpServletRequest;
 
+import com.bjy.study.dao.KeepaliveRequestMapper;
+import com.bjy.study.model.KeepaliveRequest;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,11 +29,9 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.camera.AddPerson;
-import com.bjy.study.dto.camera.KeepaliveRequest;
 import com.bjy.study.dto.camera.PersonListRequest;
 import com.bjy.study.dto.camera.PersonListRsp;
 import com.bjy.study.dto.camera.RegisterRequest;
-import com.bjy.study.model.CheckStudent;
 import com.bjy.study.model.CheckStudentPhoto;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.StudentInfo;
@@ -53,6 +52,7 @@ import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
  */
 @RestController
 @RequestMapping("/camera")
+@Slf4j
 public class CameraController {
 
 	@Autowired
@@ -66,6 +66,8 @@ public class CameraController {
 	
 	@Autowired
 	private RedisUtil redisUtil;
+	@Autowired
+	private KeepaliveRequestMapper keepaliveRequestMapper;
 
 	/**
 	 * 注册
@@ -163,7 +165,7 @@ public class CameraController {
 			req.setName(jsonObject.getString("Name"));
 			req.setTimeStamp(jsonObject.getLong("TimeStamp"));
 			req.setDeviceId(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceId"));
-			req.setDeviceUUID(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceUUID"));
+			req.setDeviceUuid(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceUUID"));
 			req.setDeviceType(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getIntValue("DeviceType"));
 			req.setDeviceIp(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceIp"));
 			req.setDeviceMac(jsonObject.getJSONObject("Data").getJSONObject("DeviceInfo").getString("DeviceMac"));
@@ -179,6 +181,8 @@ public class CameraController {
 			
 			//设备心跳信息放入redis
 			redisUtil.set("DEVICE_"+req.getDeviceId(), req.getSession());
+			log.info("设备心跳信息："+JSONObject.toJSONString(req));
+			keepaliveRequestMapper.insertSelective(req);
 			return String.format("{\"Name\" : \"heartbeatResponse\",\"TimeStamp\" : %s,\"Session\" : \"%s\",\"EventCount\":0,\"Code\" : 1,\"Message\" : \"\"}"
 					,System.currentTimeMillis()/1000L,req.getSession());
 		} catch (Exception e) {
@@ -495,7 +499,7 @@ public class CameraController {
 	
 	/**
 	 * 获取名单列表
-	 * @param request
+	 * @param person
 	 * @return
 	 */
 	@RequestMapping("/deletePerson")
