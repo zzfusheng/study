@@ -210,7 +210,7 @@ public class CameraController {
 				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 				String data = "{\"Name\" : \"hisComListRequest\","
 						+	"\"UUID\":\""+temp.getDeviceUuid()+"\","
-						+ "\"Data\" :{\"PersonType\" : 2,"
+						+ "\"Data\" :{\"PersonType\" : 1,"
 						+ "\"TimeBegin\" :\""+request.getBeginTime() +"\","
 						+ "\"TimeEnd\" :\""+ request.getEndTime() +"\","
 						+ "\"PageNo\":"+request.getPageNo()+","
@@ -238,25 +238,28 @@ public class CameraController {
 					for(int i =0 ;i < array.size() ; i++){
 						JSONObject personJson = array.getJSONObject(i);
 					CheckStudent checkStudent = new CheckStudent();
-						checkStudent.setStudentId(Long.valueOf(personJson.getString("UserID")));
-						SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
-						SimpleDateFormat sdf1 =new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-						Date date=sdf1.parse(personJson.getString("SnapTime"));
-						checkStudent.setCheckTime(date);
-						checkStudent.setCheckDate(sdf.format(date));
-						List<CheckStudent> list = checkStudentService.queryCheckDetail(checkStudent);
-						if(null==list){
-							StudentInfo studentInfo = studentInfoService.queryStudentById(checkStudent.getStudentId());
-							if(null!=studentInfo){
-								checkStudent.setStudentName(studentInfo.getName());
-								checkStudent.setSchoolId(studentInfo.getSchoolId());
-								checkStudent.setClassId(studentInfo.getClassId());
-								checkStudent.setCondition(temp.getInOrOut());
-								checkStudent.setType(1);
-								checkStudentList.add(checkStudent);
-							}
+					if(StringUtils.isNotBlank(personJson.getString("UserID"))){
+							checkStudent.setStudentId(Long.valueOf(personJson.getString("UserID")));
+							SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
+							SimpleDateFormat sdf1 =new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+							Date date=sdf1.parse(personJson.getString("SnapTime"));
+							checkStudent.setCheckTime(date);
+							checkStudent.setCheckDate(sdf.format(date));
+							List<CheckStudent> list = checkStudentService.queryCheckDetail(checkStudent);
+							if(null==list){
+								StudentInfo studentInfo = studentInfoService.queryStudentById(checkStudent.getStudentId());
+								if(null!=studentInfo){
+									checkStudent.setStudentName(studentInfo.getName());
+									checkStudent.setSchoolId(studentInfo.getSchoolId());
+									checkStudent.setClassId(studentInfo.getClassId());
+									checkStudent.setCondition(temp.getInOrOut());
+									checkStudent.setType(1);
+									checkStudentList.add(checkStudent);
+								}
 
+							}
 						}
+
 
 					}
 				}
