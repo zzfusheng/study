@@ -360,6 +360,12 @@ public class UserServiceImpl implements UserService {
 	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public ApiResult update(UserRegistReq req) {
+		
+		// 2   初始化用户
+		User qryUser = userDao.queryByAccount(req.getPhone());
+		if(qryUser != null && qryUser.getId().intValue() != req.getId().intValue()){
+			return ApiResultUtils.ERROR(-1, "该号码已存在，不能进行修改。", null);
+		}
 		userDao.updateUser(req.getName(),req.getPhone(),req.getId(),LoginUtils.getCurrentUser().getSchoolId());
 		//删除
 		userClassessService.delete(req.getId(), LoginUtils.getCurrentUser().getSchoolId());

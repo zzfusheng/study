@@ -67,7 +67,7 @@ public class TeacherAcademicServiceImpl implements TeacherAcademicService {
 	public TeacherAcademic queryDetail(TeacherAcademic req) {
 		TeacherAcademicExample exam = new TeacherAcademicExample();
 		TeacherAcademicExample.Criteria cri = exam.createCriteria();
-		cri.andSchoolIdEqualTo(req.getSchoolId());
+		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
 		cri.andClassIdEqualTo(req.getClassId());
 		cri.andSubjectEqualTo(req.getSubject());
 		List<TeacherAcademic> list = teacherAcademicMapper.selectByExample(exam);

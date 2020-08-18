@@ -131,6 +131,7 @@ public class UserController {
 	@PostMapping("/update")
 	public ApiResult update(@RequestBody UserRegistReq req){
 		try {
+			
 			return userService.update(req);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
