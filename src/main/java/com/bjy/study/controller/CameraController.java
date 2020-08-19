@@ -353,8 +353,8 @@ public class CameraController {
 				}
 				//组装图片地址
 				List<CheckStudentPhoto> photoList = new ArrayList<>();
-				if(ids != null) photoList = checkStudentService.selectPhotoList(ids);
-				if(photoList != null){
+				if(ids != null && ids.size() > 0) photoList = checkStudentService.selectPhotoList(ids);
+				if(photoList != null && photoList.size() > 0){
 					Map<Long,CheckStudentPhoto> map = photoList.stream().collect(Collectors.toMap(e -> e.getStudentId(), e -> e));
 					for(PersonListRsp.Person temp : personList){
 						if(map.get(Long.parseLong(temp.getPersonId())) != null){
