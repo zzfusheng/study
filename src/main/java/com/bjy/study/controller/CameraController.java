@@ -542,6 +542,8 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			for(Device device : deviceList){
+				log.info("编辑头像设备Ip："+device.getDeviceIp());
+				log.info("编辑头像设备信息"+JSONObject.toJSONString(device));
 				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 				String data = "{"
 							+	"\"Name\" : \"personListRequest\","
