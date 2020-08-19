@@ -127,6 +127,7 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 //		cri.andPhoneEqualTo(LoginUtils.getParentCurrentUser().getParent().getTel());
 		cri.andStudentIdEqualTo(LoginUtils.getParentCurrentUser().getCurrentStudent().getId());
 		if(StringUtils.isNotEmpty(req.getMessage()))cri.andMsgLike("%"+req.getMessage()+"%");
+		example.setOrderByClause("send_time desc");
 		
 		//查询数据总数
         int rowNum = messageStudentMapper.countByExample(example);
