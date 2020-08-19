@@ -325,6 +325,7 @@
 		and g.school_id = #{schoolId}
 		and cl.school_id = #{schoolId}
 		and cl.is_gradu = 0
+	  and cl.is_del=0
 	order by g.grade_id asc
 </select>
 </mapper>
