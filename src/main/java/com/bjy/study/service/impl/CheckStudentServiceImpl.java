@@ -306,6 +306,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		CheckStudentExample.Criteria cri = example.createCriteria();
 		cri.andCheckDateEqualTo(req.getDate());
 		cri.andStudentIdEqualTo(LoginUtils.getParentCurrentUser().getCurrentStudent().getId());
+		example.setOrderByClause(" check_time DESC");
 		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
 		if(result == null || result.size() <1 ) return null;
 		return result;
