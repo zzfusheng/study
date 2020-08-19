@@ -91,20 +91,20 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 		cri.andClassIdEqualTo(req.getClassId());
 		cri.andStartTimeGreaterThanOrEqualTo(req.getStartTime());
 		cri.andStartTimeLessThanOrEqualTo(req.getEndTime());
-		if(StringUtils.isNotEmpty(req.getStudentName()))cri.andStudentNameEqualTo(req.getStudentName());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri.andStudentNameLike("%"+req.getStudentName()+"%");
 		
 		StudentLeaveExample.Criteria cri2 = example.createCriteria();
 		cri2.andClassIdEqualTo(req.getClassId());
 		cri2.andEndTimeGreaterThanOrEqualTo(req.getStartTime());
 		cri2.andStartTimeLessThanOrEqualTo(req.getEndTime());
-		if(StringUtils.isNotEmpty(req.getStudentName()))cri2.andStudentNameEqualTo(req.getStudentName());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri2.andStudentNameLike("%"+req.getStudentName()+"%");
 		example.or(cri2);
 		
 		StudentLeaveExample.Criteria cri3 = example.createCriteria();
 		cri3.andClassIdEqualTo(req.getClassId());
 		cri3.andStartTimeLessThanOrEqualTo(req.getStartTime());
 		cri3.andEndTimeGreaterThanOrEqualTo(req.getEndTime());
-		if(StringUtils.isNotEmpty(req.getStudentName()))cri3.andStudentNameEqualTo(req.getStudentName());
+		if(StringUtils.isNotEmpty(req.getStudentName()))cri3.andStudentNameLike("%"+req.getStudentName()+"%");
 		example.or(cri3);
 		
 		example.setOrderByClause("create_time desc");
