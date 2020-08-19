@@ -62,6 +62,7 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 		req.setStudentName(list.get(0).getName());
 		req.setStudentNo(list.get(0).getStudentNumber());
 		req.setStudentPhoto(list.get(0).getPic());
+		if(StringUtils.isEmpty(req.getStudentPhoto())) req.setStudentPhoto("");
 		studentLeaveMapper.insert(req);
 		if(req.getIsMessage() ==1){//发送短信  
 			SendMessageReq message = new SendMessageReq();
