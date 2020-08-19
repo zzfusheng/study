@@ -283,7 +283,7 @@ public class CameraController {
 	 * 抓拍消息
 	 * @param request
 	 * @return
-	 */
+	 */ 
 	@RequestMapping("/captureinfo")
 	public String captureinfo(HttpServletRequest request){
 		try {
