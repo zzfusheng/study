@@ -109,28 +109,31 @@ public class GradeServiceImpl implements GradeService {
 		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
 		//1 班级毕业
 		List<Classes> classList = classesService.list(id);
-		classesService.graduation(id);
-		//2 学生毕业
-		List<Long> classIds = new ArrayList<>();
-		for(Classes temp : classList){
-			classIds.add(temp.getId());
-		}
-		StudentInfo record = new StudentInfo();
-		record.setIsFinish(1);//毕业
-		StudentInfoExample example = new StudentInfoExample();
-		StudentInfoExample.Criteria cri = example.createCriteria();
-		cri.andSchoolIdEqualTo(schoolId);
-		cri.andGradeIdEqualTo(id);
-		cri.andClassIdIn(classIds);
-		studentMapper.updateByExampleSelective(record, example);
-		//3 年级班级关联毕业
-		UserClassesExample ucExam = new UserClassesExample();
-		UserClassesExample.Criteria ucCri = ucExam.createCriteria();
-		ucCri.andSchoolIdEqualTo(schoolId);
-		ucCri.andClassIdIn(classIds);
-		UserClasses uc = new UserClasses();
-		uc.setIsGradu(1);//毕业
-		userClassesMapper.updateByExampleSelective(uc, ucExam);
+		if(!CollectionUtils.isEmpty(classList)){
+            classesService.graduation(id);
+            //2 学生毕业
+            List<Long> classIds = new ArrayList<>();
+            for(Classes temp : classList){
+                classIds.add(temp.getId());
+            }
+            StudentInfo record = new StudentInfo();
+            record.setIsFinish(1);//毕业
+            StudentInfoExample example = new StudentInfoExample();
+            StudentInfoExample.Criteria cri = example.createCriteria();
+            cri.andSchoolIdEqualTo(schoolId);
+            cri.andGradeIdEqualTo(id);
+            cri.andClassIdIn(classIds);
+            studentMapper.updateByExampleSelective(record, example);
+            //3 年级班级关联毕业
+            UserClassesExample ucExam = new UserClassesExample();
+            UserClassesExample.Criteria ucCri = ucExam.createCriteria();
+            ucCri.andSchoolIdEqualTo(schoolId);
+            ucCri.andClassIdIn(classIds);
+            UserClasses uc = new UserClasses();
+            uc.setIsGradu(1);//毕业
+            userClassesMapper.updateByExampleSelective(uc, ucExam);
+        }
+
 	}
 
 	@Override
