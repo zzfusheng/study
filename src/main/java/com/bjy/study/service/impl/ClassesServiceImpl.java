@@ -74,7 +74,7 @@ public class ClassesServiceImpl implements ClassesService {
         cri.andClassIdEqualTo(id);
 		List<StudentInfo> list = studentInfoMapper.selectByExample(exam);
 		if(list != null && list.size() > 0){
-			throw new Exception("改班级下有关联的学生，无法删除！");
+			throw new Exception("该班级下有关联的学生，无法删除！");
 		}
 		Classes record = new Classes();
 		record.setId(id);
