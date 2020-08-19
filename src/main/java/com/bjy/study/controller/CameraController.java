@@ -289,6 +289,7 @@ public class CameraController {
 		try {
 			StringBuffer sb = getRequestJson(request);
 			JSONObject jsonObject = JSON.parseObject(sb.toString());
+			log.info("抓拍上传："+sb.toString());
 			checkStudentService.addCheck(sb);
 			return "{\"Name\" : \"captureInfoResponse\",\"TimeStamp\" : "+System.currentTimeMillis()/1000L
 					+",\"Session\" : \""+jsonObject.getString("Session")+"\",\"Code\" : 1,\"Message\" : \"\"}";
