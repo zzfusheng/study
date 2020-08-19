@@ -60,7 +60,7 @@ public class StudentLeaveServiceImpl implements StudentLeaveService {
 		req.setGradeId(list.get(0).getGradeId());
 		req.setGradeName("");
 		req.setStudentName(list.get(0).getName());
-		req.setStudentNo(list.get(0).getStudentNo());
+		req.setStudentNo(list.get(0).getStudentNumber());
 		req.setStudentPhoto(list.get(0).getPic());
 		studentLeaveMapper.insert(req);
 		if(req.getIsMessage() ==1){//发送短信  

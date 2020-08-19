@@ -14,6 +14,7 @@ import org.springframework.util.CollectionUtils;
 
 import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.ClassesMapper;
+import com.bjy.study.dao.GradeMapper;
 import com.bjy.study.dao.MessageStudentMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.BaseLoginUser;
@@ -23,6 +24,7 @@ import com.bjy.study.dto.req.ParentMessageReq;
 import com.bjy.study.dto.req.SendMessageReq;
 import com.bjy.study.dto.req.UserMessageReq;
 import com.bjy.study.model.Classes;
+import com.bjy.study.model.Grade;
 import com.bjy.study.model.MessageStudent;
 import com.bjy.study.model.MessageStudentExample;
 import com.bjy.study.model.StudentInfo;
@@ -38,6 +40,9 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 
 	@Autowired
 	private ClassesMapper classesMapper;
+	
+	@Autowired
+	private GradeMapper gradeMapper;
 	
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
@@ -102,7 +107,13 @@ public class MessageStudentServiceImpl implements MessageStudentService {
 				if(null!=classes){
 					info.setClassesName(classes.getClassName());
 				}else {
-					info.setClassesName("未知班级");
+					info.setClassesName("");
+				}
+				Grade grade = gradeMapper.selectByPrimaryKey(info.getGradeId());
+				if(null != grade){
+					info.setGradeName(grade.getGradeName());
+				}else{
+					info.setGradeName("");
 				}
 			}
 		}
