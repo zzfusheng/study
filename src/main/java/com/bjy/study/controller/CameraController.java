@@ -64,6 +64,16 @@ public class CameraController {
 	private RedisUtil redisUtil;
 	@Autowired
 	private KeepaliveRequestMapper keepaliveRequestMapper;
+	
+	/**
+	 * 注册
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/getRedisDeviceList")
+	public String getRedisDeviceList(){
+		return redisUtil.get("DEVICE_LIST_1").toString();
+	}
 
 	/**
 	 * 注册
