@@ -72,7 +72,9 @@ public class CameraController {
 	 */
 	@RequestMapping("/getRedisDeviceList")
 	public String getRedisDeviceList(){
-		return redisUtil.get("DEVICE_LIST_1").toString();
+		Object obj = redisUtil.get("DEVICE_LIST_1");
+		List<Device> device = (List<Device>) obj;
+		return JSON.toJSONString(device);
 	}
 
 	/**

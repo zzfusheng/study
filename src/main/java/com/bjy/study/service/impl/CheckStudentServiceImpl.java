@@ -152,7 +152,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		
 		Map<String,Device> mapDevice = deviceList.stream().collect(Collectors.toMap( e -> e.getDeviceUuid(), e -> e));		
 		if(!mapDevice.containsKey(UUID)){
-			log.info(" 上传设备未加入管理");
+			log.info("data:"+JSON.toJSONString(mapDevice)+"uuid:"+UUID+" 上传设备未加入管理");
 			return;
 		}
 		
