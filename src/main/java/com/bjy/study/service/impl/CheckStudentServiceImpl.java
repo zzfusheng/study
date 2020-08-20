@@ -349,7 +349,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		CheckStudentExample.Criteria cri = csExample.createCriteria();
 		cri.andCheckDateEqualTo(req.getDate());
 		cri.andClassIdEqualTo(req.getClassId());
-		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameEqualTo(req.getName());
+		if(StringUtils.isNotEmpty(req.getName())) cri.andStudentNameLike("%"+req.getName()+"%");
 		if(req.getCondition() != null) cri.andConditionEqualTo(req.getCondition());
 		if(req.getStartTime() != null) cri.andCheckTimeGreaterThanOrEqualTo(req.getStartTime());
 		if(req.getEndTime() != null) cri.andCheckTimeLessThanOrEqualTo(req.getEndTime());
