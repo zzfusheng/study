@@ -561,6 +561,216 @@ public class CheckStudentExample {
             return (Criteria) this;
         }
 
+        public Criteria andDeviceIdIsNull() {
+            addCriterion("device_id is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdIsNotNull() {
+            addCriterion("device_id is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdEqualTo(String value) {
+            addCriterion("device_id =", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdNotEqualTo(String value) {
+            addCriterion("device_id <>", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdGreaterThan(String value) {
+            addCriterion("device_id >", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdGreaterThanOrEqualTo(String value) {
+            addCriterion("device_id >=", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdLessThan(String value) {
+            addCriterion("device_id <", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdLessThanOrEqualTo(String value) {
+            addCriterion("device_id <=", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdLike(String value) {
+            addCriterion("device_id like", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdNotLike(String value) {
+            addCriterion("device_id not like", value, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdIn(List<String> values) {
+            addCriterion("device_id in", values, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdNotIn(List<String> values) {
+            addCriterion("device_id not in", values, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdBetween(String value1, String value2) {
+            addCriterion("device_id between", value1, value2, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceIdNotBetween(String value1, String value2) {
+            addCriterion("device_id not between", value1, value2, "deviceId");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidIsNull() {
+            addCriterion("device_uuid is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidIsNotNull() {
+            addCriterion("device_uuid is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidEqualTo(String value) {
+            addCriterion("device_uuid =", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidNotEqualTo(String value) {
+            addCriterion("device_uuid <>", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidGreaterThan(String value) {
+            addCriterion("device_uuid >", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidGreaterThanOrEqualTo(String value) {
+            addCriterion("device_uuid >=", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidLessThan(String value) {
+            addCriterion("device_uuid <", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidLessThanOrEqualTo(String value) {
+            addCriterion("device_uuid <=", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidLike(String value) {
+            addCriterion("device_uuid like", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidNotLike(String value) {
+            addCriterion("device_uuid not like", value, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidIn(List<String> values) {
+            addCriterion("device_uuid in", values, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidNotIn(List<String> values) {
+            addCriterion("device_uuid not in", values, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidBetween(String value1, String value2) {
+            addCriterion("device_uuid between", value1, value2, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceUuidNotBetween(String value1, String value2) {
+            addCriterion("device_uuid not between", value1, value2, "deviceUuid");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameIsNull() {
+            addCriterion("device_name is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameIsNotNull() {
+            addCriterion("device_name is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameEqualTo(String value) {
+            addCriterion("device_name =", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameNotEqualTo(String value) {
+            addCriterion("device_name <>", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameGreaterThan(String value) {
+            addCriterion("device_name >", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameGreaterThanOrEqualTo(String value) {
+            addCriterion("device_name >=", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameLessThan(String value) {
+            addCriterion("device_name <", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameLessThanOrEqualTo(String value) {
+            addCriterion("device_name <=", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameLike(String value) {
+            addCriterion("device_name like", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameNotLike(String value) {
+            addCriterion("device_name not like", value, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameIn(List<String> values) {
+            addCriterion("device_name in", values, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameNotIn(List<String> values) {
+            addCriterion("device_name not in", values, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameBetween(String value1, String value2) {
+            addCriterion("device_name between", value1, value2, "deviceName");
+            return (Criteria) this;
+        }
+
+        public Criteria andDeviceNameNotBetween(String value1, String value2) {
+            addCriterion("device_name not between", value1, value2, "deviceName");
+            return (Criteria) this;
+        }
+
         public Criteria andCheckTimeIsNull() {
             addCriterion("check_time is null");
             return (Criteria) this;
@@ -822,62 +1032,62 @@ public class CheckStudentExample {
         }
 
         public Criteria andConditionIsNull() {
-            addCriterion("`condition` is null");
+            addCriterion("condition is null");
             return (Criteria) this;
         }
 
         public Criteria andConditionIsNotNull() {
-            addCriterion("`condition` is not null");
+            addCriterion("condition is not null");
             return (Criteria) this;
         }
 
         public Criteria andConditionEqualTo(Integer value) {
-            addCriterion("`condition` =", value, "condition");
+            addCriterion("condition =", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionNotEqualTo(Integer value) {
-            addCriterion("`condition` <>", value, "condition");
+            addCriterion("condition <>", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionGreaterThan(Integer value) {
-            addCriterion("`condition` >", value, "condition");
+            addCriterion("condition >", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionGreaterThanOrEqualTo(Integer value) {
-            addCriterion("`condition` >=", value, "condition");
+            addCriterion("condition >=", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionLessThan(Integer value) {
-            addCriterion("`condition` <", value, "condition");
+            addCriterion("condition <", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionLessThanOrEqualTo(Integer value) {
-            addCriterion("`condition` <=", value, "condition");
+            addCriterion("condition <=", value, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionIn(List<Integer> values) {
-            addCriterion("`condition` in", values, "condition");
+            addCriterion("condition in", values, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionNotIn(List<Integer> values) {
-            addCriterion("`condition` not in", values, "condition");
+            addCriterion("condition not in", values, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionBetween(Integer value1, Integer value2) {
-            addCriterion("`condition` between", value1, value2, "condition");
+            addCriterion("condition between", value1, value2, "condition");
             return (Criteria) this;
         }
 
         public Criteria andConditionNotBetween(Integer value1, Integer value2) {
-            addCriterion("`condition` not between", value1, value2, "condition");
+            addCriterion("condition not between", value1, value2, "condition");
             return (Criteria) this;
         }
     }

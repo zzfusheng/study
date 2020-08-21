@@ -109,7 +109,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	@Async
 	@Override
 	public void addCheck(StringBuffer sb) {
-		
+		log.info(sb.toString());
 		//组装请求
 		JSONObject jsonObject = JSON.parseObject(sb.toString());
 		JSONObject dataObj = jsonObject.getJSONObject("Data");
@@ -183,6 +183,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		checkStudent.setCheckPhoto(url);
 		//获取抓拍设备
 		Device photoDevice = mapDevice.get(UUID);
+		checkStudent.setDeviceId(photoDevice.getDeviceId());
+		checkStudent.setDeviceUuid(photoDevice.getDeviceUuid());
+		checkStudent.setDeviceName(photoDevice.getName());
 		if(CHECK_TYPE == 2){//时间段考勤
 			
 		}else{
