@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class HttpClientUtil {
-	 private static final Logger logger = LoggerFactory.getLogger(HttpClientUtil.class);
+//	 private static final Logger logger = LoggerFactory.getLogger(HttpClientUtil.class);
 
 	    /**
 	     * 封装HTTP POST方法
@@ -54,11 +54,11 @@ public class HttpClientUtil {
 	        UrlEncodedFormEntity param = new UrlEncodedFormEntity(formparams, "UTF-8");
 	        httpPost.setEntity(param);
 	        HttpResponse response = httpClient.execute(httpPost);
-	        logger.info("************{}", response);
+//	        logger.info("************{}", response);
 	        String httpEntityContent = getHttpEntityContent(response);
-	        logger.info("************{}", httpEntityContent);
+//	        logger.info("************{}", httpEntityContent);
 	        httpPost.abort();
-	        logger.info("************{}", httpEntityContent);
+//	        logger.info("************{}", httpEntityContent);
 	        return httpEntityContent;
 
 	    }
@@ -292,7 +292,7 @@ public class HttpClientUtil {
 	            response.close();
 	            return result;
 	        } catch (Exception e) {
-	            logger.warn("download exception - ", e);
+//	            logger.warn("download exception - ", e);
 	            return null;
 	        }
 	    }
