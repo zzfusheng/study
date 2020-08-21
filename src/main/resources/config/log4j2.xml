@@ -30,9 +30,9 @@
         <Logger name="com.bjy" level="debug" />  
         
         <root level="debug" additivity="false" includeLocation="true">
-            <AppenderRef ref="console" level="debug"/>
+            <AppenderRef ref="console" level="info"/>
             <AppenderRef ref="error" level="error"/>
-            <AppenderRef ref="warn" level="debug"/>
+            <AppenderRef ref="warn" level="info"/>
         </root>
     </Loggers>  
 </Configuration>
