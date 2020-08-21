@@ -157,6 +157,8 @@ public class DeviceServiceImpl implements DeviceService{
 				if(pcByte == null || pcByte.length < 1){
 					log.info("图片读取为空："+temp.getPic());
 					continue;
+				}else{
+					log.info("图片读取成功："+temp.getPic());
 				}
 			} catch (Exception e1) {
 				e1.printStackTrace();
@@ -190,7 +192,6 @@ public class DeviceServiceImpl implements DeviceService{
 			String result;
 			try {
 				result = HttpClientUtil.postJson(url, data,header);
-				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
 				if(code == 1){//成功
