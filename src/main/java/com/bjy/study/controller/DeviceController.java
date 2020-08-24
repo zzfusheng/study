@@ -56,6 +56,19 @@ public class DeviceController {
 		deviceService.update(req);
 		return ApiResultUtils.SUCCESS();
 	}
+
+
+
+	/**
+	 * 设备删除
+	 * @param req
+	 * @return
+	 */
+	@RequestMapping("/delete")
+	public ApiResult delete(@RequestBody DeviceUpdateReq req){
+		deviceService.delete(req);
+		return ApiResultUtils.SUCCESS();
+	}
 	
 	
 	/**

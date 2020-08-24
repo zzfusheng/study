@@ -53,6 +53,7 @@ public interface DeviceService {
 	void update(DeviceUpdateReq req);
 
 	ApiResult rsync(DeviceRsyncRequest req);
-	
-	
+
+
+	void delete(DeviceUpdateReq req);
 }

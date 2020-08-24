@@ -100,6 +100,7 @@ public class DeviceServiceImpl implements DeviceService{
 		DeviceExample example = new DeviceExample();
 		DeviceExample.Criteria cri = example.createCriteria();
 		cri.andSchoolIdEqualTo(LoginUtils.getCurrentUser().getSchoolId());
+		cri.andIsDeletedEqualTo(0);
 		if(StringUtils.isNotEmpty(req.getName())) cri.andNameLike("%"+req.getName()+"%");
 		int rowNum = deviceMapper.countByExample(example);
 		//查询数据总数
@@ -131,6 +132,19 @@ public class DeviceServiceImpl implements DeviceService{
 		deviceMapper.updateByPrimaryKeySelective(device);
 		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
 	}
+
+
+	@Override
+	public void delete(DeviceUpdateReq req) {
+		Device device = new Device();
+		BeanUtils.copyProperties(req, device);
+		device.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+		device.setIsDeleted(1);
+		deviceMapper.updateByPrimaryKeySelective(device);
+		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
+
+	}
+
 
 	@Override
 	public ApiResult rsync(DeviceRsyncRequest req) {
@@ -213,8 +227,9 @@ public class DeviceServiceImpl implements DeviceService{
 		}
 		return ApiResultUtils.SUCCESS();
 	}
-	
-	
+
+
+
 	private boolean cleanPersonList(Device device, int type){
 		String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
 		Map<String,String> header = new HashMap<String,String>();
