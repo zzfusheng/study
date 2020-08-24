@@ -4,14 +4,21 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+import com.bjy.study.common.DateUtil;
+import com.bjy.study.dao.KeepaliveRequestMapper;
+import com.bjy.study.dao.SchoolDao;
+import com.bjy.study.dto.req.*;
+import com.bjy.study.dto.rsp.DeviceHeartDto;
+import com.bjy.study.model.School;
+import com.bjy.study.service.MessageService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.alibaba.fastjson.JSON;
@@ -21,9 +28,6 @@ import com.bjy.study.common.PageDto;
 import com.bjy.study.dao.DeviceMapper;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.camera.DeviceRsyncRequest;
-import com.bjy.study.dto.req.DeviceAddReq;
-import com.bjy.study.dto.req.DeviceListReq;
-import com.bjy.study.dto.req.DeviceUpdateReq;
 import com.bjy.study.model.Device;
 import com.bjy.study.model.DeviceExample;
 import com.bjy.study.model.StudentInfo;
@@ -35,6 +39,7 @@ import com.bjy.study.util.RedisUtil;
 import com.sun.org.apache.xerces.internal.impl.dv.util.Base64;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.util.CollectionUtils;
 
 /**
  * 服务实现类
@@ -44,7 +49,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class DeviceServiceImpl implements DeviceService{
-	
+
 	@Autowired
 	private RedisUtil redisUtil;
 	
@@ -54,6 +59,18 @@ public class DeviceServiceImpl implements DeviceService{
 	
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
+
+
+	@Autowired
+	private KeepaliveRequestMapper keepaliveRequestMapper;
+	@Autowired
+	private SchoolDao schoolDao;
+	@Value("${heart.mobile}")
+	private String mobile;
+
+	@Autowired
+	MessageService  messageService;
+
 
 	@Override
 	public Device queryDetail(String deviceId) {
@@ -142,6 +159,51 @@ public class DeviceServiceImpl implements DeviceService{
 		device.setIsDeleted(1);
 		deviceMapper.updateByPrimaryKeySelective(device);
 		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
+
+	}
+
+	@Override
+	public void queryDeviceHeart() {
+		Long nowTime = new  Date().getTime();
+
+		log.info("当前查询心跳时间："+new  Date());
+		DeviceExample example = new DeviceExample();
+		DeviceExample.Criteria cri = example.createCriteria();
+		cri.andIsDeletedEqualTo(0);
+		List<Device> deviceList = deviceMapper.selectByExample(example);
+		List<SendMessageReq> sendList=new ArrayList<>();
+		List<String> deviceIds = deviceList.stream().distinct().map(it->it.getDeviceId()).collect(Collectors.toList());
+		if(!CollectionUtils.isEmpty(deviceIds)){
+			Map<String,Device> deviceMap=deviceList.stream().collect(Collectors.toMap(Device::getDeviceId, Function.identity()));
+			List<DeviceHeartDto> heartDtoList=	keepaliveRequestMapper.queryDeviceHeart(deviceIds);
+			if(!CollectionUtils.isEmpty(heartDtoList)){
+				for(DeviceHeartDto dto:heartDtoList){
+					//现在的时间>最新心跳时间 20分钟
+					if(((nowTime-dto.getCreateDate().getTime())/1000f)>1200){
+						Device device = deviceMap.get(dto.getDeviceId());
+					List<School> schoolList =  schoolDao.qryById(device.getSchoolId());
+						SendMessageReq sendMessageReq =new SendMessageReq();
+						sendMessageReq.setType(4);//心跳信息
+						String msg = schoolList.get(0).getName()+"的"+device.getName()+"心跳信息存在异常，请确认";
+						List<MessageReceiver> receiverList=new ArrayList<>();
+						MessageReceiver receiver = new MessageReceiver();
+
+						receiver.setMobile(mobile);
+
+						receiverList.add(receiver);
+						sendMessageReq.setMsg(msg);
+						sendMessageReq.setReceiver(receiverList);
+						sendList.add(sendMessageReq);
+					}
+
+				}
+			}
+
+		}
+
+		if(!CollectionUtils.isEmpty(sendList)){
+			messageService.sendList(sendList);
+		}
 
 	}
 

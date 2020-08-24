@@ -91,6 +91,10 @@ public class BusinessIntercepter  extends HandlerInterceptorAdapter{
 	      //登录信息放入缓存并设置session
 			HttpSession session = request.getSession();
 			Object obj = session.getAttribute(Conf.REDIS_LOGIN_KEY);
+			//定时接口，跳过校验
+			if(request.getRequestURI().contains(".task")){
+				return  true;
+			}
 			if(obj == null){
 				response.setContentType("text/html;charset=utf-8");
 	//            response.sendRedirect(Conf.LOGIN_HTML_URL);

@@ -56,4 +56,6 @@ public interface DeviceService {
 
 
 	void delete(DeviceUpdateReq req);
+
+	void queryDeviceHeart();
 }

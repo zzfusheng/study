@@ -2,6 +2,7 @@ package com.bjy.study.dao;
 
 import java.util.List;
 
+import com.bjy.study.dto.rsp.DeviceHeartDto;
 import com.bjy.study.model.KeepaliveRequest;
 import com.bjy.study.model.KeepaliveRequestExample;
 import org.apache.ibatis.annotations.Param;
@@ -94,4 +95,6 @@ public interface KeepaliveRequestMapper {
      * @mbggenerated
      */
     int updateByPrimaryKey(KeepaliveRequest record);
+
+    List<DeviceHeartDto> queryDeviceHeart(@Param("it") List<String> deviceIds);
 }

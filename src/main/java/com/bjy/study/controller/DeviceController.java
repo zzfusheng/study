@@ -16,6 +16,8 @@ import com.bjy.study.model.Device;
 import com.bjy.study.service.DeviceService;
 import com.bjy.study.util.ApiResultUtils;
 
+import javax.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/device")
 public class DeviceController {
@@ -80,4 +82,18 @@ public class DeviceController {
 	public ApiResult rsync(@RequestBody DeviceRsyncRequest req){
 		return deviceService.rsync(req);
 	}
+
+
+
+	/**
+	 * 设备心跳信息查询报警
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/deviceHeartt.task")
+	public ApiResult heart(HttpServletRequest request){
+		deviceService.queryDeviceHeart();
+		return ApiResultUtils.SUCCESS();
+	}
+
 }
