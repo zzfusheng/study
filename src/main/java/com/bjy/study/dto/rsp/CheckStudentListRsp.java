@@ -20,7 +20,32 @@ public class CheckStudentListRsp {
     private long checkTimeLong;
     private String checkDate;
     
-    private int inOrOut;
+    private String deviceId;
+    private String deviceUuid;
+    private String deviceName;
+    
+    
+    
+    
+    public String getDeviceId() {
+		return deviceId;
+	}
+	public void setDeviceId(String deviceId) {
+		this.deviceId = deviceId;
+	}
+	public String getDeviceUuid() {
+		return deviceUuid;
+	}
+	public void setDeviceUuid(String deviceUuid) {
+		this.deviceUuid = deviceUuid;
+	}
+	public String getDeviceName() {
+		return deviceName;
+	}
+	public void setDeviceName(String deviceName) {
+		this.deviceName = deviceName;
+	}
+	private int inOrOut;
     
 	public Long getId() {
 		return id;

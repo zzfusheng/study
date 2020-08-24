@@ -387,6 +387,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
 			tempRsp.setTelNumber(tempInfo.getTelNumber());
 			tempRsp.setInOrOut(temp.getCondition());
+			tempRsp.setDeviceId(temp.getDeviceId());
+			tempRsp.setDeviceName(temp.getDeviceName());
+			tempRsp.setDeviceUuid(temp.getDeviceUuid());
 			rsp.add(tempRsp);
 		}
 		return rsp;
@@ -454,6 +457,9 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 			tempRsp.setStudentNumber(tempInfo.getStudentNumber());
 			tempRsp.setTelNumber(tempInfo.getTelNumber());
 			tempRsp.setInOrOut(temp.getCondition());
+			tempRsp.setDeviceId(temp.getDeviceId());
+			tempRsp.setDeviceName(temp.getDeviceName());
+			tempRsp.setDeviceUuid(temp.getDeviceUuid());
 			rsp.add(tempRsp);
 		}
 		return rsp;
