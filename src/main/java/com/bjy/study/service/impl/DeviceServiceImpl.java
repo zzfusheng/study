@@ -146,6 +146,7 @@ public class DeviceServiceImpl implements DeviceService{
 	public void update(DeviceUpdateReq req) {
 		Device device = new Device();
 		BeanUtils.copyProperties(req, device);
+		device.setIsDeleted(0);
 		device.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		deviceMapper.updateByPrimaryKeySelective(device);
 		redisUtil.remove("DEVICE_LIST_"+device.getSchoolId());
