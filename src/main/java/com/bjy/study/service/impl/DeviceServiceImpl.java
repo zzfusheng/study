@@ -100,6 +100,7 @@ public class DeviceServiceImpl implements DeviceService{
 			DeviceExample example = new DeviceExample();
 			DeviceExample.Criteria cri = example.createCriteria();
 			cri.andSchoolIdEqualTo(schoolId);
+			cri.andIsDeletedEqualTo(0);
 			List<Device> list = deviceMapper.selectByExample(example);
 			redisUtil.set("DEVICE_LIST_"+schoolId,list);
 			return list;
