@@ -13,6 +13,7 @@ import com.bjy.study.dao.KeepaliveRequestMapper;
 import com.bjy.study.dao.SchoolDao;
 import com.bjy.study.dto.req.*;
 import com.bjy.study.dto.rsp.DeviceHeartDto;
+import com.bjy.study.dto.rsp.DeviceHeartListResp;
 import com.bjy.study.model.School;
 import com.bjy.study.service.MessageService;
 import org.apache.commons.lang.StringUtils;
@@ -187,7 +188,7 @@ public class DeviceServiceImpl implements DeviceService{
 					List<School> schoolList =  schoolDao.qryById(device.getSchoolId());
 						SendMessageReq sendMessageReq =new SendMessageReq();
 						sendMessageReq.setType(4);//心跳信息
-						String msg = schoolList.get(0).getName()+"的"+device.getName()+"心跳信息存在异常，请确认";
+						String msg = schoolList.get(0).getName()+"的"+device.getName()+"设备心跳信息存在异常，请确认";
 						List<MessageReceiver> receiverList=new ArrayList<>();
 						MessageReceiver receiver = new MessageReceiver();
 
@@ -209,6 +210,40 @@ public class DeviceServiceImpl implements DeviceService{
 			messageService.sendList(sendList);
 		}
 
+	}
+
+	@Override
+	public ApiResult queryDeviceHeartList() {
+		Long schoolId =LoginUtils.getCurrentUser().getSchoolId();
+		Long nowTime = new  Date().getTime();
+		log.info("当前查询心跳时间："+new  Date());
+		DeviceExample example = new DeviceExample();
+		DeviceExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andIsDeletedEqualTo(0);
+		List<DeviceHeartListResp> respList = new ArrayList<>();
+		List<Device> deviceList = deviceMapper.selectByExample(example);
+		List<String> deviceIds = deviceList.stream().distinct().map(it->it.getDeviceId()).collect(Collectors.toList());
+		if(!CollectionUtils.isEmpty(deviceIds)){
+			Map<String,Device> deviceMap=deviceList.stream().collect(Collectors.toMap(Device::getDeviceId, Function.identity()));
+			List<DeviceHeartDto> heartDtoList=	keepaliveRequestMapper.queryDeviceHeart(deviceIds);
+			if(!CollectionUtils.isEmpty(heartDtoList)){
+				for(DeviceHeartDto dto:heartDtoList){
+					//现在的时间>最新心跳时间 20分钟
+						Device device = deviceMap.get(dto.getDeviceId());
+						List<School> schoolList =  schoolDao.qryById(device.getSchoolId());
+					DeviceHeartListResp resp = new DeviceHeartListResp();
+					resp.setDeviceId(dto.getDeviceId());
+					resp.setHeartTime(dto.getCreateDate());
+					resp.setSchoolId(schoolList.get(0).getId());
+					resp.setSchoolName(schoolList.get(9).getName());
+					resp.setDeviceName(device.getName());
+					respList.add(resp);
+				}
+			}
+		}
+
+		return ApiResultUtils.SUCCESS(respList,null);
 	}
 
 

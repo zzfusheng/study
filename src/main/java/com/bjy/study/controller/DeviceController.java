@@ -96,4 +96,14 @@ public class DeviceController {
 		return ApiResultUtils.SUCCESS();
 	}
 
+
+	/**
+	 * 设备心跳信息查询报警
+	 *
+	 * @return
+	 */
+	@RequestMapping("/deviceHeartList.json")
+	public ApiResult deviceHeartList(){
+		return  deviceService.queryDeviceHeartList();
+	}
 }
