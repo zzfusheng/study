@@ -90,7 +90,7 @@ public class DeviceController {
 	 * @param request
 	 * @return
 	 */
-	@RequestMapping("/deviceHeartt.task")
+	@RequestMapping("/deviceHeart.task")
 	public ApiResult heart(HttpServletRequest request){
 		deviceService.queryDeviceHeart();
 		return ApiResultUtils.SUCCESS();

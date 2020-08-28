@@ -205,6 +205,7 @@ public class DeviceServiceImpl implements DeviceService{
 		}
 
 		if(!CollectionUtils.isEmpty(sendList)){
+			log.info("心跳报警消息："+JSONObject.toJSONString(sendList));
 			messageService.sendList(sendList);
 		}
 
