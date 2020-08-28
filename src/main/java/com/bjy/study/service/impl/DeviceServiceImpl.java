@@ -234,9 +234,9 @@ public class DeviceServiceImpl implements DeviceService{
 						List<School> schoolList =  schoolDao.qryById(device.getSchoolId());
 					DeviceHeartListResp resp = new DeviceHeartListResp();
 					resp.setDeviceId(dto.getDeviceId());
-					resp.setHeartTime(dto.getCreateDate());
+					resp.setHeartTime(dto.getCreateDate().getTime());
 					resp.setSchoolId(schoolList.get(0).getId());
-					resp.setSchoolName(schoolList.get(9).getName());
+					resp.setSchoolName(schoolList.get(0).getName());
 					resp.setDeviceName(device.getName());
 					respList.add(resp);
 				}

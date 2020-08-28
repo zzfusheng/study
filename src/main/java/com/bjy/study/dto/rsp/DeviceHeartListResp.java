@@ -29,13 +29,7 @@ public class DeviceHeartListResp implements Serializable {
         this.deviceName = deviceName;
     }
 
-    public Date getHeartTime() {
-        return heartTime;
-    }
 
-    public void setHeartTime(Date heartTime) {
-        this.heartTime = heartTime;
-    }
 
     public String getDeviceId() {
         return deviceId;
@@ -52,7 +46,15 @@ public class DeviceHeartListResp implements Serializable {
 
     private  String deviceName;
 
-    private Date heartTime;
+    public Long getHeartTime() {
+        return heartTime;
+    }
+
+    public void setHeartTime(Long heartTime) {
+        this.heartTime = heartTime;
+    }
+
+    private Long heartTime;
 
     private String deviceId;
 }
