@@ -319,7 +319,7 @@ public class CameraController {
 	 * @param request
 	 * @return
 	 */
-	@RequestMapping("/personList")
+	@RequestMapping("/personList1")
 	public ApiResult personList(@RequestBody PersonListRequest request){
 		try {
 			List<Device> deviceList = deviceService.list(LoginUtils.getCurrentUser().getSchoolId());
@@ -386,6 +386,101 @@ public class CameraController {
 			return ApiResultUtils.ERROR(-1, "操作失败", null);
 		}
 	}
+
+
+
+
+	/**
+	 * 获取名单列表（修改）
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/personList")
+	public ApiResult personList2(@RequestBody PersonListRequest request){
+		try {
+			List<Device> deviceList = deviceService.list(LoginUtils.getCurrentUser().getSchoolId());
+			Device device = new Device();
+			for(Device temp : deviceList){
+				if(StringUtils.isNotEmpty(temp.getDeviceIp())){
+					device = temp;
+					break;
+				}
+			}
+			if(StringUtils.isEmpty(device.getDeviceIp())) return ApiResultUtils.ERROR(-1, "camera is not exists", null);
+			PersonListRsp rsp = null;
+			for(Device device1:deviceList){
+				String url = "http://"+device1.getDeviceIp()+":8080/eventNotification";
+				String data = "{\"Name\" : \"personListRequest\","
+						+	"\"UUID\":\""+device1.getDeviceUuid()+"\","
+						+ "\"Data\" :{\"Action\" : \"getPersonList\","
+						+ "\"PersonType\" : 2,"
+						+ "\"PageNo\":"+request.getPageNo()+","
+						+ "\"PageSize\":"+request.getPageSize()+"}}";
+				Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device1.getDeviceUuid());
+				String result = HttpClientUtil.postJson(url, data,header);
+				System.out.println(result);
+				//组装请求
+				JSONObject jsonObject = JSON.parseObject(result);
+				if(null==jsonObject.getInteger("Code")){
+					log.info(device1.getName()+"获取失败,原因"+jsonObject.getString("Result"));
+					continue;
+				}
+				int code = jsonObject.getInteger("Code");
+				if(code != 1){
+					//return ApiResultUtils.ERROR(-1, "接口调用失败", null);
+					log.info(device1.getName()+"获取失败,原因code不为1");
+					continue;
+				}
+
+				JSONObject jsonData = jsonObject.getJSONObject("Data");
+				rsp = new PersonListRsp();
+				rsp.setPageNo(jsonData.getIntValue("PageNo"));
+				rsp.setPageSize(jsonData.getIntValue("PageSize"));
+				rsp.setPageCount(jsonData.getIntValue("PageCount"));
+				rsp.setTotalCount(jsonData.getIntValue("PersonCount"));
+				List<PersonListRsp.Person> personList = new ArrayList<>();
+				List<Long> ids = new ArrayList<>();
+				if(jsonData.getJSONArray("PersonList") != null){
+					JSONArray array = jsonData.getJSONArray("PersonList");
+					for(int i =0 ;i < array.size() ; i++){
+						JSONObject personJson = array.getJSONObject(i);
+						PersonListRsp.Person temp = new PersonListRsp().new Person();
+						temp.setPersonId(personJson.getString("PersonId"));
+						temp.setPersonName(personJson.getString("PersonName"));
+						personList.add(temp);
+						ids.add(Long.parseLong(personJson.getString("PersonId")));
+					}
+					//组装图片地址
+					List<CheckStudentPhoto> photoList = new ArrayList<>();
+					if(ids != null && ids.size() > 0) photoList = checkStudentService.selectPhotoList(ids);
+					if(photoList != null && photoList.size() > 0){
+						Map<Long,CheckStudentPhoto> map = photoList.stream().collect(Collectors.toMap(e -> e.getStudentId(), e -> e));
+						for(PersonListRsp.Person temp : personList){
+							if(map.get(Long.parseLong(temp.getPersonId())) != null){
+								temp.setPicUrl(map.get(Long.parseLong(temp.getPersonId())).getPicUrl());
+							}
+						}
+					}
+				}
+				if(personList.size() > 0){
+					rsp.setList(personList);
+					break;
+				}
+
+			}
+
+
+			return ApiResultUtils.SUCCESS(rsp,null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "操作失败", null);
+		}
+	}
+
+
+
 	
 	/**
 	 * 新增
