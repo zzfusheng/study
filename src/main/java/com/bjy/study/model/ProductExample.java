@@ -1,6 +1,7 @@
 package com.bjy.study.model;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 public class ProductExample {
@@ -577,6 +578,616 @@ public class ProductExample {
 
         public Criteria andFeeNotBetween(Integer value1, Integer value2) {
             addCriterion("fee not between", value1, value2, "fee");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIsNull() {
+            addCriterion("school_id is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIsNotNull() {
+            addCriterion("school_id is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdEqualTo(Long value) {
+            addCriterion("school_id =", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotEqualTo(Long value) {
+            addCriterion("school_id <>", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdGreaterThan(Long value) {
+            addCriterion("school_id >", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdGreaterThanOrEqualTo(Long value) {
+            addCriterion("school_id >=", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdLessThan(Long value) {
+            addCriterion("school_id <", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdLessThanOrEqualTo(Long value) {
+            addCriterion("school_id <=", value, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdIn(List<Long> values) {
+            addCriterion("school_id in", values, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotIn(List<Long> values) {
+            addCriterion("school_id not in", values, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdBetween(Long value1, Long value2) {
+            addCriterion("school_id between", value1, value2, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andSchoolIdNotBetween(Long value1, Long value2) {
+            addCriterion("school_id not between", value1, value2, "schoolId");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodIsNull() {
+            addCriterion("pay_period is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodIsNotNull() {
+            addCriterion("pay_period is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodEqualTo(String value) {
+            addCriterion("pay_period =", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodNotEqualTo(String value) {
+            addCriterion("pay_period <>", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodGreaterThan(String value) {
+            addCriterion("pay_period >", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodGreaterThanOrEqualTo(String value) {
+            addCriterion("pay_period >=", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodLessThan(String value) {
+            addCriterion("pay_period <", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodLessThanOrEqualTo(String value) {
+            addCriterion("pay_period <=", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodLike(String value) {
+            addCriterion("pay_period like", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodNotLike(String value) {
+            addCriterion("pay_period not like", value, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodIn(List<String> values) {
+            addCriterion("pay_period in", values, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodNotIn(List<String> values) {
+            addCriterion("pay_period not in", values, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodBetween(String value1, String value2) {
+            addCriterion("pay_period between", value1, value2, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andPayPeriodNotBetween(String value1, String value2) {
+            addCriterion("pay_period not between", value1, value2, "payPeriod");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeIsNull() {
+            addCriterion("start_time is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeIsNotNull() {
+            addCriterion("start_time is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeEqualTo(Date value) {
+            addCriterion("start_time =", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeNotEqualTo(Date value) {
+            addCriterion("start_time <>", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeGreaterThan(Date value) {
+            addCriterion("start_time >", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeGreaterThanOrEqualTo(Date value) {
+            addCriterion("start_time >=", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeLessThan(Date value) {
+            addCriterion("start_time <", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeLessThanOrEqualTo(Date value) {
+            addCriterion("start_time <=", value, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeIn(List<Date> values) {
+            addCriterion("start_time in", values, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeNotIn(List<Date> values) {
+            addCriterion("start_time not in", values, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeBetween(Date value1, Date value2) {
+            addCriterion("start_time between", value1, value2, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStartTimeNotBetween(Date value1, Date value2) {
+            addCriterion("start_time not between", value1, value2, "startTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeIsNull() {
+            addCriterion("end_time is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeIsNotNull() {
+            addCriterion("end_time is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeEqualTo(Date value) {
+            addCriterion("end_time =", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeNotEqualTo(Date value) {
+            addCriterion("end_time <>", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeGreaterThan(Date value) {
+            addCriterion("end_time >", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeGreaterThanOrEqualTo(Date value) {
+            addCriterion("end_time >=", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeLessThan(Date value) {
+            addCriterion("end_time <", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeLessThanOrEqualTo(Date value) {
+            addCriterion("end_time <=", value, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeIn(List<Date> values) {
+            addCriterion("end_time in", values, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeNotIn(List<Date> values) {
+            addCriterion("end_time not in", values, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeBetween(Date value1, Date value2) {
+            addCriterion("end_time between", value1, value2, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andEndTimeNotBetween(Date value1, Date value2) {
+            addCriterion("end_time not between", value1, value2, "endTime");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateIsNull() {
+            addCriterion("state is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateIsNotNull() {
+            addCriterion("state is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateEqualTo(Integer value) {
+            addCriterion("state =", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateNotEqualTo(Integer value) {
+            addCriterion("state <>", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateGreaterThan(Integer value) {
+            addCriterion("state >", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateGreaterThanOrEqualTo(Integer value) {
+            addCriterion("state >=", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateLessThan(Integer value) {
+            addCriterion("state <", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateLessThanOrEqualTo(Integer value) {
+            addCriterion("state <=", value, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateIn(List<Integer> values) {
+            addCriterion("state in", values, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateNotIn(List<Integer> values) {
+            addCriterion("state not in", values, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateBetween(Integer value1, Integer value2) {
+            addCriterion("state between", value1, value2, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andStateNotBetween(Integer value1, Integer value2) {
+            addCriterion("state not between", value1, value2, "state");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteIsNull() {
+            addCriterion("is_delete is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteIsNotNull() {
+            addCriterion("is_delete is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteEqualTo(Integer value) {
+            addCriterion("is_delete =", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteNotEqualTo(Integer value) {
+            addCriterion("is_delete <>", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteGreaterThan(Integer value) {
+            addCriterion("is_delete >", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteGreaterThanOrEqualTo(Integer value) {
+            addCriterion("is_delete >=", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteLessThan(Integer value) {
+            addCriterion("is_delete <", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteLessThanOrEqualTo(Integer value) {
+            addCriterion("is_delete <=", value, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteIn(List<Integer> values) {
+            addCriterion("is_delete in", values, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteNotIn(List<Integer> values) {
+            addCriterion("is_delete not in", values, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteBetween(Integer value1, Integer value2) {
+            addCriterion("is_delete between", value1, value2, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andIsDeleteNotBetween(Integer value1, Integer value2) {
+            addCriterion("is_delete not between", value1, value2, "isDelete");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateIsNull() {
+            addCriterion("creation_date is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateIsNotNull() {
+            addCriterion("creation_date is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateEqualTo(Date value) {
+            addCriterion("creation_date =", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateNotEqualTo(Date value) {
+            addCriterion("creation_date <>", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateGreaterThan(Date value) {
+            addCriterion("creation_date >", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateGreaterThanOrEqualTo(Date value) {
+            addCriterion("creation_date >=", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateLessThan(Date value) {
+            addCriterion("creation_date <", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateLessThanOrEqualTo(Date value) {
+            addCriterion("creation_date <=", value, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateIn(List<Date> values) {
+            addCriterion("creation_date in", values, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateNotIn(List<Date> values) {
+            addCriterion("creation_date not in", values, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateBetween(Date value1, Date value2) {
+            addCriterion("creation_date between", value1, value2, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationDateNotBetween(Date value1, Date value2) {
+            addCriterion("creation_date not between", value1, value2, "creationDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByIsNull() {
+            addCriterion("creation_by is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByIsNotNull() {
+            addCriterion("creation_by is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByEqualTo(Long value) {
+            addCriterion("creation_by =", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByNotEqualTo(Long value) {
+            addCriterion("creation_by <>", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByGreaterThan(Long value) {
+            addCriterion("creation_by >", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByGreaterThanOrEqualTo(Long value) {
+            addCriterion("creation_by >=", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByLessThan(Long value) {
+            addCriterion("creation_by <", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByLessThanOrEqualTo(Long value) {
+            addCriterion("creation_by <=", value, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByIn(List<Long> values) {
+            addCriterion("creation_by in", values, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByNotIn(List<Long> values) {
+            addCriterion("creation_by not in", values, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByBetween(Long value1, Long value2) {
+            addCriterion("creation_by between", value1, value2, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andCreationByNotBetween(Long value1, Long value2) {
+            addCriterion("creation_by not between", value1, value2, "creationBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateIsNull() {
+            addCriterion("update_date is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateIsNotNull() {
+            addCriterion("update_date is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateEqualTo(Date value) {
+            addCriterion("update_date =", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateNotEqualTo(Date value) {
+            addCriterion("update_date <>", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateGreaterThan(Date value) {
+            addCriterion("update_date >", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateGreaterThanOrEqualTo(Date value) {
+            addCriterion("update_date >=", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateLessThan(Date value) {
+            addCriterion("update_date <", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateLessThanOrEqualTo(Date value) {
+            addCriterion("update_date <=", value, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateIn(List<Date> values) {
+            addCriterion("update_date in", values, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateNotIn(List<Date> values) {
+            addCriterion("update_date not in", values, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateBetween(Date value1, Date value2) {
+            addCriterion("update_date between", value1, value2, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateDateNotBetween(Date value1, Date value2) {
+            addCriterion("update_date not between", value1, value2, "updateDate");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByIsNull() {
+            addCriterion("update_by is null");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByIsNotNull() {
+            addCriterion("update_by is not null");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByEqualTo(Long value) {
+            addCriterion("update_by =", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByNotEqualTo(Long value) {
+            addCriterion("update_by <>", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByGreaterThan(Long value) {
+            addCriterion("update_by >", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByGreaterThanOrEqualTo(Long value) {
+            addCriterion("update_by >=", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByLessThan(Long value) {
+            addCriterion("update_by <", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByLessThanOrEqualTo(Long value) {
+            addCriterion("update_by <=", value, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByIn(List<Long> values) {
+            addCriterion("update_by in", values, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByNotIn(List<Long> values) {
+            addCriterion("update_by not in", values, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByBetween(Long value1, Long value2) {
+            addCriterion("update_by between", value1, value2, "updateBy");
+            return (Criteria) this;
+        }
+
+        public Criteria andUpdateByNotBetween(Long value1, Long value2) {
+            addCriterion("update_by not between", value1, value2, "updateBy");
             return (Criteria) this;
         }
     }

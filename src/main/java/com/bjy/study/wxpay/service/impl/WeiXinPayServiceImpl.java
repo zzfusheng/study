@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.bjy.study.dao.ProductDetailMapper;
+import com.bjy.study.model.*;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,11 +21,6 @@ import org.springframework.stereotype.Service;
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dao.OrderMapper;
 import com.bjy.study.dao.ProductMapper;
-import com.bjy.study.model.Order;
-import com.bjy.study.model.OrderExample;
-import com.bjy.study.model.Product;
-import com.bjy.study.model.ProductExample;
-import com.bjy.study.model.WeixinOpenid;
 import com.bjy.study.service.WeixinOpenidService;
 import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.HttpClientUtil;
@@ -30,7 +28,6 @@ import com.bjy.study.util.LoginUtils;
 import com.bjy.study.util.WxBusinessUtils;
 import com.bjy.study.wxpay.dto.ConfirmOrderParam;
 import com.bjy.study.wxpay.dto.OrderResponse;
-import com.bjy.study.wxpay.sdk.WXPayConstants.SignType;
 import com.bjy.study.wxpay.sdk.WXPayUtil;
 import com.bjy.study.wxpay.service.WeiXinPayService;
 
@@ -78,6 +75,8 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 	
 	@Autowired
 	private WeixinOpenidService weixinOpenidService;
+	@Autowired
+	private ProductDetailMapper productDetailMapper;
 
 	@Override
 	public ApiResult payjsapi(ConfirmOrderParam orderParam) {
@@ -99,6 +98,20 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		if(openidRsp != null && openId == null){
 			return ApiResultUtils.ERROR(-1, "用户openId获取失败！", null);
 		}
+		Long studentId = LoginUtils.getParentCurrentUser().getCurrentStudent().getId();
+		ProductDetailExample example = new ProductDetailExample();
+		ProductDetailExample.Criteria criteria = example.createCriteria();
+		criteria.andStudentIdEqualTo(studentId);
+		criteria.andProductIdEqualTo(orderParam.getProductId());
+		List<ProductDetail> detailList = productDetailMapper.selectByExample(example);
+		if(CollectionUtils.isEmpty(detailList)){
+			return ApiResultUtils.ERROR(-1, "学生不存在该账单", null);
+		}
+		boolean bool = detailList.stream().allMatch(a->a.getState()==1);
+		if(bool){
+			return ApiResultUtils.ERROR(-1, "学生该账单已支付，请勿重复支付", null);
+		}
+
 		//订单
 		Order order = new Order();
 		order.setProductId(product.getId());
@@ -179,6 +192,11 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
             		String signature = getSignature(resultMap.get("nonce_str"),res.getTimeStamp());
             		if(StringUtils.isEmpty(signature)) return ApiResultUtils.ERROR(-1, "signature获取失败", null);
             		res.setSignature(signature);
+
+            		//学生该账单修改成已支付
+            		ProductDetail detail =new ProductDetail();
+            		detail.setState(1);
+            		productDetailMapper.updateByExampleSelective(detail,example);
             		return ApiResultUtils.SUCCESS(res, null);
             	}else{//失败
             		order.setOrderStatus(3);

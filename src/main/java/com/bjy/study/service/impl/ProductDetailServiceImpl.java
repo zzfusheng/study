@@ -1,0 +1,111 @@
+package com.bjy.study.service.impl;
+
+import com.bjy.study.common.DateUtil;
+import com.bjy.study.common.PageDto;
+import com.bjy.study.dao.ProductDetailMapper;
+import com.bjy.study.dao.SchoolDao;
+import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dto.req.ProductDetailReq;
+import com.bjy.study.dto.rsp.ProductDetailResp;
+import com.bjy.study.model.ProductDetail;
+import com.bjy.study.model.ProductDetailExample;
+import com.bjy.study.model.School;
+import com.bjy.study.model.StudentInfo;
+import com.bjy.study.service.ProductDetailService;
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang.time.DateUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+
+@Service
+public class ProductDetailServiceImpl implements ProductDetailService {
+    @Autowired
+    ProductDetailMapper productDetailMapper;
+    @Autowired
+    StudentInfoMapper studentInfoMapper;
+    @Autowired
+    SchoolDao schoolDao;
+
+    @Override
+    public List<ProductDetailResp> queryList(ProductDetailReq req) {
+        ProductDetailExample example = new ProductDetailExample();
+        ProductDetailExample.Criteria criteria = example.createCriteria();
+
+        if(null!=req.getClassId()){
+            criteria.andClassIdEqualTo(req.getClassId());
+        }
+        if(null!=req.getGradeId()) {
+            criteria.andGradeIdEqualTo(req.getGradeId());
+        }
+        if(null!=req.getStudentId()){
+            criteria.andStudentIdEqualTo(req.getStudentId());
+        }
+        if(null!=req.getProductId()){
+            criteria.andProductIdEqualTo(req.getProductId());
+        }
+        if(null!=req.getState()){
+            criteria.andStateEqualTo(req.getState());
+        }
+        criteria.andIsDeleteEqualTo(0);
+        example.setOrderByClause("creation_date desc");
+        if(req.getPageDto() ==null){
+            req.setPageDto(new PageDto());
+            req.getPageDto().setPageNum(1);
+            req.getPageDto().setPageSize(10);
+        }
+        int rows = productDetailMapper.countByExample(example);
+        req.getPageDto().setCount(rows);
+        example.setLimitStart((req.getPageDto().getPageNum()-1)*req.getPageDto().getPageSize());
+        example.setLimitEnd(req.getPageDto().getPageSize());
+        List<ProductDetail> csList =  productDetailMapper.selectByExample(example);
+        req.getPageDto().setCurPageCount(CollectionUtils.isNotEmpty(csList) ? csList.size():0);
+        List<ProductDetailResp> respList = new ArrayList<>();
+        if(CollectionUtils.isNotEmpty(csList)){
+            for(ProductDetail detail:csList){
+                ProductDetailResp resp = new ProductDetailResp();
+                resp.setStudentId(detail.getStudentId());
+               StudentInfo info= studentInfoMapper.selectByPrimaryKey(detail.getStudentId());
+               if(null!=info){
+                   resp.setTel(info.getTelNumber());
+                   resp.setStudentName(info.getName());
+               }
+            resp.setSchoolId(detail.getSchoolId());
+              List<School> schoolList = schoolDao.qryById(detail.getSchoolId());
+              if(CollectionUtils.isNotEmpty(schoolList)){
+                  resp.setSchoolName(schoolList.get(0).getName());
+              }
+              resp.setClassId(detail.getClassId());
+              resp.setClassName(detail.getClassName());
+              resp.setGradeId(detail.getClassId());
+              resp.setGradeName(detail.getGradeName());
+              resp.setProductName(detail.getProductName());
+              resp.setProductId(detail.getProductId());
+              resp.setPayPeriod(detail.getPayPeriod());
+              resp.setPayStartTime(detail.getStartTime().getTime());
+              resp.setPayEndTime(detail.getEndTime().getTime());
+              resp.setFee(detail.getFee());
+              resp.setState(detail.getState());
+              if(detail.getState()==0){//未支付
+               boolean bool =   DateUtil.compareDate(new Date(),detail.getEndTime());
+
+               if(bool){//现在时间大于截止时间
+                   resp.setStateName("待支付");
+               }else{
+                   resp.setStateName("已逾期");
+               }
+
+              }else if(detail.getState()==1){
+                  resp.setStateName("已支付");
+              }
+                respList.add(resp);
+            }
+
+        }
+        return respList;
+    }
+}

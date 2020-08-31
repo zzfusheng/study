@@ -234,6 +234,10 @@ public class CameraController {
 				log.info("时间段打卡数据同步："+result);
 				//组装请求
 				JSONObject jsonObject = JSON.parseObject(result);
+				if(null==jsonObject.getInteger("Code")){
+					log.info("设备获取异常"+jsonObject.getString(result));
+					continue;
+				}
 				int code = jsonObject.getInteger("Code");
 				if(code != 1){
 					log.info(temp.getDeviceUuid()+"获取断线数据失败");

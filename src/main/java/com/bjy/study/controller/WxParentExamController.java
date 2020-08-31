@@ -2,6 +2,7 @@ package com.bjy.study.controller;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.*;
+import com.bjy.study.dto.rsp.ProductDetailResp;
 import com.bjy.study.model.BehaviorInfoListQueryReq;
 import com.bjy.study.model.ExamStudentScore;
 import com.bjy.study.service.*;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/wx/parentExam")
@@ -32,6 +35,8 @@ public class WxParentExamController {
     ClassScheduleService classScheduleService;
     @Autowired
     StudentInfoService studentInfoService;
+    @Autowired
+    ProductDetailService productDetailService;
 
 
     /**
@@ -149,6 +154,15 @@ public class WxParentExamController {
             e.printStackTrace();
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
+    }
+
+
+
+    @ResponseBody
+    @RequestMapping("list.json")
+    public ApiResult list(@RequestBody ProductDetailReq req) {
+        List<ProductDetailResp> detailList =productDetailService.queryList(req);
+        return ApiResultUtils.SUCCESS(detailList,req.getPageDto());
     }
 
 

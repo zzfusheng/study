@@ -1,8 +1,9 @@
 package com.bjy.study.dao;
 
+import java.util.List;
+
 import com.bjy.study.model.Product;
 import com.bjy.study.model.ProductExample;
-import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 public interface ProductMapper {

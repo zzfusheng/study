@@ -22,4 +22,17 @@ public class DateUtil implements Serializable {
         }
         return null;
     }
+
+    /**
+     * 比较startDate和endDate哪个大，
+     * startDate大返回true，否则返回false
+     * @param startDate
+     * @param endDate
+     * @return
+     */
+    public static boolean compareDate(Date startDate,Date endDate){
+
+
+        return startDate.getTime()>endDate.getTime();
+    }
 }

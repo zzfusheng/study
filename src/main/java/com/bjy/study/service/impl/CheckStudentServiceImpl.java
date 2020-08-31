@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.bjy.study.dto.rsp.CheckStudentResp;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -304,7 +305,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 	}
 
 	@Override
-	public List<CheckStudent> queryDetail(CheckStudentDetailReq req) {
+	public List<CheckStudentResp> queryDetail(CheckStudentDetailReq req) {
 		CheckStudentExample example = new CheckStudentExample();
 		CheckStudentExample.Criteria cri = example.createCriteria();
 		cri.andCheckDateEqualTo(req.getDate());
@@ -312,7 +313,25 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		example.setOrderByClause(" check_time DESC");
 		List<CheckStudent> result = checkStudentMapper.selectByExample(example);
 		if(result == null || result.size() <1 ) return null;
-		return result;
+		List<CheckStudentResp> respList = new ArrayList<>();
+		for(CheckStudent checkStudent:result){
+			CheckStudentResp resp=new CheckStudentResp();
+			resp.setCheckTimeLong(checkStudent.getCheckTime().getTime());
+			resp.setSchoolId(checkStudent.getSchoolId());
+			resp.setStudentId(checkStudent.getStudentId());
+			resp.setStudentName(checkStudent.getStudentName());
+			resp.setClassId(checkStudent.getClassId());
+			resp.setCheckPhoto(checkStudent.getCheckPhoto());
+			resp.setCheckDate(checkStudent.getCheckDate());
+			resp.setCheckTime(checkStudent.getCheckTime());
+			resp.setType(checkStudent.getType());
+			resp.setCondition(checkStudent.getCondition());
+			resp.setDeviceId(checkStudent.getDeviceId());
+			resp.setDeviceUuid(checkStudent.getDeviceUuid());
+			resp.setDeviceName(checkStudent.getDeviceName());
+			respList.add(resp);
+		}
+		return respList;
 	}
 
 	@Override

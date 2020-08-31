@@ -4,6 +4,7 @@ package com.bjy.study.service;
 import java.util.List;
 import java.util.Map;
 
+import com.bjy.study.dto.rsp.CheckStudentResp;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.alibaba.fastjson.JSONObject;
@@ -26,7 +27,7 @@ public interface CheckStudentService {
 
 	void delete(Long studentId);
 
-	List<CheckStudent> queryDetail(CheckStudentDetailReq req);
+	List<CheckStudentResp> queryDetail(CheckStudentDetailReq req);
 
 	List<CheckStudent> queryCheckDetail(CheckStudent req);
 
