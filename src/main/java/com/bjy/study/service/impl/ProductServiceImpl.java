@@ -9,6 +9,7 @@ import com.bjy.study.util.ApiResultUtils;
 import com.bjy.study.util.LoginUtils;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.collections.list.AbstractLinkedList;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -64,7 +65,10 @@ public class ProductServiceImpl implements ProductService {
     public ApiResult queryList(Product req) {
         ProductExample example = new ProductExample();
         ProductExample.Criteria criteria = example.createCriteria();
-        criteria.andNameLike("%"+req.getName()+"%");
+        if(StringUtils.isNotBlank(req.getName())){
+            criteria.andNameLike("%"+req.getName()+"%");
+        }
+
         criteria.andIsDeleteEqualTo(0);
         Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
         criteria.andSchoolIdEqualTo(schoolId);
