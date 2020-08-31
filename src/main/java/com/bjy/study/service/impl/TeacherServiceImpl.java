@@ -10,6 +10,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.bjy.study.common.ApiResult;
+import com.bjy.study.util.ApiResultUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -25,6 +27,7 @@ import com.bjy.study.model.TeacherExample;
 import com.bjy.study.service.DeptmentService;
 import com.bjy.study.service.TeacherService;
 import com.bjy.study.util.LoginUtils;
+import org.springframework.util.CollectionUtils;
 
 @Service
 public class TeacherServiceImpl implements TeacherService {
@@ -45,18 +48,41 @@ public class TeacherServiceImpl implements TeacherService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void add(Teacher req) throws Exception{
+	public ApiResult add(Teacher req) throws Exception{
 		req.validate();
 		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+		if(StringUtils.isNotBlank(req.getUserCode())){
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria criteria = example.createCriteria();
+		criteria.andUserCodeEqualTo(req.getUserCode());
+		criteria.andSchoolIdEqualTo(req.getSchoolId());
+		List<Teacher> list=teacherMapper.selectByExample(example);
+		if(!CollectionUtils.isEmpty(list)){
+			return ApiResultUtils.ERROR(-1,"职工号不能重复",null);
+		}
+		}
 		teacherMapper.insert(req);
+		return  ApiResultUtils.SUCCESS();
 	}
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
-	public void update(Teacher req)throws Exception {
+	public ApiResult update(Teacher req)throws Exception {
 		req.validate();
 		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+		if(StringUtils.isNotBlank(req.getUserCode())){
+			TeacherExample example = new TeacherExample();
+			TeacherExample.Criteria criteria = example.createCriteria();
+			criteria.andUserCodeEqualTo(req.getUserCode());
+			criteria.andSchoolIdEqualTo(req.getSchoolId());
+			criteria.andIdNotEqualTo(req.getId());
+			List<Teacher> list=teacherMapper.selectByExample(example);
+			if(!CollectionUtils.isEmpty(list)){
+				return ApiResultUtils.ERROR(-1,"职工号不能重复",null);
+			}
+		}
 		teacherMapper.updateByPrimaryKeySelective(req);
+		return ApiResultUtils.SUCCESS();
 	}
 	
 	@Override
@@ -64,6 +90,18 @@ public class TeacherServiceImpl implements TeacherService {
 	public void updatePhoto(Teacher req)throws Exception {
 		req.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
 		teacherMapper.updateByPrimaryKeySelective(req);
+	}
+
+	@Override
+	public List<Teacher> listTeacher(String code) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria criteria = example.createCriteria();
+		criteria.andSchoolIdEqualTo(schoolId);
+		criteria.andUserCodeEqualTo(code);
+		List<Teacher> list=teacherMapper.selectByExample(example);
+		return  list;
+
 	}
 
 	@Override

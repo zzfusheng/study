@@ -7,12 +7,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -81,8 +83,7 @@ public class TeacherController {
 	public ApiResult add(@RequestBody Teacher req){
 		try {
 			if(req.getCityData() != null) req.setCitys(JSON.toJSONString(req.getCityData()));
-			teacherService.add(req);
-			return ApiResultUtils.SUCCESS();
+		return 	teacherService.add(req);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -94,8 +95,7 @@ public class TeacherController {
 	public ApiResult update(@RequestBody Teacher req){
 		try {
 			if(req.getCityData() != null) req.setCitys(JSON.toJSONString(req.getCityData()));
-			teacherService.update(req);
-			return ApiResultUtils.SUCCESS();
+			return  teacherService.update(req);
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -172,6 +172,7 @@ public class TeacherController {
 			List<Teacher> success = new ArrayList<>();
 			List<List<Object>> failList = new ArrayList<>();
 			boolean flag;
+
 			for(Teacher temp : excelResult){
 				flag = true;
 				temp.setImportMsg("");
@@ -182,6 +183,13 @@ public class TeacherController {
 				if(temp.getUserCode()  == null || StringUtils.isEmpty(temp.getUserCode())){
 					flag = false;
 					temp.setImportMsg(temp.getImportMsg() + "员工工号不能为空;");
+				}
+				if(temp.getUserCode()  != null || !StringUtils.isEmpty(temp.getUserCode())){
+					List<Teacher> teacherList = teacherService.listTeacher(temp.getUserCode());
+					if(!CollectionUtils.isEmpty(teacherList)){
+						flag = false;
+						temp.setImportMsg(temp.getImportMsg() + "员工工号不能重复;");
+					}
 				}
 				if(temp.getDeptmentName()  == null || StringUtils.isEmpty(temp.getDeptmentName())){
 					flag = false;
