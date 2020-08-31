@@ -86,6 +86,7 @@ public class ProductServiceImpl implements ProductService {
 
                 resp.setSchoolName(schools.get(0).getName());
             }
+            resp.setId(product.getId());
             resp.setName(product.getName());
             resp.setPayPeriod(product.getPayPeriod());
             resp.setIsDelete(product.getIsDelete());
