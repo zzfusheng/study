@@ -76,4 +76,14 @@ public class ProductDetailReq implements Serializable {
 
     private Long productId;
 
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String studentName) {
+        this.studentName = studentName;
+    }
+
+    private String studentName;
 }

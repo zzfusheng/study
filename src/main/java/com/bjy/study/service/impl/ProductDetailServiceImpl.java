@@ -7,12 +7,11 @@ import com.bjy.study.dao.SchoolDao;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.ProductDetailReq;
 import com.bjy.study.dto.rsp.ProductDetailResp;
-import com.bjy.study.model.ProductDetail;
-import com.bjy.study.model.ProductDetailExample;
-import com.bjy.study.model.School;
-import com.bjy.study.model.StudentInfo;
+import com.bjy.study.model.*;
 import com.bjy.study.service.ProductDetailService;
+import com.bjy.study.util.LoginUtils;
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -33,6 +33,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
 
     @Override
     public List<ProductDetailResp> queryList(ProductDetailReq req) {
+        Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
         ProductDetailExample example = new ProductDetailExample();
         ProductDetailExample.Criteria criteria = example.createCriteria();
 
@@ -50,6 +51,20 @@ public class ProductDetailServiceImpl implements ProductDetailService {
         }
         if(null!=req.getState()){
             criteria.andStateEqualTo(req.getState());
+        }
+        if(StringUtils.isNotBlank(req.getStudentName())){
+            StudentInfoExample studentInfoExample = new StudentInfoExample();
+            StudentInfoExample.Criteria cri = studentInfoExample.createCriteria();
+            cri.andIsDeleteEqualTo(0);
+            cri.andIsFinishEqualTo(0);
+            cri.andNameLike("%"+req.getStudentName()+"%");
+            cri.andSchoolIdEqualTo(schoolId);
+          List<StudentInfo> infoList=  studentInfoMapper.selectByExample(studentInfoExample);
+          if(CollectionUtils.isNotEmpty(infoList)){
+           List<Long> ids=   infoList.stream().map(it->it.getId()).collect(Collectors.toList());
+           criteria.andStudentIdIn(ids);
+          }
+
         }
         criteria.andIsDeleteEqualTo(0);
         example.setOrderByClause("creation_date desc");
