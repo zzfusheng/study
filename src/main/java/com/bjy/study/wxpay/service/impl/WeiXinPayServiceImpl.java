@@ -224,7 +224,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		String resultStr="";
 		try {
 			Map<String,String> resultMap = WXPayUtil.xmlToMap(xml_review_result);
-			if(resultMap == null){
+			if(resultMap != null){
 				String returnCode = resultMap.get("return_code");
 				if("SUCCESS".equals(returnCode)){//成功
 					String outTradeNo = resultMap.get("out_trade_no");
