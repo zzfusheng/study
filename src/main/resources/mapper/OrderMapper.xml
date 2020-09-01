@@ -41,6 +41,7 @@
     <result column="cash_fee" property="cashFee" jdbcType="INTEGER" />
     <result column="cash_fee_type" property="cashFeeType" jdbcType="VARCHAR" />
     <result column="time_end" property="timeEnd" jdbcType="VARCHAR" />
+    <result column="student_id" property="studentId" jdbcType="BIGINT" />
   </resultMap>
   <sql id="Example_Where_Clause" >
     <!--
@@ -117,7 +118,7 @@
     order_status, create_time, return_code, return_msg, appid, mch_id, device_info, nonce_str, 
     sign, result_code, err_code, err_code_des, trade_type, prepay_id, code_url, rece_return_code, 
     rece_return_msg, rece_result_code, rece_err_code, rece_err_code_des, transaction_id, 
-    bank_type, settlement_total_fee, cash_fee, cash_fee_type, time_end
+    bank_type, settlement_total_fee, cash_fee, cash_fee_type, time_end,student_id
   </sql>
   <select id="selectByExample" resultMap="BaseResultMap" parameterType="com.bjy.study.model.OrderExample" >
     <!--
@@ -184,7 +185,7 @@
       rece_return_code, rece_return_msg, rece_result_code, 
       rece_err_code, rece_err_code_des, transaction_id, 
       bank_type, settlement_total_fee, cash_fee, 
-      cash_fee_type, time_end)
+      cash_fee_type, time_end,student_id)
     values (#{id,jdbcType=BIGINT}, #{tradeNo,jdbcType=VARCHAR}, #{productId,jdbcType=BIGINT}, 
       #{productName,jdbcType=VARCHAR}, #{fee,jdbcType=INTEGER}, #{orderFee,jdbcType=INTEGER}, 
       #{openId,jdbcType=VARCHAR}, #{startTime,jdbcType=VARCHAR}, #{endTime,jdbcType=VARCHAR}, 
@@ -196,7 +197,7 @@
       #{receReturnCode,jdbcType=VARCHAR}, #{receReturnMsg,jdbcType=VARCHAR}, #{receResultCode,jdbcType=VARCHAR}, 
       #{receErrCode,jdbcType=VARCHAR}, #{receErrCodeDes,jdbcType=VARCHAR}, #{transactionId,jdbcType=VARCHAR}, 
       #{bankType,jdbcType=VARCHAR}, #{settlementTotalFee,jdbcType=INTEGER}, #{cashFee,jdbcType=INTEGER}, 
-      #{cashFeeType,jdbcType=VARCHAR}, #{timeEnd,jdbcType=VARCHAR})
+      #{cashFeeType,jdbcType=VARCHAR}, #{timeEnd,jdbcType=VARCHAR},#{studentId,jdbcType=BIGINT})
   </insert>
   <insert id="insertSelective" parameterType="com.bjy.study.model.Order" useGeneratedKeys="true" keyProperty="id">
     <!--
@@ -310,6 +311,9 @@
       <if test="timeEnd != null" >
         time_end,
       </if>
+      <if test="studentId != null" >
+        student_id,
+      </if>
     </trim>
     <trim prefix="values (" suffix=")" suffixOverrides="," >
       <if test="id != null" >
@@ -416,6 +420,9 @@
       </if>
       <if test="timeEnd != null" >
         #{timeEnd,jdbcType=VARCHAR},
+      </if>
+      <if test="studentId != null" >
+        #{studentId,jdbcType=BIGINT},
       </if>
     </trim>
   </insert>
@@ -541,6 +548,9 @@
       <if test="record.timeEnd != null" >
         time_end = #{record.timeEnd,jdbcType=VARCHAR},
       </if>
+      <if test="record.studentId != null" >
+        student_id= #{record.studentId,jdbcType=BIGINT},
+      </if>
     </set>
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
@@ -586,7 +596,8 @@
       settlement_total_fee = #{record.settlementTotalFee,jdbcType=INTEGER},
       cash_fee = #{record.cashFee,jdbcType=INTEGER},
       cash_fee_type = #{record.cashFeeType,jdbcType=VARCHAR},
-      time_end = #{record.timeEnd,jdbcType=VARCHAR}
+      time_end = #{record.timeEnd,jdbcType=VARCHAR},
+    student_id= #{record.studentId,jdbcType=BIGINT}
     <if test="_parameter != null" >
       <include refid="Update_By_Example_Where_Clause" />
     </if>
@@ -700,6 +711,9 @@
       <if test="timeEnd != null" >
         time_end = #{timeEnd,jdbcType=VARCHAR},
       </if>
+      <if test="studentId != null" >
+        student_id= #{studentId,jdbcType=BIGINT},
+      </if>
     </set>
     where id = #{id,jdbcType=BIGINT}
   </update>
@@ -742,7 +756,8 @@
       settlement_total_fee = #{settlementTotalFee,jdbcType=INTEGER},
       cash_fee = #{cashFee,jdbcType=INTEGER},
       cash_fee_type = #{cashFeeType,jdbcType=VARCHAR},
-      time_end = #{timeEnd,jdbcType=VARCHAR}
+      time_end = #{timeEnd,jdbcType=VARCHAR},
+    student_id= #{studentId,jdbcType=BIGINT}
     where id = #{id,jdbcType=BIGINT}
   </update>
 </mapper>

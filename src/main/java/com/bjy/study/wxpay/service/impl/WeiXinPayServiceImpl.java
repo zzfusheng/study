@@ -119,6 +119,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 		order.setFee(product.getFee());
 		order.setOpenId(openId);
 		order.setCreateTime(new Date());
+		order.setStudentId(studentId);
 		try {
 			Date startTime = new Date();
 			String startTimeStr = dateFormat.format(startTime);
@@ -257,10 +258,9 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 					}
 					orderMapper.updateByPrimaryKeySelective(order);
 
-					Long studentId = LoginUtils.getParentCurrentUser().getCurrentStudent().getId();
 					ProductDetailExample detailExample = new ProductDetailExample();
 					ProductDetailExample.Criteria criteria1 = detailExample.createCriteria();
-					criteria1.andStudentIdEqualTo(studentId);
+					criteria1.andStudentIdEqualTo(orderList.get(0).getStudentId());
 					criteria1.andProductIdEqualTo(orderList.get(0).getProductId());
 					//学生该账单修改成已支付
 					ProductDetail detail =new ProductDetail();
