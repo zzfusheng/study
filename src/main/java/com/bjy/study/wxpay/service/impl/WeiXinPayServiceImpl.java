@@ -193,10 +193,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
             		if(StringUtils.isEmpty(signature)) return ApiResultUtils.ERROR(-1, "signature获取失败", null);
             		res.setSignature(signature);
 
-            		//学生该账单修改成已支付
-            		ProductDetail detail =new ProductDetail();
-            		detail.setState(1);
-            		productDetailMapper.updateByExampleSelective(detail,example);
+
             		return ApiResultUtils.SUCCESS(res, null);
             	}else{//失败
             		order.setOrderStatus(3);
@@ -259,6 +256,16 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 						order.setOrderStatus(6);
 					}
 					orderMapper.updateByPrimaryKeySelective(order);
+
+					Long studentId = LoginUtils.getParentCurrentUser().getCurrentStudent().getId();
+					ProductDetailExample detailExample = new ProductDetailExample();
+					ProductDetailExample.Criteria criteria1 = detailExample.createCriteria();
+					criteria1.andStudentIdEqualTo(studentId);
+					criteria1.andProductIdEqualTo(orderList.get(0).getProductId());
+					//学生该账单修改成已支付
+					ProductDetail detail =new ProductDetail();
+					detail.setState(1);
+					productDetailMapper.updateByExampleSelective(detail,detailExample);
 				}
 			}
 		} catch (Exception e) {
