@@ -108,9 +108,10 @@ public class ProductDetailServiceImpl implements ProductDetailService {
                boolean bool =   DateUtil.compareDate(new Date(),detail.getEndTime());
 
                if(bool){//现在时间大于截止时间
-                   resp.setStateName("待支付");
-               }else{
                    resp.setStateName("已逾期");
+               }else{
+                   resp.setStateName("待支付");
+
                }
 
               }else if(detail.getState()==1){
@@ -202,9 +203,10 @@ public class ProductDetailServiceImpl implements ProductDetailService {
                     boolean bool =   DateUtil.compareDate(new Date(),detail.getEndTime());
 
                     if(bool){//现在时间大于截止时间
-                        resp.setStateName("待支付");
-                    }else{
                         resp.setStateName("已逾期");
+
+                    }else{
+                        resp.setStateName("待支付");
                     }
 
                 }else if(detail.getState()==1){
