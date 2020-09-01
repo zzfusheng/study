@@ -234,6 +234,7 @@ public class WeiXinPayServiceImpl implements WeiXinPayService {
 					cri.andTradeNoEqualTo(outTradeNo);
 					List<Order> orderList = orderMapper.selectByExample(example);
 					if(orderList == null || orderList.size() != 1){
+					    log.info("订单信息不存在，订单号"+outTradeNo);
 						return "<xml><return_code><![CDATA[SUCCESS]]></return_code><return_msg><![CDATA[OK]]></return_msg></xml>";
 					}
 					Order order = new Order();
