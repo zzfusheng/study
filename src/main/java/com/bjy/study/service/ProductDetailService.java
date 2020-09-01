@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface ProductDetailService {
     List<ProductDetailResp> queryList(ProductDetailReq req);
+
+    List<ProductDetailResp> queryMobileList(ProductDetailReq req);
 }

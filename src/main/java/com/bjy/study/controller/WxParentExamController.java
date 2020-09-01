@@ -161,7 +161,7 @@ public class WxParentExamController {
     @ResponseBody
     @RequestMapping("list.json")
     public ApiResult list(@RequestBody ProductDetailReq req) {
-        List<ProductDetailResp> detailList =productDetailService.queryList(req);
+        List<ProductDetailResp> detailList =productDetailService.queryMobileList(req);
         return ApiResultUtils.SUCCESS(detailList,req.getPageDto());
     }
 
