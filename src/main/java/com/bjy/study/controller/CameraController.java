@@ -256,7 +256,7 @@ public class CameraController {
 					CheckStudent checkStudent = new CheckStudent();
 					if(StringUtils.isNotBlank(personJson.getString("UserID"))){
 							checkStudent.setStudentId(Long.valueOf(personJson.getString("UserID")));
-							SimpleDateFormat sdf=new SimpleDateFormat("yyyy-MM-dd");
+							SimpleDateFormat sdf=new SimpleDateFormat("yyyyMMdd");
 							SimpleDateFormat sdf1 =new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 							Date date=sdf1.parse(personJson.getString("SnapTime"));
 							checkStudent.setCheckTime(date);

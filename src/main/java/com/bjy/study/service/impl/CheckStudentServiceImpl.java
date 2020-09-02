@@ -158,8 +158,10 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		}
 		
 		CheckStudent checkStudent = new CheckStudent();
-		checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
+		//checkStudent.setCheckDate(sdfYYYYMMDD.format(new Date()));
 		checkStudent.setCheckTime(compareObj.getDate("CompareTime"));
+		//checkDate与考勤时间一致
+        checkStudent.setCheckDate(sdfYYYYMMDD.format(compareObj.getDate("CompareTime")));
 		checkStudent.setStudentId(Long.parseLong(personId));
 		StudentInfo tempStu = studentInfoMapper.selectByPrimaryKey(checkStudent.getStudentId());
 		if(tempStu == null){
