@@ -283,6 +283,7 @@ public class CameraController {
 			}
 
 			if(!CollectionUtils.isEmpty(checkStudentList)){
+				log.info("时间段同步list"+JSONObject.toJSONString(checkStudentList));
 				checkStudentService.addTimeCheck(checkStudentList);
 			}
 
