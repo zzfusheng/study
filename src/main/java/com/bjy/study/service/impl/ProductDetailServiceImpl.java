@@ -43,6 +43,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
 
         criteria1.andSchoolIdEqualTo(schoolId);
         criteria1.andIsDeleteEqualTo(0);
+        criteria1.andProductIdEqualTo(req.getProductId());
         List<ProductDetail> csList1 =  productDetailMapper.selectByExample(example1);
        int total =  csList1.stream().collect(Collectors.summingInt(ProductDetail::getFee));
        //已支付
