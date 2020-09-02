@@ -378,10 +378,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		csExample.setOrderByClause("check_time DESC");
 		List<CheckStudent> csList =  checkStudentMapper.selectByExample(csExample);
 		
-		List<Long> stuIds = new ArrayList<>();
-		for(CheckStudent cs : csList){
-			stuIds.add(cs.getStudentId());
-		}
+		List<Long> stuIds = csList.stream().map(it->it.getStudentId()).collect(Collectors.toList());
 		if(stuIds.size() < 1){
 			return null;
 		}
@@ -389,7 +386,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		StudentInfoExample studentExample = new StudentInfoExample();
 		StudentInfoExample.Criteria stuCri = studentExample.createCriteria();
 		stuCri.andIdIn(stuIds);
-		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameEqualTo(req.getName());
+		if(StringUtils.isNotEmpty(req.getName())) stuCri.andNameLike("%"+req.getName()+"%");
 		List<StudentInfo> stuList = studentInfoMapper.selectByExample(studentExample);
 		Map<Long,StudentInfo> mapStu = stuList.stream().collect(Collectors.toMap(e -> e.getId(), e -> e));
 		for(CheckStudent temp : csList){

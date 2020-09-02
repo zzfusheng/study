@@ -1,13 +1,6 @@
 package com.bjy.study.service.impl;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -476,21 +469,38 @@ public class UserServiceImpl implements UserService {
 					rgcDto.setDetailList(gradecList);
 				}else{
 					boolean flag = false;
-					for(GradeClassesForUserRsp grdeTemp : rgcDto.getDetailList()){
-						if(grdeTemp.getGradeId() == temp.getGradeId()){
-							flag = true;
-							GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
-							childrenTemp.setClassId(temp.getClassId());
-							childrenTemp.setClassName(temp.getClassName());
-							childrenTemp.setGradeId(temp.getGradeId());
-							childrenTemp.setGradeName(temp.getGradeName());
-							childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
-							childrenTemp.setLabel(temp.getClassName());
-							grdeTemp.getChildren().add(childrenTemp);
-							rgcDto.getDetailList().add(grdeTemp);
-							break;
-						}
+					List<GradeClassesForUserRsp> respList = rgcDto.getDetailList().stream().collect(Collectors.collectingAndThen(Collectors.toCollection(
+							()->new TreeSet<>(Comparator.comparing(GradeClassesForUserRsp::getGradeId))
+					),ArrayList::new));
+					Map<Long,GradeClassesForUserRsp> rspMap=respList.stream().collect(Collectors.toMap(a->a.getGradeId(),a->a));
+					GradeClassesForUserRsp grdeTemp =	rspMap.get(temp.getGradeId());
+					if(null!=grdeTemp){
+						flag = true;
+						GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
+						childrenTemp.setClassId(temp.getClassId());
+						childrenTemp.setClassName(temp.getClassName());
+						childrenTemp.setGradeId(temp.getGradeId());
+						childrenTemp.setGradeName(temp.getGradeName());
+						childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
+						childrenTemp.setLabel(temp.getClassName());
+						grdeTemp.getChildren().add(childrenTemp);
+						rgcDto.getDetailList().add(grdeTemp);
 					}
+//					for(GradeClassesForUserRsp grdeTemp : rgcDto.getDetailList()){
+//						if(grdeTemp.getGradeId() == temp.getGradeId()){
+//							flag = true;
+//							GradeClassesForUserDto childrenTemp = new GradeClassesForUserDto();
+//							childrenTemp.setClassId(temp.getClassId());
+//							childrenTemp.setClassName(temp.getClassName());
+//							childrenTemp.setGradeId(temp.getGradeId());
+//							childrenTemp.setGradeName(temp.getGradeName());
+//							childrenTemp.setKey(temp.getGradeName()+"_"+temp.getClassName());
+//							childrenTemp.setLabel(temp.getClassName());
+//							grdeTemp.getChildren().add(childrenTemp);
+//							rgcDto.getDetailList().add(grdeTemp);
+//							break;
+//						}
+//					}
 					if(flag == false){
 						GradeClassesForUserRsp gcfurTemp = new GradeClassesForUserRsp();
 						rgcDto.getDetailList().add(gcfurTemp);
