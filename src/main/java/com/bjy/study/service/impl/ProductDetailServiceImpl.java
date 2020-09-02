@@ -297,6 +297,8 @@ public class ProductDetailServiceImpl implements ProductDetailService {
                 resp.setPayPeriod(detail.getPayPeriod());
                 resp.setPayStartTime(detail.getStartTime().getTime());
                 resp.setPayEndTime(detail.getEndTime().getTime());
+                resp.setStartTime(detail.getStartTime());
+                resp.setEndTime(detail.getEndTime());
                 resp.setFee(detail.getFee());
                 resp.setState(detail.getState());
                 if(detail.getState()==0){//未支付

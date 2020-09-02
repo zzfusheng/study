@@ -403,14 +403,13 @@
   <!-- 批量插入 -->
   <insert id="insertAll" parameterType="java.util.List">
     insert into check_student (school_id, class_id, student_id, student_name, device_id, device_uuid, device_name, 
-    check_time, check_photo, check_date, type, `condition`)
+    check_time,  check_date, type, `condition`)
     values
     <foreach collection="list" item="it" separator=",">
       ( #{it.schoolId,jdbcType=BIGINT}, #{it.classId,jdbcType=BIGINT},
       #{it.studentId,jdbcType=BIGINT}, #{it.studentName,jdbcType=VARCHAR}, 
       #{it.deviceUuid,jdbcType=VARCHAR},
       #{it.deviceName,jdbcType=VARCHAR},
-      #{it.checkTime,jdbcType=TIMESTAMP},
       #{it.checkTime,jdbcType=TIMESTAMP},
       #{it.checkDate,jdbcType=VARCHAR}, #{it.type,jdbcType=INTEGER},
       #{it.condition,jdbcType=INTEGER})
