@@ -71,7 +71,9 @@ public class ProductDetailServiceImpl implements ProductDetailService {
             StudentInfoExample.Criteria cri = studentInfoExample.createCriteria();
             cri.andIsDeleteEqualTo(0);
             cri.andIsFinishEqualTo(0);
-            cri.andNameLike("%"+req.getStudentName()+"%");
+            studentInfoExample.or(studentInfoExample.createCriteria().andNameLike("%"+req.getStudentName()+"%"));
+            studentInfoExample.or(studentInfoExample.createCriteria().andPinyinLike("%"+req.getStudentName()+"%"));
+            studentInfoExample.or(studentInfoExample.createCriteria().andStudentNumberLike("%"+req.getStudentName()+"%"));
             cri.andSchoolIdEqualTo(schoolId);
           List<StudentInfo> infoList=  studentInfoMapper.selectByExample(studentInfoExample);
           if(CollectionUtils.isNotEmpty(infoList)){
