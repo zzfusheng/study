@@ -6,8 +6,10 @@ import com.bjy.study.dao.ProductDetailMapper;
 import com.bjy.study.dao.SchoolDao;
 import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.ProductDetailReq;
+import com.bjy.study.dto.req.StudentInfoListQueryReq;
 import com.bjy.study.dto.rsp.ProductDetailResp;
 import com.bjy.study.dto.rsp.ProductTotalResp;
+import com.bjy.study.dto.rsp.StudentListResp;
 import com.bjy.study.model.*;
 import com.bjy.study.service.ProductDetailService;
 import com.bjy.study.util.LoginUtils;
@@ -67,19 +69,19 @@ public class ProductDetailServiceImpl implements ProductDetailService {
             criteria.andStateEqualTo(req.getState());
         }
         if(StringUtils.isNotBlank(req.getStudentName())){
-            StudentInfoExample studentInfoExample = new StudentInfoExample();
-            StudentInfoExample.Criteria cri = studentInfoExample.createCriteria();
-            cri.andIsDeleteEqualTo(0);
-            cri.andIsFinishEqualTo(0);
-            studentInfoExample.or(studentInfoExample.createCriteria().andNameLike("%"+req.getStudentName()+"%"));
-            studentInfoExample.or(studentInfoExample.createCriteria().andPinyinLike("%"+req.getStudentName()+"%"));
-            studentInfoExample.or(studentInfoExample.createCriteria().andStudentNumberLike("%"+req.getStudentName()+"%"));
-            cri.andSchoolIdEqualTo(schoolId);
-          List<StudentInfo> infoList=  studentInfoMapper.selectByExample(studentInfoExample);
-          if(CollectionUtils.isNotEmpty(infoList)){
-           List<Long> ids=   infoList.stream().map(it->it.getId()).collect(Collectors.toList());
+
+
+            StudentInfoListQueryReq queryReq = new StudentInfoListQueryReq();
+            queryReq.setStudentQuery(req.getStudentName());
+            queryReq.setSchoolId(schoolId);
+            List<StudentListResp> infoList= studentInfoMapper.queryStudentList(queryReq);
+            if(CollectionUtils.isEmpty(infoList)){
+                req.getPageDto().setCount(0);
+                req.getPageDto().setCurPageCount(0);
+                return totalResp;
+            }
+            List<Long> ids=   infoList.stream().map(it->it.getId()).collect(Collectors.toList());
            criteria.andStudentIdIn(ids);
-          }
 
         }
         criteria.andIsDeleteEqualTo(0);
@@ -147,6 +149,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
     @Override
     public List<ProductDetailResp> queryMobileList(ProductDetailReq req) {
         Long schoolId = LoginUtils.getParentCurrentUser().getCurrentStudent().getSchoolId();
+        List<ProductDetailResp> respList = new ArrayList<>();
         ProductDetailExample example = new ProductDetailExample();
         ProductDetailExample.Criteria criteria = example.createCriteria();
 
@@ -166,17 +169,15 @@ public class ProductDetailServiceImpl implements ProductDetailService {
             criteria.andStateEqualTo(req.getState());
         }
         if(StringUtils.isNotBlank(req.getStudentName())){
-            StudentInfoExample studentInfoExample = new StudentInfoExample();
-            StudentInfoExample.Criteria cri = studentInfoExample.createCriteria();
-            cri.andIsDeleteEqualTo(0);
-            cri.andIsFinishEqualTo(0);
-            cri.andNameLike("%"+req.getStudentName()+"%");
-            cri.andSchoolIdEqualTo(schoolId);
-            List<StudentInfo> infoList=  studentInfoMapper.selectByExample(studentInfoExample);
-            if(CollectionUtils.isNotEmpty(infoList)){
-                List<Long> ids=   infoList.stream().map(it->it.getId()).collect(Collectors.toList());
-                criteria.andStudentIdIn(ids);
+            StudentInfoListQueryReq queryReq = new StudentInfoListQueryReq();
+            queryReq.setStudentQuery(req.getStudentName());
+            queryReq.setSchoolId(schoolId);
+            List<StudentListResp> infoList= studentInfoMapper.queryStudentList(queryReq);
+            if(CollectionUtils.isEmpty(infoList)){
+                return  respList;
             }
+            List<Long> ids=   infoList.stream().map(it->it.getId()).collect(Collectors.toList());
+            criteria.andStudentIdIn(ids);
 
         }
         criteria.andIsDeleteEqualTo(0);
@@ -192,7 +193,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
         example.setLimitEnd(req.getPageDto().getPageSize());
         List<ProductDetail> csList =  productDetailMapper.selectByExample(example);
         req.getPageDto().setCurPageCount(CollectionUtils.isNotEmpty(csList) ? csList.size():0);
-        List<ProductDetailResp> respList = new ArrayList<>();
+
         if(CollectionUtils.isNotEmpty(csList)){
             for(ProductDetail detail:csList){
                 ProductDetailResp resp = new ProductDetailResp();
