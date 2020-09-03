@@ -1,6 +1,7 @@
 package com.bjy.study.controller;
 
 import java.io.File;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.UUID;
@@ -86,7 +87,10 @@ public class ProductDetailController {
                     SimpleDateFormat sdf  = new SimpleDateFormat("yyyy-MM-dd");
                     data[7] = sdf.format(dto.getStartTime())+"至"+sdf.format(dto.getEndTime());
                     data[8]=dto.getStateName();
-                    data[9]=dto.getFee()/100;
+                    BigDecimal b   =   new   BigDecimal(dto.getFee());
+                    b=b.divide(new BigDecimal(100),2,BigDecimal.ROUND_HALF_UP);
+
+                    data[9]=b;
                     export.setData(sheet, data);
                 }
             }
