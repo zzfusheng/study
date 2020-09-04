@@ -85,7 +85,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
 
         }
         criteria.andIsDeleteEqualTo(0);
-        example.setOrderByClause("creation_date desc");
+        //example.setOrderByClause("creation_date desc");
         if(req.getPageDto() ==null){
             req.setPageDto(new PageDto());
             req.getPageDto().setPageNum(1);
@@ -181,7 +181,7 @@ public class ProductDetailServiceImpl implements ProductDetailService {
 
         }
         criteria.andIsDeleteEqualTo(0);
-        example.setOrderByClause("creation_date desc");
+        //example.setOrderByClause("creation_date desc");
         if(req.getPageDto() ==null){
             req.setPageDto(new PageDto());
             req.getPageDto().setPageNum(1);

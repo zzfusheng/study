@@ -259,6 +259,7 @@ public class ExamServiceImpl implements ExamService {
         cri.andTermEqualTo(req.getTerm());
         cri.andSchoolIdEqualTo(req.getSchoolId());
         cri.andIsDeleteEqualTo(0);
+        exam.setOrderByClause("creation_date desc");
 
         //查询数据列表
         List<Exam> dataList = examMapper.selectByExample(exam);
