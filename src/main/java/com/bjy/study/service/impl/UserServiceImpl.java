@@ -109,7 +109,8 @@ public class UserServiceImpl implements UserService {
 		//生成 随机密码
 		PasswordGenerator pg = new PasswordGenerator(8,1);
 		String randomPwd = pg.generateRandomPassword();
-		user.setPassword(CryptoUtil.encode(randomPwd));
+		//user.setPassword(CryptoUtil.encode(randomPwd));
+        user.setPassword(CryptoUtil.encode("202020"));
 		userDao.insert(user);
 		
 		
@@ -146,7 +147,7 @@ public class UserServiceImpl implements UserService {
 		userClassessService.insertBatch(list);
 		
 		//发送注册成功短信
-		messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, randomPwd));
+		//messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, randomPwd));
 		
 		return ApiResultUtils.SUCCESS();
 	}
@@ -236,7 +237,8 @@ public class UserServiceImpl implements UserService {
 		user.setCreateTime(new Date());
 		user.setSchoolId(req.getSchool().getId());
 		PasswordGenerator pg = new PasswordGenerator(8,1);
-		user.setPassword(CryptoUtil.encode(pg.generateRandomPassword()));
+		//user.setPassword(CryptoUtil.encode(pg.generateRandomPassword()));
+        user.setPassword(CryptoUtil.encode("202020"));
 		userDao.insert(user);
 		// 3 初始化系统管理员角色
 		Role role = new Role();
@@ -346,7 +348,7 @@ public class UserServiceImpl implements UserService {
 		userRoleService.insertBatch(userRoleList);
 		
 		// 发送系统管理员账号信息
-		messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, CryptoUtil.decode(user.getPassword())));
+		//messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, CryptoUtil.decode(user.getPassword())));
 		return ApiResultUtils.SUCCESS();
 	}
 

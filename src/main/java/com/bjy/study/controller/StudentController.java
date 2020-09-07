@@ -12,10 +12,7 @@ import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.Teacher;
 import com.bjy.study.service.StudentInfoService;
-import com.bjy.study.util.ApiResultUtils;
-import com.bjy.study.util.FileUtils;
-import com.bjy.study.util.LoginUtils;
-import com.bjy.study.util.OSSPlugin;
+import com.bjy.study.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -343,21 +340,22 @@ map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
     }
 
     public  static void  main(String[] args){
+        System.out.println(CryptoUtil.encode("202020")) ;
 
-        String date="2020/04/05";
-        if(StringUtils.isNotBlank(date)){
-            if(!("/").equals(date.substring(4,5))||!("/").equals(date.substring(7,8))){
-                System.out.println(date.substring(4,5));
-                System.out.println(date.substring(7,8));
-                System.out.println("不符合");
-            }else{
-                //Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
-                System.out.println(date.substring(4,5));
-                System.out.println(date.substring(7,8));
-                System.out.println("符合");
-            }
-
-        }
+//        String date="2020/04/05";
+//        if(StringUtils.isNotBlank(date)){
+//            if(!("/").equals(date.substring(4,5))||!("/").equals(date.substring(7,8))){
+//                System.out.println(date.substring(4,5));
+//                System.out.println(date.substring(7,8));
+//                System.out.println("不符合");
+//            }else{
+//                //Date birth=DateUtil.getStrToDate("yyyy-MM-dd", date);
+//                System.out.println(date.substring(4,5));
+//                System.out.println(date.substring(7,8));
+//                System.out.println("符合");
+//            }
+//
+//        }
     }
 
 }
