@@ -191,11 +191,11 @@ public class TeacherController {
 						flag = false;
 						temp.setImportMsg(temp.getImportMsg() + "员工工号表格中不能重复;");
 					}
-					List<Teacher> teacherList = teacherService.listTeacher(temp.getUserCode());
-					if(!CollectionUtils.isEmpty(teacherList)){
-						flag = false;
-						temp.setImportMsg(temp.getImportMsg() + "员工工号系统已存在，不能重复;");
-					}
+//					List<Teacher> teacherList = teacherService.listTeacher(temp.getUserCode());
+//					if(!CollectionUtils.isEmpty(teacherList)){
+//						flag = false;
+//						temp.setImportMsg(temp.getImportMsg() + "员工工号系统已存在，不能重复;");
+//					}
 				}
 				if(temp.getDeptmentName()  == null || StringUtils.isEmpty(temp.getDeptmentName())){
 					flag = false;
