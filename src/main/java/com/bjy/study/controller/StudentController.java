@@ -126,6 +126,24 @@ public class StudentController {
        return studentInfoService.proc(file, operatorId,procType);
     }
 
+
+    /**
+     * 信息导入
+     *
+     */
+    @RequestMapping("/parentUpload.json")
+    @ResponseBody
+    public ApiResult parentUpload(@RequestParam("file") MultipartFile file) {
+//        ,@RequestParam("id") Long id
+        Long operatorId = LoginUtils.getCurrentUser().getId();
+
+
+        return studentInfoService.procParent(file, operatorId);
+    }
+
+
+
+
     /**
      * 学生信息下载模版(废弃)
      * @param request

@@ -354,6 +354,129 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
+	public ApiResult procParent(MultipartFile file, Long operatorId) {
+		String[] headers= {"学生姓名","年级","班级","父亲姓名","父亲联系方式","母亲姓名",
+				"母亲联系方式"};
+		POIUtil resovler = new POIUtil(file, headers);
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		if (null==schoolId) {
+			return ApiResultUtils.ERROR(1003003, "用户学校不存在",null);
+		}
+
+		// 1.校验头部信息
+		if (!resovler.validateHeader()) {
+			return ApiResultUtils.ERROR(1003003, "导入文件头部与模版头部不同",null);
+		}
+
+		// 2.校验导入数据
+		List<List<Object>> bodyDatas = resovler.getBodyData();
+
+		if (CollectionUtils.isEmpty(bodyDatas) || bodyDatas.size() > maxRowNum) {
+			return ApiResultUtils.ERROR(1003003, "数据不存在或者超出4000限制",null);
+		}
+		List<Parent> sucessList = new ArrayList<>();
+		List<Object> failList = new ArrayList<>();
+		for (List<Object> objects : bodyDatas) {
+			if(StringUtils.isBlank(objects.get(0).toString())){
+				objects.add("学生姓名为空");
+				failList.add(objects);
+				continue;
+			}
+			if(StringUtils.isBlank(objects.get(1).toString())){
+				objects.add("年级为空");
+				failList.add(objects);
+				continue;
+			}
+			if(StringUtils.isBlank(objects.get(2).toString())){
+				objects.add("班级为空");
+				failList.add(objects);
+				continue;
+			}
+			String name = objects.get(0).toString();
+			String gradeName = objects.get(1).toString();
+			String className = objects.get(2).toString();
+			GradeExample gradeExample = new GradeExample();
+
+			GradeExample.Criteria criteria1 = gradeExample.createCriteria();
+			criteria1.andGradeNameEqualTo(gradeName);
+			criteria1.andSchoolIdEqualTo(schoolId);
+			List<Grade> gradeList = gradeMapper.selectByExample(gradeExample);
+
+			if(CollectionUtils.isEmpty(gradeList)){
+				objects.add("该年级不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			ClassesExample classesExample = new ClassesExample();
+
+			ClassesExample.Criteria criteria = classesExample.createCriteria();
+			criteria.andClassNameEqualTo(className);
+			criteria.andSchoolIdEqualTo(schoolId);
+			criteria.andIsGraduEqualTo(0);
+			criteria.andGradeIdEqualTo(gradeList.get(0).getId());
+			List<Classes> classesList=classesMapper.selectByExample(classesExample);
+			if(CollectionUtils.isEmpty(classesList)){
+				objects.add("该班级不存在");
+				failList.add(objects);
+				continue;
+			}
+
+			StudentInfoExample infoExample = new StudentInfoExample();
+			StudentInfoExample.Criteria criteria2 = infoExample.createCriteria();
+			criteria2.andSchoolIdEqualTo(schoolId);
+			criteria2.andIsFinishEqualTo(0);
+			criteria2.andIsDeleteEqualTo(0);
+			criteria2.andGradeIdEqualTo(gradeList.get(0).getId());
+			criteria2.andClassIdEqualTo(classesList.get(0).getId());
+			criteria2.andNameEqualTo(name);
+			List<StudentInfo> infoList = studentInfoMapper.selectByExample(infoExample);
+			if(CollectionUtils.isEmpty(infoList)){
+				objects.add("该学生不存在");
+				failList.add(objects);
+				continue;
+			}
+			ParentExample parentExample = new ParentExample();
+			ParentExample.Criteria criteria3 = parentExample.createCriteria();
+			criteria3.andStudentIdEqualTo(infoList.get(0).getId());
+
+			Parent parent = new Parent();
+			parent.setIsDelete(1);
+			parentMapper.updateByExampleSelective(parent,parentExample);
+
+
+			Parent parent1 = new Parent();
+			parent1.setCreationBy(operatorId);
+			parent1.setStudentId(infoList.get(0).getId());
+			parent1.setReleation("父亲");
+			parent1.setName(objects.get(3).toString());
+			parent1.setTel(objects.get(4).toString());
+
+			Parent parent2 = new Parent();
+			parent2.setCreationBy(operatorId);
+			parent2.setStudentId(infoList.get(0).getId());
+			parent2.setReleation("母亲");
+			parent2.setName(objects.get(5).toString());
+			parent2.setTel(objects.get(6).toString());
+
+
+			sucessList.add(parent1);
+			sucessList.add(parent2);
+		}
+		if(!CollectionUtils.isEmpty(sucessList)){
+			parentMapper.insertAll(sucessList);
+		}
+
+		ProcDto dto = new ProcDto();
+		dto.setFailNumber(failList.size());
+		dto.setFailList(failList);
+		dto.setSuccessNumber(sucessList.size());
+
+		return ApiResultUtils.SUCCESS(dto, null);
+	}
+
+	@Override
+	@Transactional(rollbackFor = Exception.class)
 	public ApiResult proc(MultipartFile file, Long operatorId,Integer procType) {
 		String[] headers= {"姓名", "性别", "学籍号", "内部学号" ,"教育局序号","出生日期","民族","年级","班级","前学校","政治面貌","就读方式",
 		"籍贯(省)","籍贯(市)","籍贯(县(区))","现住址","户口地址","邮政编码","联系方式","会考证号","学生拼音"};

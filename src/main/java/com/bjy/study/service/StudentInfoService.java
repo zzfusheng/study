@@ -56,4 +56,6 @@ public interface StudentInfoService {
     ApiResult studentList(StudentInfoListQueryReq req, Long id);
 
     StudentInfo queryStudentById(Long studentId);
+
+    ApiResult procParent(MultipartFile file, Long operatorId);
 }
