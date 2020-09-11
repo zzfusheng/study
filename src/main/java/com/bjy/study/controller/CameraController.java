@@ -555,8 +555,94 @@ public class CameraController {
 			return ApiResultUtils.ERROR(-1, "操作失败", null);
 		}
 	}
-	
-	
+
+	/**
+	 * 新增
+	 * @param request
+	 * @return
+	 */
+	@RequestMapping("/addPersonByOneDevice")
+	public ApiResult addPersonByOneDevice(MultipartFile uploadFile, HttpServletRequest request){
+		try {
+			String studentId = request.getParameter("studentId");
+			String type = request.getParameter("type");
+			String deviceId = request.getParameter("deviceId");
+			//查询学生信息
+			StudentInfo req = new StudentInfo();
+			req.setId(Long.parseLong(studentId));
+			ApiResult tempDto = studentInfoService.getDetail(req, null);
+			if(tempDto.getData() == null){
+				return ApiResultUtils.ERROR(-1, "学生信息不存在", null);
+			}else{
+				req = (StudentInfo) tempDto.getData();
+			}
+			Device device = deviceService.queryDetail(deviceId);
+			boolean flag = false;
+				if(StringUtils.isEmpty(device.getDeviceIp())){
+					return  ApiResultUtils.ERROR(-1,"设备ip不存在",null);
+				}
+				//先删除头像
+				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
+				String data = "{"
+						+	"\"Name\" : \"personListRequest\","
+						+	"\"UUID\":\""+device.getDeviceUuid()+"\","
+						+	"\"Data\" :{"
+						+	"\"Action\" : \"deletePerson\","
+						+	"\"PersonType\" : "+type+","
+						+	"\"PersonId\" :"+studentId
+
+						+	"}}";
+				Map<String,String> header = new HashMap<String,String>();
+				header.put("UUID", device.getDeviceUuid());
+				String result = HttpClientUtil.postJson(url, data,header);
+				log.info(deviceId+"单个设备导入照片"+JSONObject.toJSONString(result));
+			 data = "{"
+					+	"\"Name\" : \"personListRequest\","
+					+	"\"UUID\":\""+device.getDeviceUuid()+"\","
+					+	"\"Data\" :{"
+					+	"\"Action\" : \"addPerson\","
+					+	"\"PersonType\" : "+type+","
+					+	"\"PersonInfo\" :"
+					+	"{"
+					+	"\"PersonCover\":1,"
+					+	"\"PersonId\" : \""+req.getId()+"\","
+					+	"\"PersonName\":\""+req.getName()+"\","
+					+	"\"Sex\": "+(req.getSex().equals("女")? 2:1)+","
+					+	"\"IDCard\":\""+req.getStudentNumber()+"\","
+					+	"\"Nation\":\""+req.getNation()+"\","
+					+	"\"Birthday\":\""+req.getBirthday()+"\","
+					+	"\"Phone\":\""+req.getTelNumber()+"\","
+					+	"\"Address\":\""+req.getAddressNow()+"\","
+					+	"\"LimitTime\": 0,"
+					+	"\"PersonPhoto\" :\""+Base64.encode(uploadFile.getBytes())+"\","
+					+	"\"PersonExtension\":{"
+					+	"\"PersonData1\":\""+req.getSchoolId()+"\","
+					+	"\"PersonData2\":\""+req.getClassId()+"\""
+					+	"}"
+					+	"}}}";
+			String result1 = HttpClientUtil.postJson(url, data,header);
+			JSONObject jsonObject = JSON.parseObject(result1);
+			int code = jsonObject.getInteger("Code");
+			if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
+				flag = true;
+			}else{
+				return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
+			}
+			if(flag){
+					checkStudentService.insertPhoto(req.getId(),uploadFile);
+
+			}
+			return ApiResultUtils.SUCCESS();
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(-1, "操作失败", null);
+		}
+	}
+
+
+
+
 	/**
 	 * 批量新增
 	 * @param request
@@ -747,4 +833,45 @@ public class CameraController {
 			return ApiResultUtils.ERROR(-1,"操作失败",null);
 		}
 	}
+
+
+//	/**
+//	 * 获取名单列表
+//	 * @param person
+//	 * @return
+//	 */
+//	@RequestMapping("/setHttp")
+//	public ApiResult setHttp(@RequestBody AddPerson person){
+//		try {
+//
+//			List<Device> deviceList = deviceService.list(req.getSchoolId());
+//				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
+//				String data = "{"
+//						+	"\"Name\" : \"personListRequest\","
+//						+	"\"UUID\":\""+device.getDeviceUuid()+"\","
+//						+"\"Data\" :"
+//						+"{"
+//						+"\"Action\" : \"deletePerson\","
+//						+"\"PersonType\" : 2,"
+//						+"\"PersonId\": \""+person.getStudentId()+"\""
+//						+"}"
+//						+"}";
+//				Map<String,String> header = new HashMap<String,String>();
+//				header.put("UUID", device.getDeviceUuid());
+//				String result = HttpClientUtil.postJson(url, data,header);
+//				System.out.println(result);
+//				JSONObject jsonObject = JSON.parseObject(result);
+//				int code = jsonObject.getInteger("Code");
+//				if(code == 1){//成功
+//					checkStudentService.delete(person.getStudentId());
+//				}
+//			return ApiResultUtils.SUCCESS();
+//		} catch (Exception e) {
+//			// TODO 自动生成的 catch 块
+//			e.printStackTrace();
+//			return ApiResultUtils.ERROR(-1,"操作失败",null);
+//		}
+//	}
+
+
 }
