@@ -112,4 +112,6 @@ public interface StudentInfoMapper {
      * @return
      */
     List<StudentInfo> deviceRsync(@Param("schoolId")Long schoolId);
+
+    List<StudentInfo> queryStudentInfoList(@Param("record")StudentInfoListQueryReq req);
 }

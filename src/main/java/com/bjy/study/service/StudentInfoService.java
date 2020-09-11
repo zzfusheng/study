@@ -4,6 +4,7 @@ import com.bjy.study.common.ApiResult;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
+import com.bjy.study.dto.rsp.StudentListResp;
 import com.bjy.study.model.StudentInfo;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -58,4 +59,6 @@ public interface StudentInfoService {
     StudentInfo queryStudentById(Long studentId);
 
     ApiResult procParent(MultipartFile file, Long operatorId);
+
+    List<StudentInfoDto> queryExportList(StudentInfoListQueryReq req);
 }

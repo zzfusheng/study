@@ -1,6 +1,7 @@
 package com.bjy.study.service.impl;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -473,6 +474,95 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		dto.setSuccessNumber(sucessList.size());
 
 		return ApiResultUtils.SUCCESS(dto, null);
+	}
+
+	@Override
+	public List<StudentInfoDto> queryExportList(StudentInfoListQueryReq req) {
+
+		List<StudentInfoDto> infoDtos = new ArrayList<>();
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		req.setSchoolId(schoolId);
+		List<StudentInfo> dataList = studentInfoMapper.queryStudentInfoList(req);
+		if(!CollectionUtils.isEmpty(dataList)){
+			Set<Long> classIds = dataList.stream().map(it->it.getClassId()).collect(Collectors.toSet());
+			Set<Long> gradeIds = dataList.stream().map(it->it.getGradeId()).collect(Collectors.toSet());
+			List<Long> classIdList = new ArrayList<>(classIds);
+			List<Long> gradeIdsList = new ArrayList<>(gradeIds);
+			//班级信息
+			ClassesExample example = new ClassesExample();
+			ClassesExample.Criteria criteria = example.createCriteria();
+			criteria.andIdIn(classIdList);
+			List<Classes> classes = classesMapper.selectByExample(example);
+			Map<Long,String> classMap =  classes.stream().collect(Collectors.toMap(e->e.getId(),e->e.getClassName()));
+			//年级信息
+			GradeExample gradeExample = new GradeExample();
+			GradeExample.Criteria criteriaGrade = gradeExample.createCriteria();
+			criteriaGrade.andIdIn(gradeIdsList);
+			List<Grade> grades = gradeMapper.selectByExample(gradeExample);
+
+			Map<Long,String> gradeMap =  grades.stream().collect(Collectors.toMap(e->e.getId(),e->e.getGradeName()));
+
+			Set<Long> proviceIds = dataList.stream().map(it->it.getProvinceId()).collect(Collectors.toSet());
+			List<Long> proviceIdsList = new ArrayList<>(proviceIds);
+			ProvinceExample provinceExample = new ProvinceExample();
+			ProvinceExample.Criteria criteria1 = provinceExample.createCriteria();
+			criteria1.andIdIn(proviceIdsList);
+			List<Province> provinceList = provinceMapper.selectByExample(provinceExample);
+			Map<Long,String> provinceMap = provinceList.stream().collect(Collectors.toMap(e->e.getId(),e->e.getName()));
+
+
+			Set<Long> countyIds = dataList.stream().map(it->it.getCountyId()).collect(Collectors.toSet());
+			List<Long> countyIdsList = new ArrayList<>(countyIds);
+			CountyExample countyExample = new CountyExample();
+			CountyExample.Criteria criteria2 = countyExample.createCriteria();
+			criteria2.andIdIn(countyIdsList);
+			List<County> countyList = countyMapper.selectByExample(countyExample);
+			Map<Long,String> cpuntyMap = countyList.stream().collect(Collectors.toMap(e->e.getId(),e->e.getName()));
+
+			Set<Long> cityIds = dataList.stream().map(it->it.getCityId()).collect(Collectors.toSet());
+			List<Long> cityIdsList = new ArrayList<>(cityIds);
+			CityExample cityExample = new CityExample();
+			CityExample.Criteria criteria3 = cityExample.createCriteria();
+			criteria3.andIdIn(cityIdsList);
+			List<City> citylist = cityMapper.selectByExample(cityExample);
+			Map<Long,String> cityMap = citylist.stream().collect(Collectors.toMap(e->e.getId(),e->e.getName()));
+
+
+			SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+			for(StudentInfo resp:dataList){
+				StudentInfoDto dto = new StudentInfoDto();
+				dto.setId(resp.getId());
+				dto.setName(resp.getName());
+				dto.setSex(resp.getSex());
+				dto.setStudentNo(resp.getStudentNo());
+				dto.setStudentNumber(resp.getStudentNumber());
+				dto.setEducationStationNo(resp.getEducationStationNo());
+				dto.setBirthday(resp.getBirthday());
+				dto.setBirth(ft.format(resp.getBirthday()));
+				dto.setNation(resp.getNation());
+				dto.setGradeName(gradeMap.get(resp.getGradeId()));
+				dto.setClassName(classMap.get(resp.getClassId()));
+				dto.setLastSchool(resp.getLastSchool());
+				dto.setPolitics(resp.getPolitics());
+				dto.setEducationWay(resp.getEducationWay());
+				dto.setProvinceName(provinceMap.get(resp.getProvinceId()));
+				dto.setCountyName(cpuntyMap.get(resp.getCountyId()));
+				dto.setCityName(cityMap.get(resp.getCityId()));
+				dto.setPostCode(resp.getPostCode());
+				dto.setTelNumber(resp.getTelNumber());
+				dto.setExamNumber(resp.getExamNumber());
+				dto.setPinyin(resp.getPinyin());
+
+				ParentExample parentExample = new ParentExample();
+				ParentExample.Criteria criteria4 = parentExample.createCriteria();
+				criteria4.andStudentIdEqualTo(resp.getId());
+				criteria4.andIsDeleteEqualTo(0);
+				List<Parent> parentList = parentMapper.selectByExample(parentExample);
+				dto.setParents(parentList);
+				infoDtos.add(dto);
+			}
+		}
+		return infoDtos;
 	}
 
 	@Override

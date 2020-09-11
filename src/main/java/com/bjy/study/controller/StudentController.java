@@ -1,13 +1,16 @@
 package com.bjy.study.controller;
 
 
-import com.bjy.study.common.ApiResult;
-import com.bjy.study.common.FileDTO;
-import com.bjy.study.common.FileVO;
+import com.bjy.study.common.*;
+import com.bjy.study.common.ExcelExport;
+import com.bjy.study.dto.req.ProductDetailReq;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
+import com.bjy.study.dto.rsp.ProductDetailResp;
+import com.bjy.study.dto.rsp.StudentListResp;
 import com.bjy.study.dto.rsp.TeacherImageResult;
+import com.bjy.study.model.Parent;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.model.Teacher;
@@ -15,6 +18,7 @@ import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.CollectionUtils;
@@ -23,13 +27,17 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/student")
@@ -356,6 +364,103 @@ map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
             return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
         }
     }
+
+
+    @RequestMapping("export.json")
+    public ApiResult export(@RequestBody StudentInfoListQueryReq req, HttpServletRequest request, HttpServletResponse response) {
+//        String json = request.getParameter("param");
+//        ProductDetailResp params = JsonUtil.fromJson(json, ProductDetailResp.class);
+        if(CollectionUtils.isEmpty(req.getClassList())){
+            return ApiResultUtils.ERROR(1003003, "无权限查看",null);
+        }
+        try {
+            File file = new File(("/tmp/" + UUID.randomUUID() + ".xlsx"));
+            com.bjy.study.common.ExcelExport export = new ExcelExport(1000);
+            Object[] data = new Object[25];
+            Sheet sheet = export.createSheet("sheet0");
+            data[0] = "姓名";
+            data[1] = "性别";
+            data[2] = "学籍号";
+            data[3] = "内部学号";
+            data[4] = "教育局序号";
+            data[5] = "出生日期";
+            data[6] = "民族";
+            data[7]="年级";
+            data[8]="班级";
+            data[9]="前学校";
+            data[10]="政治面貌";
+            data[11]="就读方式";
+            data[12]= "籍贯(省)";
+            data[13]="籍贯(市)";
+            data[14] ="籍贯(县(区))";
+            data[15]="邮政编码";
+            data[16]="联系方式";
+            data[17]="会考证号";
+            data[18]="学生拼音";
+            data[19]="亲属1";
+            data[20]="亲属1联系方式";
+            data[21]="亲属2";
+            data[22]="亲属2联系方式";
+
+
+
+            export.setData(sheet, data);
+
+            List<StudentInfoDto> list = null;
+            list = studentInfoService.queryExportList(req);
+            if (org.apache.commons.collections4.CollectionUtils.isNotEmpty(list)) {
+                for (StudentInfoDto dto : list) {
+                    data[0] = dto.getName();
+                    data[1] = dto.getSex();
+                    data[2] = dto.getStudentNo();
+                    data[3] = dto.getStudentNumber();
+                    data[4] = dto.getEducationStationNo();
+                    data[5] = dto.getBirth();
+                    data[6] = dto.getNation();
+
+                    data[7] = dto.getGradeName();
+                    data[8]=dto.getClassName();
+
+                    data[9]=dto.getLastSchool();
+                    data[10]=dto.getPolitics();
+                    data[11]=dto.getEducationWay();
+                    data[12]=dto.getProvinceName();
+                    data[13]=dto.getCountyName();
+                    data[14] =dto.getCityName();
+                    data[15]=dto.getPostCode();
+                    data[16]=dto.getTelNumber();
+                    data[17]=dto.getExamNumber();
+                    data[18]=dto.getPinyin();
+                    if(!CollectionUtils.isEmpty(dto.getParents())) {
+                        data[19] = dto.getParents().get(0).getName();
+                        data[20] = dto.getParents().get(0).getTel();
+
+                        if(dto.getParents().size()>1){
+                            data[21] =  dto.getParents().get(1).getName();
+                            data[22] = dto.getParents().get(1).getTel();
+
+                        }
+                    }
+
+                    export.setData(sheet, data);
+                }
+            }
+            export.write(file);
+            FileDownLoad fileDownLoad = new FileDownLoad(response);
+            fileDownLoad.write(file, "学生信息");
+            response.flushBuffer();
+            if (file.exists()) {
+                file.delete();
+            }
+        } catch (Exception e) {
+            log.error("学生信息导出异常", e);
+            return ApiResultUtils.ERROR(-1,"学生信息导出异常",null);
+        }
+        return  ApiResultUtils.SUCCESS();
+    }
+
+
+
 
     public  static void  main(String[] args){
         System.out.println(CryptoUtil.encode("202020")) ;

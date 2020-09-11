@@ -765,6 +765,38 @@ from
 
 
 </select>
+  <select id="queryStudentInfoList" resultType="com.bjy.study.dto.rsp.StudentListResp">
+    select  <include refid="Base_Column_List" />
+    from
+    student_info
+    where  school_id = #{record.schoolId,jdbcType=BIGINT}
+
+    and
+    is_delete=0
+    and
+    is_finish=0
+    <if test="record.classId != null and record.classId != ' '" >
+      and  class_id = #{record.classId,jdbcType=BIGINT}
+    </if>
+    <if test="record.gradeId != null and record.gradeId != ' '" >
+      and  grade_id = #{record.gradeId,jdbcType=BIGINT}
+    </if>
+    <if test="record.classList!= null and record.classList.size!=0 ">
+      and  class_id in
+      <foreach collection="record.classList" item="item"
+               index="index" open="(" close=")" separator=",">
+        #{item}
+      </foreach>
+    </if>
+
+    <if test="record.studentQuery != null" >
+      and  (name like CONCAT('%',#{record.studentQuery,jdbcType=VARCHAR},'%')
+      or student_number = #{record.studentQuery,jdbcType=VARCHAR}
+      or pinyin  = #{record.studentQuery,jdbcType=VARCHAR})
+    </if>
+
+
+  </select>
 
 
   <!-- 批量插入 -->
