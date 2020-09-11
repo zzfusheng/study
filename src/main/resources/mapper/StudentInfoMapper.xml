@@ -765,7 +765,7 @@ from
 
 
 </select>
-  <select id="queryStudentInfoList" resultType="com.bjy.study.dto.rsp.StudentListResp">
+  <select id="queryStudentInfoList" resultMap="BaseResultMap">
     select  <include refid="Base_Column_List" />
     from
     student_info
