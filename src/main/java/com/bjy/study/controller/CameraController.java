@@ -599,7 +599,7 @@ public class CameraController {
 						+	"\"Data\" :{"
 						+	"\"Action\" : \"deletePerson\","
 						+	"\"PersonType\" : "+type+","
-						+	"\"PersonId\" :"+studentId
+						+	"\"PersonId\" :\""+studentId+"\""
 
 						+	"}}";
 				Map<String,String> header = new HashMap<String,String>();
