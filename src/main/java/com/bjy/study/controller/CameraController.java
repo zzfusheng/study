@@ -508,6 +508,7 @@ public class CameraController {
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
 			boolean flag = false;
+			StringBuffer errMessage = new StringBuffer();
 			for(Device device : deviceList){
 				if(StringUtils.isEmpty(device.getDeviceIp())) continue;
 				String url = "http://"+device.getDeviceIp()+":8080/eventNotification";
@@ -541,14 +542,23 @@ public class CameraController {
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
-				if(code == 1){//成功
+				if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
 					flag = true;
 				}else{
-					return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
+				    errMessage.append(device.getName()+",");
+					//return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
 				}
 			}
-			if(flag) checkStudentService.insertPhoto(req.getId(),uploadFile);
-			return ApiResultUtils.SUCCESS();
+			if(flag){
+                checkStudentService.insertPhoto(req.getId(),uploadFile);
+
+
+            }
+			if(StringUtils.isNotBlank(errMessage.toString())){
+			    errMessage.append("导入头像失败");
+                return ApiResultUtils.ERROR(-1, errMessage.toString(), null);
+            }
+            return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
 			e.printStackTrace();
@@ -740,6 +750,8 @@ public class CameraController {
 				req = (StudentInfo) tempDto.getData();
 			}
 			List<Device> deviceList = deviceService.list(req.getSchoolId());
+			StringBuffer buffer = new StringBuffer();
+			boolean flag =false;
 			for(Device device : deviceList){
 				log.info("编辑头像设备Ip："+device.getDeviceIp());
 				log.info("编辑头像设备信息"+JSONObject.toJSONString(device));
@@ -773,10 +785,16 @@ public class CameraController {
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
 				int code = jsonObject.getInteger("Code");
-				if(code == 1){//成功
+				if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
 					checkStudentService.updatePhoto(req.getId(),uploadFile);
-				}
+				}else{
+                    buffer.append(device.getName()+",");
+                }
 			}
+            if(StringUtils.isNotBlank(buffer.toString())){
+                buffer.append("导入头像失败");
+                return ApiResultUtils.ERROR(-1, buffer.toString(), null);
+            }
 			return ApiResultUtils.SUCCESS();
 		} catch (Exception e) {
 			// TODO 自动生成的 catch 块
