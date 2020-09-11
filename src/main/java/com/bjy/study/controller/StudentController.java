@@ -439,7 +439,16 @@ map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
                             data[21] =  dto.getParents().get(1).getName();
                             data[22] = dto.getParents().get(1).getTel();
 
+                        }else{
+                            data[21] =  "";
+                            data[22] = "";
+
                         }
+                    }else{
+                        data[19] = "";
+                        data[20] ="";
+                        data[21] =  "";
+                        data[22] = "";
                     }
 
                     export.setData(sheet, data);
