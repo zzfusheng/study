@@ -537,8 +537,11 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 				dto.setStudentNo(resp.getStudentNo());
 				dto.setStudentNumber(resp.getStudentNumber());
 				dto.setEducationStationNo(resp.getEducationStationNo());
-				dto.setBirthday(resp.getBirthday());
-				dto.setBirth(ft.format(resp.getBirthday()));
+				if(null!=resp.getBirthday()){
+                    dto.setBirthday(resp.getBirthday());
+                    dto.setBirth(ft.format(resp.getBirthday()));
+                }
+
 				dto.setNation(resp.getNation());
 				dto.setGradeName(gradeMap.get(resp.getGradeId()));
 				dto.setClassName(classMap.get(resp.getClassId()));
