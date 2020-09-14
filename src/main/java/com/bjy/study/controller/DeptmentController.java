@@ -82,4 +82,16 @@ public class DeptmentController {
 		}
 	}
 	
+	
+	@RequestMapping("/listAndTeacher")
+	public ApiResult listAndTeacher(){
+		try {
+			return ApiResultUtils.SUCCESS(deptmentService.listAndTeacher(),null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1007001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败！",null);
+		}
+	}
+	
 }

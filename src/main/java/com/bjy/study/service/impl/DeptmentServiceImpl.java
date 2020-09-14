@@ -1,7 +1,9 @@
 package com.bjy.study.service.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.dao.DeptmentMapper;
 import com.bjy.study.dao.TeacherMapper;
+import com.bjy.study.dto.rsp.DeptTeacher;
 import com.bjy.study.model.Deptment;
 import com.bjy.study.model.DeptmentExample;
 import com.bjy.study.model.Teacher;
@@ -71,6 +74,46 @@ public class DeptmentServiceImpl implements DeptmentService {
 		if(id == null )throw new Exception("删除信息不全。");
 		deptmentMapper.deleteByPrimaryKey(id);
 		teacherMapper.deleteDeptment(id,LoginUtils.getCurrentUser().getSchoolId());
+	}
+
+	@Override
+	public List<DeptTeacher> listAndTeacher() {
+		
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		
+		DeptmentExample exam = new DeptmentExample();
+		DeptmentExample.Criteria cri = exam.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		List<Deptment> list = deptmentMapper.selectByExample(exam);
+		
+		if(list == null) return null;
+		
+		Map<Long,DeptTeacher> resultMap = new HashMap<>();
+		for(Deptment tmpe : list){
+			DeptTeacher dt = new DeptTeacher();
+			dt.setDept(tmpe);
+			resultMap.put(tmpe.getId(), dt);
+		}
+		
+		
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria criT = example.createCriteria();
+		criT.andSchoolIdEqualTo(schoolId);
+		List<Teacher> result = teacherMapper.selectByExample(example);
+		
+		for(Teacher teacher : result){
+			if(resultMap.containsKey(teacher.getDeptmentId())){
+				if(resultMap.get(teacher.getDeptmentId()).getTeachers() == null){
+					List<Teacher> teachers = new ArrayList<>();
+					teachers.add(teacher);
+					resultMap.get(teacher.getDeptmentId()).setTeachers(teachers);
+				}else{
+					resultMap.get(teacher.getDeptmentId()).getTeachers().add(teacher);
+				}
+			}
+		}
+		
+		return new ArrayList(resultMap.values());
 	}
 
 }
