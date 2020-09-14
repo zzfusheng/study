@@ -469,6 +469,20 @@ map.put("4","student/photo/1/0f39f5f8-5ac6-4f1b-a948-e4ccc61c97cb.jpg");
     }
 
 
+    
+    
+    @ResponseBody
+    @RequestMapping("listByIds.json")
+    public ApiResult listByIds(@RequestBody StudentInfoListQueryReq req)
+    {
+        try {
+            return studentInfoService.listByIds(req, LoginUtils.getCurrentUser().getId());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ApiResultUtils.ERROR(1003003, StringUtils.isNotEmpty(e.getMessage())? e.getMessage() :"查询失败",null);
+        }
+    }
+    
 
 
     public  static void  main(String[] args){

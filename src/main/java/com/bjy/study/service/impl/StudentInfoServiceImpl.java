@@ -971,5 +971,16 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		return ApiResultUtils.SUCCESS(gradeRespList,null);
 	}
 
+	@Override
+	public ApiResult listByIds(StudentInfoListQueryReq req, Long id) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		StudentInfoExample example = new StudentInfoExample();
+		StudentInfoExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andIdIn(req.getIds());
+		List<StudentInfo> students = studentInfoMapper.selectByExample(example);
+		return ApiResultUtils.SUCCESS(students,null);
+	}
+
 
 }

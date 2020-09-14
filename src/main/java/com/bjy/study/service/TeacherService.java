@@ -10,6 +10,8 @@ import com.bjy.study.model.Teacher;
 public interface TeacherService {
 
 	List<Teacher> list(TeacherQueryReq req);
+	
+	List<Teacher> listByDeptmentId(TeacherQueryReq req);
 
 	ApiResult add(Teacher req) throws Exception;
 
@@ -34,4 +36,6 @@ public interface TeacherService {
 	void updatePhoto(Teacher req) throws Exception;
 
 	List<Teacher> listTeacher(String code);
+
+	List<Teacher> queryListByIds(TeacherQueryReq req);
 }

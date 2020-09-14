@@ -61,4 +61,6 @@ public interface StudentInfoService {
     ApiResult procParent(MultipartFile file, Long operatorId);
 
     List<StudentInfoDto> queryExportList(StudentInfoListQueryReq req);
+    
+	ApiResult listByIds(StudentInfoListQueryReq req, Long id);
 }

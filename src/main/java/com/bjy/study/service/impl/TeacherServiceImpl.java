@@ -172,5 +172,27 @@ public class TeacherServiceImpl implements TeacherService {
 		if(insertList != null && insertList.size() >0)teacherMapper.insertBatch(insertList);
 	}
 
+	@Override
+	public List<Teacher> listByDeptmentId(TeacherQueryReq req) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andDeptmentIdEqualTo(req.getDeptmentId());
+		List<Teacher> result = teacherMapper.selectByExample(example);
+		return result;
+	}
+
+	@Override
+	public List<Teacher> queryListByIds(TeacherQueryReq req) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		TeacherExample example = new TeacherExample();
+		TeacherExample.Criteria cri = example.createCriteria();
+		cri.andSchoolIdEqualTo(schoolId);
+		cri.andIdIn(req.getIds());
+		List<Teacher> result = teacherMapper.selectByExample(example);
+		return result;
+	}
+
 	
 }

@@ -79,6 +79,30 @@ public class TeacherController {
 			return ApiResultUtils.ERROR(1008001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败！",null);
 		}
 	}
+	
+	@RequestMapping("/queryListByIds")
+	public ApiResult queryListByIds(@RequestBody TeacherQueryReq req){
+		try {
+			return ApiResultUtils.SUCCESS(teacherService.queryListByIds(req),null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1008001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败！",null);
+		}
+	}
+	
+	
+	@RequestMapping("/listByDept")
+	public ApiResult queryListByDeptment(@RequestBody TeacherQueryReq req){
+		try {
+			return ApiResultUtils.SUCCESS(teacherService.listByDeptmentId(req),null);
+		} catch (Exception e) {
+			// TODO 自动生成的 catch 块
+			e.printStackTrace();
+			return ApiResultUtils.ERROR(1008001,StringUtils.isNotEmpty(e.getMessage())? e.getMessage() : "查询失败！",null);
+		}
+	}
+	
 	@RequestMapping("/add")
 	public ApiResult add(@RequestBody Teacher req){
 		try {
