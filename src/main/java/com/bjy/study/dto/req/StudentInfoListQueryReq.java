@@ -48,7 +48,17 @@ public class StudentInfoListQueryReq extends StudentInfo {
     }
 
     private List<Long> classList;
-    
+
+    public int getAnalyType() {
+        return analyType;
+    }
+
+    public void setAnalyType(int analyType) {
+        this.analyType = analyType;
+    }
+
+    private int analyType; //1学校 2年级 3班级
+
     private List<Long> ids;
 
 	public List<Long> getIds() {
@@ -58,6 +68,6 @@ public class StudentInfoListQueryReq extends StudentInfo {
 	public void setIds(List<Long> ids) {
 		this.ids = ids;
 	}
-    
-    
+
+
 }

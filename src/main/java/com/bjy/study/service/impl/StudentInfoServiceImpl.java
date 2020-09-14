@@ -6,8 +6,9 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import com.bjy.study.dto.rsp.StudentClassResp;
-import com.bjy.study.dto.rsp.StudentGradeResp;
+import com.bjy.study.dao.*;
+import com.bjy.study.dto.rsp.*;
+import com.bjy.study.model.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,34 +19,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bjy.study.common.ApiResult;
 import com.bjy.study.common.POIUtil;
-import com.bjy.study.dao.CityMapper;
-import com.bjy.study.dao.ClassesMapper;
-import com.bjy.study.dao.CountyMapper;
-import com.bjy.study.dao.GradeMapper;
-import com.bjy.study.dao.ParentMapper;
-import com.bjy.study.dao.ProvinceMapper;
-import com.bjy.study.dao.StudentInfoMapper;
 import com.bjy.study.dto.req.ChangeStudentDto;
 import com.bjy.study.dto.req.StudentClassDTO;
 import com.bjy.study.dto.req.StudentInfoDto;
 import com.bjy.study.dto.req.StudentInfoListQueryReq;
-import com.bjy.study.dto.rsp.ProcDto;
-import com.bjy.study.dto.rsp.StudentListResp;
-import com.bjy.study.model.ChangeClassInfo;
-import com.bjy.study.model.City;
-import com.bjy.study.model.CityExample;
-import com.bjy.study.model.Classes;
-import com.bjy.study.model.ClassesExample;
-import com.bjy.study.model.County;
-import com.bjy.study.model.CountyExample;
-import com.bjy.study.model.Grade;
-import com.bjy.study.model.GradeExample;
-import com.bjy.study.model.Parent;
-import com.bjy.study.model.ParentExample;
-import com.bjy.study.model.Province;
-import com.bjy.study.model.ProvinceExample;
-import com.bjy.study.model.StudentInfo;
-import com.bjy.study.model.StudentInfoExample;
 import com.bjy.study.service.ChangeClassInfoService;
 import com.bjy.study.service.StudentInfoService;
 import com.bjy.study.util.ApiResultUtils;
@@ -84,6 +61,8 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 	@Autowired
 	private ParentMapper parentMapper;
 
+	@Autowired
+	SchoolDao schoolDao;
 
 	
 
@@ -566,6 +545,111 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			}
 		}
 		return infoDtos;
+	}
+
+	@Override
+	public ApiResult queryStudentAnalyList(StudentInfoListQueryReq req, Long operateId) {
+		Long schoolId = LoginUtils.getCurrentUser().getSchoolId();
+		StudentInfoExample example = new StudentInfoExample();
+		StudentInfoExample.Criteria criteria = example.createCriteria();
+		criteria.andIsDeleteEqualTo(0);
+		criteria.andIsFinishEqualTo(0);
+		criteria.andSchoolIdEqualTo(schoolId);
+		List<StudentInfo> infoList = studentInfoMapper.selectByExample(example);
+		if(CollectionUtils.isEmpty(infoList)){
+			return  ApiResultUtils.SUCCESS();
+		}
+		Set<Long> classIds = infoList.stream().map(it->it.getClassId()).collect(Collectors.toSet());
+		Set<Long> gradeIds = infoList.stream().map(it->it.getGradeId()).collect(Collectors.toSet());
+		List<Long> classIdList = new ArrayList<>(classIds);
+		List<Long> gradeIdsList = new ArrayList<>(gradeIds);
+		//班级信息
+		ClassesExample classesExample = new ClassesExample();
+		ClassesExample.Criteria criteria1 = classesExample.createCriteria();
+		criteria1.andIdIn(classIdList);
+		List<Classes> classes = classesMapper.selectByExample(classesExample);
+		Map<Long,String> classMap =  classes.stream().collect(Collectors.toMap(e->e.getId(),e->e.getClassName()));
+		//年级信息
+		GradeExample gradeExample = new GradeExample();
+		GradeExample.Criteria criteriaGrade = gradeExample.createCriteria();
+		criteriaGrade.andIdIn(gradeIdsList);
+		List<Grade> grades = gradeMapper.selectByExample(gradeExample);
+
+		Map<Long,String> gradeMap =  grades.stream().collect(Collectors.toMap(e->e.getId(),e->e.getGradeName()));
+		long manCount=0l;
+		long womanCount=0l;
+		long totalCount=0l;
+		String schoolName="";
+		String className="";
+		String gradeName="";
+
+		List<StudentAnalyDto> analyDtoList = new ArrayList<>();
+		List<School> schools = schoolDao.qryById(infoList.get(0).getSchoolId());
+		if(req.getAnalyType()==1){//学校
+			manCount =	infoList.stream().filter(s->s.getSex().equals("男")).count();
+			womanCount =	infoList.stream().filter(s->s.getSex().equals("女")).count();
+			totalCount = infoList.size();
+
+			if(!CollectionUtils.isEmpty(schools)){
+				schoolName =schools.get(0).getName();
+			}
+			className = "全部班级";
+			gradeName = "全部年级";
+
+			StudentAnalyDto dto = new StudentAnalyDto();
+			dto.setManCount(manCount);
+			dto.setWomanCount(womanCount);
+			dto.setTotalCount(totalCount);
+			dto.setSchoolName(schoolName);
+			dto.setClassName(className);
+			dto.setGradeName(gradeName);
+			analyDtoList.add(dto);
+		}else if(req.getAnalyType()==2){ //年级
+
+			Map<Long,List<StudentInfo>> gradeAnalyMap = infoList.stream().collect(Collectors.groupingBy(it->it.getGradeId()));
+			for (Map.Entry<Long, List<StudentInfo>> m : gradeAnalyMap.entrySet()) {
+				List<StudentInfo> infoList1 = m.getValue();
+				manCount =	infoList1.stream().filter(s->s.getSex().equals("男")).count();
+				womanCount =	infoList1.stream().filter(s->s.getSex().equals("女")).count();
+				totalCount = infoList1.size();
+				gradeName = gradeMap.get(m.getKey());
+				className="全部班级";
+				if(!CollectionUtils.isEmpty(schools)){
+					schoolName =schools.get(0).getName();
+				}
+				StudentAnalyDto dto = new StudentAnalyDto();
+				dto.setManCount(manCount);
+				dto.setWomanCount(womanCount);
+				dto.setTotalCount(totalCount);
+				dto.setSchoolName(schoolName);
+				dto.setClassName(className);
+				dto.setGradeName(gradeName);
+				analyDtoList.add(dto);
+			}
+
+		}else if(req.getAnalyType()==3){//班级
+			Map<Long,List<StudentInfo>> classAnalyMap = infoList.stream().collect(Collectors.groupingBy(it->it.getClassId()));
+			for (Map.Entry<Long, List<StudentInfo>> m : classAnalyMap.entrySet()) {
+				List<StudentInfo> infoList2 = m.getValue();
+				manCount =	infoList2.stream().filter(s->s.getSex().equals("男")).count();
+				womanCount =	infoList2.stream().filter(s->s.getSex().equals("女")).count();
+				totalCount = infoList2.size();
+				gradeName = gradeMap.get(infoList2.get(0).getGradeId());
+				className= classMap.get(m.getKey());
+				if(!CollectionUtils.isEmpty(schools)){
+					schoolName =schools.get(0).getName();
+				}
+				StudentAnalyDto dto = new StudentAnalyDto();
+				dto.setManCount(manCount);
+				dto.setWomanCount(womanCount);
+				dto.setTotalCount(totalCount);
+				dto.setSchoolName(schoolName);
+				dto.setClassName(className);
+				dto.setGradeName(gradeName);
+				analyDtoList.add(dto);
+			}
+		}
+		return ApiResultUtils.SUCCESS(analyDtoList,null);
 	}
 
 	@Override
