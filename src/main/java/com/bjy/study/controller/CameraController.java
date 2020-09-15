@@ -414,6 +414,7 @@ public class CameraController {
 			if(StringUtils.isEmpty(device.getDeviceIp())) return ApiResultUtils.ERROR(-1, "camera is not exists", null);
 			PersonListRsp rsp = null;
 			for(Device device1:deviceList){
+				log.info("查询设备信息："+JSONObject.toJSONString(device1));
 				String url = "http://"+device1.getDeviceIp()+":8080/eventNotification";
 				String data = "{\"Name\" : \"personListRequest\","
 						+	"\"UUID\":\""+device1.getDeviceUuid()+"\","
@@ -469,6 +470,7 @@ public class CameraController {
 					}
 				}
 				if(personList.size() > 0){
+					log.info("查询设备信息personList："+JSONObject.toJSONString(personList));
 					rsp.setList(personList);
 					break;
 				}
