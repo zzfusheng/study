@@ -555,6 +555,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 		criteria.andIsDeleteEqualTo(0);
 		criteria.andIsFinishEqualTo(0);
 		criteria.andSchoolIdEqualTo(schoolId);
+		example.setOrderByClause("grade_id asc,class_id asc");
 		List<StudentInfo> infoList = studentInfoMapper.selectByExample(example);
 		if(CollectionUtils.isEmpty(infoList)){
 			return  ApiResultUtils.SUCCESS();
