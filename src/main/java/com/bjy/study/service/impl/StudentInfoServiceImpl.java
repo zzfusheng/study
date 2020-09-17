@@ -430,14 +430,43 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			parent1.setStudentId(infoList.get(0).getId());
 			parent1.setReleation("父亲");
 			parent1.setName(objects.get(3).toString());
-			parent1.setTel(objects.get(4).toString());
+			if(StringUtils.isNotBlank(objects.get(4).toString())){
+				String i = objects.get(4).toString();
+				if(i.contains("E")){
+
+					BigDecimal bd = new BigDecimal(i);
+					String str =  bd.toPlainString();
+
+					parent1.setTel(str);
+
+				}
+
+			}else{
+				parent1.setTel(objects.get(4).toString());
+			}
+
 
 			Parent parent2 = new Parent();
 			parent2.setCreationBy(operatorId);
 			parent2.setStudentId(infoList.get(0).getId());
 			parent2.setReleation("母亲");
 			parent2.setName(objects.get(5).toString());
-			parent2.setTel(objects.get(6).toString());
+			if(StringUtils.isNotBlank(objects.get(6).toString())){
+				String i = objects.get(6).toString();
+				if(i.contains("E")){
+
+					BigDecimal bd = new BigDecimal(i);
+					String str =  bd.toPlainString();
+
+					parent2.setTel(str);
+
+				}
+
+			}else{
+				parent2.setTel(objects.get(6).toString());
+			}
+
+
 
 
 			sucessList.add(parent1);
