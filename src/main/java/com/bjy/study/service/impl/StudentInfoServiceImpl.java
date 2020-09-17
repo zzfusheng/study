@@ -439,6 +439,8 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 					parent1.setTel(str);
 
+				}else {
+					parent1.setTel(i);
 				}
 
 			}else{
@@ -460,6 +462,8 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 
 					parent2.setTel(str);
 
+				}else {
+					parent2.setTel(i);
 				}
 
 			}else{
