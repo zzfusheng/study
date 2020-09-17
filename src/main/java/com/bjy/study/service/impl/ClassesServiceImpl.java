@@ -1,6 +1,5 @@
 package com.bjy.study.service.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,11 +8,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bjy.study.dao.ClassesMapper;
 import com.bjy.study.dao.StudentInfoMapper;
+import com.bjy.study.dao.UserClassesMapper;
 import com.bjy.study.model.Classes;
 import com.bjy.study.model.ClassesExample;
 import com.bjy.study.model.ClassesExample.Criteria;
 import com.bjy.study.model.StudentInfo;
 import com.bjy.study.model.StudentInfoExample;
+import com.bjy.study.model.UserClassesExample;
 import com.bjy.study.service.ClassesService;
 import com.bjy.study.util.LoginUtils;
 
@@ -25,6 +26,9 @@ public class ClassesServiceImpl implements ClassesService {
 	
 	@Autowired
 	private StudentInfoMapper studentInfoMapper;
+	
+	@Autowired
+	private UserClassesMapper userClassesMapper;
 
 	@Override
 	@Transactional(rollbackFor = Exception.class)
@@ -81,6 +85,11 @@ public class ClassesServiceImpl implements ClassesService {
 		record.setId(id);
 		record.setIsDel(1);
 		classesMapper.updateByPrimaryKeySelective(record);
+		
+		UserClassesExample example = new UserClassesExample();
+		UserClassesExample.Criteria exCri = example.createCriteria();
+		exCri.andClassIdEqualTo(id);
+		userClassesMapper.deleteByExample(example);
 	}
 
 	@Override
