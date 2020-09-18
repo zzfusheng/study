@@ -118,33 +118,33 @@ public class UserServiceImpl implements UserService {
 		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
-			for(GradeClassesUpdateReq dto : temp.getUpdateList()){
-				UserClasses userClasses = new UserClasses();
-				userClasses.setClassId(dto.getClassesId());
-				userClasses.setIsGradu(0);
-				userClasses.setRoleId(temp.getRoleId());
-				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-				userClasses.setUserId(user.getId());
-				list.add(userClasses);
-				
-				if(roleMap.containsKey(temp.getRoleId())){
-					continue;
+			if(temp.getUpdateList() != null && temp.getUpdateList().size() > 0){
+				for(GradeClassesUpdateReq dto : temp.getUpdateList()){
+					UserClasses userClasses = new UserClasses();
+					userClasses.setClassId(dto.getClassesId());
+					userClasses.setIsGradu(0);
+					userClasses.setRoleId(temp.getRoleId());
+					userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					userClasses.setUserId(user.getId());
+					list.add(userClasses);
 				}
-				roleMap.put(temp.getRoleId(), null);
-				UserRole userRole = new UserRole();
-				userRole.setRoleId(temp.getRoleId());
-				userRole.setRoleName(temp.getRoleName());
-				userRole.setUserId(user.getId());
-				userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-				userRoleList.add(userRole);
 			}
-			
+			if(roleMap.containsKey(temp.getRoleId())){
+				continue;
+			}
+			roleMap.put(temp.getRoleId(), null);
+			UserRole userRole = new UserRole();
+			userRole.setRoleId(temp.getRoleId());
+			userRole.setRoleName(temp.getRoleName());
+			userRole.setUserId(user.getId());
+			userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+			userRoleList.add(userRole);
 		}
 		
 		//设置用户与角色关系
 		userRoleService.insertBatch(userRoleList);
 		// 设置用户与角色班级关系 
-		userClassessService.insertBatch(list);
+		if(list != null && list.size() > 0)userClassessService.insertBatch(list);
 		
 		//发送注册成功短信
 		//messageService.sendCode(req.getPhone(), String.format(Conf.REGIST_MSG, randomPwd));
@@ -370,27 +370,28 @@ public class UserServiceImpl implements UserService {
 		List<UserRole> userRoleList = new ArrayList<>();
 		List<UserClasses> list = new ArrayList<>();
 		for(UserRegistRoleDto temp : req.getUserRoleList()){
-			for(GradeClassesUpdateReq dto : temp.getUpdateList()){
-				UserClasses userClasses = new UserClasses();
-				userClasses.setClassId(dto.getClassesId());
-				userClasses.setIsGradu(0);
-				userClasses.setRoleId(temp.getRoleId());
-				userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-				userClasses.setUserId(req.getId());
-				list.add(userClasses);
-				
-				if(roleMap.containsKey(temp.getRoleId())){
-					continue;
+			if(temp.getUpdateList() != null && temp.getUpdateList().size() >0){
+				for(GradeClassesUpdateReq dto : temp.getUpdateList()){
+					UserClasses userClasses = new UserClasses();
+					userClasses.setClassId(dto.getClassesId());
+					userClasses.setIsGradu(0);
+					userClasses.setRoleId(temp.getRoleId());
+					userClasses.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+					userClasses.setUserId(req.getId());
+					list.add(userClasses);
 				}
-				roleMap.put(temp.getRoleId(), null);
-				
-				UserRole userRole = new UserRole();
-				userRole.setRoleId(temp.getRoleId());
-				userRole.setRoleName(temp.getRoleName());
-				userRole.setUserId(req.getId());
-				userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
-				userRoleList.add(userRole);
 			}
+			if(roleMap.containsKey(temp.getRoleId())){
+				continue;
+			}
+			roleMap.put(temp.getRoleId(), null);
+			
+			UserRole userRole = new UserRole();
+			userRole.setRoleId(temp.getRoleId());
+			userRole.setRoleName(temp.getRoleName());
+			userRole.setUserId(req.getId());
+			userRole.setSchoolId(LoginUtils.getCurrentUser().getSchoolId());
+			userRoleList.add(userRole);
 			
 		}
 		if(!CollectionUtils.isEmpty(userRoleList)){
