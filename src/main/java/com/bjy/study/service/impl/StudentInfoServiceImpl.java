@@ -787,6 +787,7 @@ public class StudentInfoServiceImpl implements StudentInfoService {
 			criteria.andClassNameEqualTo(objects.get(8).toString());
 			criteria.andSchoolIdEqualTo(schoolId);
 			criteria.andIsGraduEqualTo(0);
+			criteria.andIsDelEqualTo(0);
 			criteria.andGradeIdEqualTo(gradeList.get(0).getId());
 			List<Classes> classesList=classesMapper.selectByExample(classesExample);
 			if(CollectionUtils.isEmpty(classesList)){
