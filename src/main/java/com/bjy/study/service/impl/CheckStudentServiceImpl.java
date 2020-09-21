@@ -189,6 +189,7 @@ public class CheckStudentServiceImpl implements CheckStudentService{
 		checkStudent.setDeviceId(photoDevice.getDeviceId());
 		checkStudent.setDeviceUuid(photoDevice.getDeviceUuid());
 		checkStudent.setDeviceName(photoDevice.getName());
+		checkStudent.setType(photoDevice.getInOrOut());
 		if(CHECK_TYPE == 2){//时间段考勤
 			
 		}else{
