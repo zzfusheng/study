@@ -543,9 +543,13 @@ public class CameraController {
 				String result = HttpClientUtil.postJson(url, data,header);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
-				int code = jsonObject.getInteger("Code");
-				if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
-					flag = true;
+
+				if(null!=jsonObject.getInteger("Code")){//成功
+					int code = jsonObject.getInteger("Code");
+					if(code == 1){
+						flag = true;
+					}
+
 				}else{
 				    errMessage.append(device.getName()+",");
 					//return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
@@ -634,11 +638,14 @@ public class CameraController {
 					+	"}}}";
 			String result1 = HttpClientUtil.postJson(url, data,header);
 			JSONObject jsonObject = JSON.parseObject(result1);
-			int code = jsonObject.getInteger("Code");
-			if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
-				flag = true;
+			if(null!=jsonObject.getInteger("Code")){//成功
+				int code = jsonObject.getInteger("Code");
+				if(code == 1){
+					flag = true;
+				}
+
 			}else{
-				return ApiResultUtils.ERROR(code, jsonObject.getString("Message"), null);
+				return ApiResultUtils.ERROR(jsonObject.getInteger("ErrorCode"), jsonObject.getString("Result"), null);
 			}
 			if(flag){
 					checkStudentService.insertPhoto(req.getId(),uploadFile);
@@ -786,9 +793,13 @@ public class CameraController {
 				String result = HttpClientUtil.postJson(url, data,header);
 				System.out.println(result);
 				JSONObject jsonObject = JSON.parseObject(result);
-				int code = jsonObject.getInteger("Code");
-				if(null!=jsonObject.getInteger("Code")&&code == 1){//成功
-					checkStudentService.updatePhoto(req.getId(),uploadFile);
+
+				if(null!=jsonObject.getInteger("Code")){//成功
+					int code = jsonObject.getInteger("Code");
+					if(code == 1){
+						checkStudentService.updatePhoto(req.getId(),uploadFile);
+					}
+
 				}else{
                     buffer.append(device.getName()+",");
                 }
